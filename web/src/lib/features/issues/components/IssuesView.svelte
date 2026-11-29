@@ -13,14 +13,25 @@
 	import { live } from '$lib/live/live';
 	import { ISSUE_TABLES } from '$lib/live/tables';
 	import { loadBranchOptions } from '$lib/stores/branch';
-	import { IssuesState } from '../issues.svelte';
+	import { IssuesState, type IssueGroup } from '../issues.svelte';
 	import IssueSection from './IssueSection.svelte';
+	import type { IssueKind } from '$lib/api/types';
+	import { access } from '$lib/auth/access.svelte';
+	import MisplacedOpeningsDialog from '$lib/features/ingredient-counts/components/MisplacedOpeningsDialog.svelte';
+	import { ingredientCountText } from '$lib/text/ingredient-counts';
 	import { actionText } from '$lib/text/actions';
 	import { issueText } from '$lib/text/issues';
 
 	const issues = new IssuesState();
 	const sections = $derived(issues.sections);
 	const shown = $derived(sections.filter((section) => section.groups.length > 0));
+
+	// Cabang yang stok awalnya sedang diperbaiki dari baris temuannya.
+	let fixing = $state<{ outletId: string; name: string } | null>(null);
+
+	function actionFor(kind: IssueKind) {
+		return kind === 'opening_misplaced' && access.allows('count_stock') ? fixOpenings : undefined;
+	}
 
 	whenChanged(() => issues.branch, () => void issues.load());
 
@@ -67,8 +78,28 @@
 					ontoggle={() => issues.toggle(section.level, sections)}
 					onpage={(kind, page) => issues.setPage(kind, page)}
 					onexpand={(kind) => issues.expand(kind)}
+					{actionFor}
 				/>
 			{/each}
 		</Reveal>
 	{/if}
 </div>
+
+{#if fixing}
+	<MisplacedOpeningsDialog
+		outletId={fixing.outletId}
+		branchName={fixing.name}
+		onclose={() => (fixing = null)}
+		onsettled={() => {
+			fixing = null;
+			void issues.refresh();
+		}}
+	/>
+{/if}
+
+{#snippet fixOpenings(row: IssueGroup['rows'][number])}
+	{#if row.outletId}
+		{@const outletId = row.outletId}
+		<Button label={ingredientCountText.misplacedFix} icon="tool" variant="primary" compact onclick={() => (fixing = { outletId, name: row.main })} />
+	{/if}
+{/snippet}

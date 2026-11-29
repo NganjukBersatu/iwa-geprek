@@ -7,11 +7,14 @@
 	import { tones, type Tone } from '$lib/components/card/tone';
 	import Pager from '$lib/components/pager/Pager.svelte';
 	import { pageSize } from '$lib/components/pager/size.svelte';
+	import type { Snippet } from 'svelte';
 	import { PREVIEW_ROWS, type IssueGroup } from '../issues.svelte';
 	import { issueText } from '$lib/text/issues';
 	import { format } from '$lib/text/format';
 
-	let { group, tone, onpage, onexpand }: { group: IssueGroup; tone: Tone; onpage: (page: number) => void; onexpand: () => void } = $props();
+	type Row = IssueGroup['rows'][number];
+	// action: tombol perbaikan langsung di samping baris, untuk jenis temuan yang bisa dibereskan tanpa pindah halaman.
+	let { group, tone, onpage, onexpand, action }: { group: IssueGroup; tone: Tone; onpage: (page: number) => void; onexpand: () => void; action?: Snippet<[Row]> } = $props();
 
 	const ROW = 'flex items-center justify-between gap-3 px-4 py-3 text-sm tablet:px-5';
 </script>
@@ -25,14 +28,17 @@
 
 	<ul class="flex-1 divide-y divide-slate-100">
 		{#each group.rows as row, index (index)}
-			<li>
+			<li class="flex items-center">
 				{#if access.opens(row.link.page.screen)}
-					<a href={row.link.path} class="{ROW} hover:bg-brand-page focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand">
+					<a href={row.link.path} class="{ROW} min-w-0 flex-1 hover:bg-brand-page focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand">
 						{@render content(row)}
 						<i class="ti ti-chevron-right shrink-0 text-slate-400" aria-hidden="true"></i>
 					</a>
 				{:else}
-					<div class={ROW}>{@render content(row)}</div>
+					<div class="{ROW} min-w-0 flex-1">{@render content(row)}</div>
+				{/if}
+				{#if action}
+					<div class="shrink-0 pr-4 tablet:pr-5">{@render action(row)}</div>
 				{/if}
 			</li>
 		{/each}
@@ -48,7 +54,7 @@
 	{/if}
 </Card>
 
-{#snippet content(row: IssueGroup['rows'][number])}
+{#snippet content(row: Row)}
 	<span class="flex min-w-0 flex-1 flex-col">
 		<span class="font-medium text-slate-800">{row.main}</span>
 		{#if row.meta}

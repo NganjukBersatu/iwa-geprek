@@ -8,17 +8,92 @@ Aturan kerja proyek ada di [`CLAUDE.md`](CLAUDE.md).
 Python 3.12, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, Redis (opsional), penyimpanan berkas kompatibel S3 (opsional). Deploy di Railway.
 
 ## Menjalankan di komputer
+Empat bagian, masing-masing di jendela PowerShell sendiri: database, backend, web admin, dan PWA karyawan. Jalankan dari akar folder `iwa-geprek`.
+
+Yang perlu terpasang: Docker Desktop, Python 3.12, dan Node.js 22 atau lebih baru.
+
+### 1. Database (sekali saja, lalu cukup dinyalakan)
+Pertama kali, buat kontainer PostgreSQL; ganti `KATA_SANDI_DB` dengan kata sandi buatan sendiri dan simpan baik-baik:
+```powershell
+docker run -d --name iwageprek-pg -e POSTGRES_USER=iwageprek -e POSTGRES_DB=iwageprek -e POSTGRES_PASSWORD=KATA_SANDI_DB -p 127.0.0.1:55450:5432 postgres:18
+```
+Berikutnya cukup:
+```powershell
+docker start iwageprek-pg
+```
+
+### 2. Backend (port 8001)
+Pertama kali:
 ```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env        # lalu isi DATABASE_URL dan JWT_SECRET_KEY (minimal 32 karakter)
-.\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe scripts\create_owner.py --tulis    # membuat cabang pertama dan akun pemilik
-.\.venv\Scripts\python.exe -m uvicorn server:app --reload
+copy .env.example .env
+```
+Buka `backend\.env`, lalu isi minimal tiga baris ini (baris lain boleh dibiarkan):
+```
+DATABASE_URL=postgresql://iwageprek:KATA_SANDI_DB@127.0.0.1:55450/iwageprek
+JWT_SECRET_KEY=hasil perintah di bawah
+PUBLIC_URL=http://localhost:8001
+```
+`JWT_SECRET_KEY` minimal 32 karakter; buat dengan `.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+Lalu siapkan database dan akun pemilik pertama:
+```powershell
+.\.venv\Scripts\python.exe scripts\pra_deploy.py
+.\.venv\Scripts\python.exe scripts\create_owner.py --tulis
 ```
 
-Dokumentasi API mati secara bawaan. Untuk pengembangan, set `ENABLE_API_DOCS=true` di `.env`, lalu buka `/docs`.
+Setiap kali menyalakan:
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8001 --reload
+```
+Berhasil bila `http://localhost:8001/health` menjawab `{"status":"ok"}`.
+
+### 3. Web admin (port 5174)
+Pertama kali:
+```powershell
+cd web
+npm install
+copy .env.example .env
+```
+Setiap kali menyalakan:
+```powershell
+cd web
+npm run dev
+```
+Buka `http://localhost:5174`, lalu masuk dengan akun pemilik dari langkah 2.
+
+### 4. PWA karyawan (port 5175)
+Pertama kali:
+```powershell
+cd pwa
+npm install
+copy .env.example .env
+```
+Setiap kali menyalakan:
+```powershell
+cd pwa
+npm run dev
+```
+PWA hanya terbuka untuk iPhone dan iPad; di laptop yang tampil adalah halaman pemberitahuan. Untuk mencobanya di Chrome, buka DevTools (F12), aktifkan mode perangkat, dan pilih iPhone.
+
+### 5. Aplikasi Android di emulator
+Isi `app\.env` dengan `V2_BASE_URL=http://10.0.2.2:8001` (alamat komputer ini dilihat dari emulator), lalu build dan jalankan dari Android Studio.
+
+### Bila gagal menyala
+| Pesan | Penyebab dan jalan keluar |
+|---|---|
+| `Field required ... database_url` atau `jwt_secret_key` | `backend\.env` belum ada atau belum diisi; ulangi langkah 2. |
+| `JWT_SECRET_KEY must be at least 32 characters` | Kunci terlalu pendek; buat ulang dengan perintah di langkah 2. |
+| `connection refused` ke port 55450 | Database belum menyala: `docker start iwageprek-pg`, dan pastikan Docker Desktop berjalan. |
+| `password authentication failed` | Kata sandi di `DATABASE_URL` berbeda dengan saat kontainer dibuat. |
+| `relation ... does not exist` | Database belum dimigrasi: jalankan `scripts\pra_deploy.py`. |
+| Web admin: "Server sedang tidak dapat dihubungi" | Backend belum menyala, atau `BACKEND_URL` di `web\.env` bukan `http://localhost:8001`. |
+| `Port 5174 is already in use` | Web admin sudah menyala di jendela lain; tutup jendela itu dulu. |
+
+Dokumentasi API mati secara bawaan. Untuk pengembangan, set `ENABLE_API_DOCS=true` di `backend\.env`, lalu buka `/docs`.
 
 ## Struktur
 | Jalur | Isi |
@@ -56,12 +131,11 @@ Logo, ikon, splash, foto layar masuk, dan logo struk juga milik klien; daftar le
 Setelah mengubah versi APK atau PWA, jalankan `npm run generate` di `web/` supaya halaman Unduhan ikut berubah.
 
 ## Data demo untuk presentasi
-Data demo tinggal di skema `demo` pada database yang sama dan terpisah penuh dari data asli. Isinya (cabang, menu beserta foto, bahan, resep, pengeluaran, jam sesi kas) diambil dari `backend/scripts/demo_catalog.json` milik klien, lalu dilengkapi penjualan, stok, absensi, jadwal, dan tugas contoh.
+Data demo tinggal di skema `demo` pada database yang sama dan terpisah penuh dari data asli. Isinya (cabang, menu beserta foto, bahan, resep, pengeluaran, jam sesi kas) diambil dari `backend/scripts/demo_catalog.json` milik klien, lalu dilengkapi penjualan, stok, absensi, jadwal, dan tugas contoh, dan disimpan di `backend/demo/snapshot.json.gz`.
 
-1. Data asli harus sudah di migrasi terbaru (`python scripts/pra_deploy.py`).
-2. `python scripts/demo_data.py isi` membuat skema demo sekali dan menampilkan kata sandi akun `demo` satu kali.
-3. Jalankan backend dengan `DEMO_MODE=true`: proses itu hanya membaca dan menulis skema demo, tidak memakai Redis atau bucket, dan menolak jalan bila skema demo belum ada atau tertinggal migrasi. Perangkat kasir dipasangkan lagi dari web admin demo.
-4. Setelah presentasi, matikan `DEMO_MODE` dan jalankan `python scripts/demo_data.py hapus` untuk menghapus seluruh data demo. Setelah migrasi baru, hapus lalu isi lagi.
+1. Tombol "Coba mode demo" tampil di layar masuk web admin selama `DEMO_ENABLED=true` (bawaan). Satu tekan menyiapkan seluruh data demo dari snapshot.
+2. Setelah `demo_catalog.json` atau migrasi berubah, bangun ulang snapshot dengan `python scripts/demo_snapshot.py`.
+3. Setelah presentasi, set `DEMO_ENABLED=false` supaya tombolnya hilang.
 
 ## Keamanan
 - Jangan pernah menyimpan `.env` atau kredensial di repositori; hanya `backend/.env.example` yang boleh.

@@ -77,7 +77,7 @@ def open_sessions(db: Session, outlet_id: str, end: date) -> int:
     ) or 0
 
 
-def _is_opening_marker():
+def is_opening_marker():
     """Kartu stok awal bukan pergerakan stok: dicap sedetik sebelum periode, jadi bila ikut dihitung ia menggeser hari pergerakan pertama satu hari ke belakang dan periodenya tidak lagi cocok dengan penandanya."""
     return and_(
         IngredientCard.kind == INGREDIENT_ADJUSTMENT,
@@ -95,7 +95,7 @@ def first_movement_days(db: Session, outlet_ids: list[str]) -> dict[str, date]:
     found: dict[str, date] = {}
     for outlet_id in outlet_ids:
         day = db.scalar(
-            select(IngredientCard.business_day).where(IngredientCard.outlet_id == outlet_id, ~_is_opening_marker()).order_by(IngredientCard.created_at, IngredientCard.id).limit(1)
+            select(IngredientCard.business_day).where(IngredientCard.outlet_id == outlet_id, ~is_opening_marker()).order_by(IngredientCard.created_at, IngredientCard.id).limit(1)
         )
         if day is not None:
             found[outlet_id] = day

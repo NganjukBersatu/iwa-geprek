@@ -14,3 +14,6 @@ export type IngredientOpening = { ingredient_id: string; opening: string; from_d
 export type IngredientCountClose = Schemas['CountCloseIn'];
 export type IngredientClosingPeriod = Schemas['ClosingPeriodOut'];
 export type IngredientOpeningStatus = Schemas['OpeningStatusOut'];
+export type MisplacedOpenings = Schemas['MisplacedOpeningsOut'];
+export type MisplacedOpening = Schemas['MisplacedOpeningOut'];
+export type MisplacedSettled = Schemas['MisplacedSettledOut'];

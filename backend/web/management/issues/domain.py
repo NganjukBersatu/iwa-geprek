@@ -41,6 +41,7 @@ class IssueKind(str, Enum):
     COUNT_OVER_TOLERANCE = "count_over_tolerance"
     COUNT_REQUEST_WAITING = "count_request_waiting"
     OPENING_MISSING = "opening_missing"
+    OPENING_MISPLACED = "opening_misplaced"
     PURCHASE_PRICE_JUMP = "purchase_price_jump"
     INGREDIENT_IDLE = "ingredient_idle"
     INGREDIENT_NO_MINIMUM = "ingredient_no_minimum"

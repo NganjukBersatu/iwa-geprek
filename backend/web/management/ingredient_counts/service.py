@@ -1,5 +1,6 @@
 """Menutup periode: hitungan fisik disimpan, lalu stok seluruh bahan cabang kembali 0."""
 from datetime import date
+from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
@@ -30,10 +31,14 @@ def close(db: Session, user: User, outlet_id: str, draft: CountDraft) -> Ingredi
     return counts.record(db, user, outlet_id, draft.start, draft.end, draft.note, lines)
 
 
-def set_opening(db: Session, user: User, outlet_id: str, ingredient_id: str, opening, from_date) -> IngredientCard | None:
+def set_opening(db: Session, user: User, outlet_id: str, ingredient_id: str, opening: Decimal, from_date: date) -> IngredientCard | None:
     """Stok awal dari web memakai pintu yang sama dengan tablet; bahan yang sudah sama tetap dicatat sebagai terisi."""
     if repository.find_ingredient(db, ingredient_id, outlet_id) is None:
         raise DomainError(messages.OPENING_FOR_INGREDIENT_UNKNOWN, status=NOT_FOUND)
+    # Stok awal hanya dikenali di batas periode berjalan, sama dengan tablet; tanggal lain tercatat sebagai penyesuaian di tengah periode.
+    start = openings.running_start(db, outlet_id)
+    if from_date != start:
+        raise DomainError(messages.OPENING_OUTSIDE_RUNNING_PERIOD.format(start=start), field="from_date")
     return openings.write(db, user, outlet_id, ingredient_id, opening, from_date)
 
 

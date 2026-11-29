@@ -17,11 +17,12 @@
 	import Pager from '$lib/components/pager/Pager.svelte';
 	import { withBranchColumn } from '$lib/components/table/branch-column';
 	import DataTable from '$lib/components/table/DataTable.svelte';
-	import { formatDate, formatRange, shiftDays, todayIso } from '$lib/date/range';
+	import { formatDate, formatDayMonth, formatRange, shiftDays, todayIso } from '$lib/date/range';
 	import { frame } from '$lib/motion/spotlight';
 	import { ingredientCountPath, PAGES } from '$lib/nav/pages';
 	import CloseGuide from './CloseGuide.svelte';
 	import CountDifference from './CountDifference.svelte';
+	import MisplacedOpeningsDialog from './MisplacedOpeningsDialog.svelte';
 	import RequestProgress from '../../ingredient-count-requests/components/RequestProgress.svelte';
 	import PendingRequestsCard from '../../ingredient-count-requests/components/PendingRequestsCard.svelte';
 	import { IngredientCountRequestsState } from '../../ingredient-count-requests/ingredient-count-requests.svelte';
@@ -65,8 +66,7 @@
 
 	const openingColumns = $derived<Field[]>([
 		{ key: 'ingredient_id', label: termText.ingredient, kind: 'select', required: true, options: counts.ingredients.map((item) => ({ value: item.id, label: `${item.name} (${item.unit})` })) },
-		{ key: 'opening', label: ingredientCountText.openingStockLower, kind: 'number', required: true },
-		{ key: 'from_date', label: ingredientCountText.startDate, kind: 'date', required: true }
+		{ key: 'opening', label: ingredientCountText.openingStockLower, kind: 'number', required: true }
 	]);
 
 	/** Leaving the screen saves what was typed in the last moment. */
@@ -84,6 +84,28 @@
 
 {#if counts.actionError && !counts.closing && !counts.requesting}
 	<Banner tone="danger" icon="alert-triangle">{counts.actionError}</Banner>
+{/if}
+
+{#if counts.misplaced && counts.misplaced.items.length > 0}
+	{@const misplaced = counts.misplaced}
+	<Banner tone="warning" icon="alert-triangle" title={ingredientCountText.misplacedTitle}>
+		{format(ingredientCountText.misplacedBody, { count: formatNumber(misplaced.items.length, 0), days: [...new Set(misplaced.items.flatMap((item) => item.days))].sort().map(formatDayMonth).join(', '), start: formatDate(misplaced.start) })}
+		{#snippet action()}
+			<Button label={ingredientCountText.misplacedFix} icon="tool" variant="primary" compact onclick={() => (counts.fixingOpenings = true)} />
+		{/snippet}
+	</Banner>
+{/if}
+
+{#if counts.fixingOpenings && counts.branch}
+	<MisplacedOpeningsDialog
+		outletId={counts.branch}
+		branchName={counts.branchName}
+		onclose={() => (counts.fixingOpenings = false)}
+		onsettled={() => {
+			counts.fixingOpenings = false;
+			void counts.load();
+		}}
+	/>
 {/if}
 
 {#if counts.canCount}

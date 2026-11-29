@@ -1,7 +1,7 @@
 import { controlText } from '$lib/text/controls';
 import { api } from '$lib/api';
 import { userMessage } from '$lib/api/user-message';
-import type { Ingredient, IngredientCount, IngredientCountRequest, IngredientCountRunning, IngredientOpeningStatus, StockReport } from '$lib/api/types';
+import type { Ingredient, IngredientCount, IngredientCountRequest, IngredientCountRunning, IngredientOpeningStatus, MisplacedOpenings, StockReport } from '$lib/api/types';
 import { access } from '$lib/auth/access.svelte';
 import { toast } from '$lib/components/feedback/toast.svelte';
 import { formatTime } from '$lib/format/datetime';
@@ -53,6 +53,9 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 	openingOpen = $state(false);
 	/** Stok awal periode berjalan cabang di lembar; sama dengan hitungan "Stok awal terisi" di tablet. */
 	openingStatus = $state<IngredientOpeningStatus | null>(null);
+	/** Stok awal cabang terpilih yang tercatat di dalam periode berjalan, bukan di awalnya; hanya dibaca pemegang stok.opname. */
+	misplaced = $state<MisplacedOpenings | null>(null);
+	fixingOpenings = $state(false);
 	/** Pengajuan terakhir periode berjalan cabang di lembar; dibaca pengaju yang tidak bisa menutup sendiri. */
 	request = $state<IngredientCountRequest | null>(null);
 	requesting = $state(false);
@@ -65,6 +68,10 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 	/** Bahan di lembar yang stok awal periodenya belum diisi, sehingga Stok Akhir dan Selisihnya dihitung dari 0. */
 	get missingOpening(): ReadonlySet<string> {
 		return new Set(this.openingStatus?.missing_ids ?? []);
+	}
+
+	get branchName(): string {
+		return this.outlets.find((outlet) => outlet.id === this.branch)?.name ?? '';
 	}
 
 	/** Pemegang stok.opname mengisi jumlah fisik dan menutup; pemegang stok.tutup_periode hanya mengajukan, sama seperti di tablet. */
@@ -257,6 +264,7 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 		this.sheet = query.range && branch ? await api.ingredientCounts.sheet(branch, { start: query.range.from, end: query.range.to, sort: this.sheetSort.param }) : null;
 		this.openSessions = this.sheet && branch && query.range ? (await api.ingredientCounts.openSessions(branch, query.range.to)).count : null;
 		this.openingStatus = this.sheet && branch && query.range ? await api.ingredientCounts.openingStatus(branch, query.range.from) : null;
+		this.misplaced = branch && this.canCount ? await api.ingredientCounts.misplacedOpenings(branch) : null;
 		this.request = this.sheet && branch && this.canRequest ? await api.ingredientCountRequests.current(branch) : null;
 		if (this.sheet && branch && this.canCount) await this.loadDraft(branch);
 	}
@@ -347,7 +355,9 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 	}
 
 	async createOpening(rows: Record<string, string | number>[], outletId: string) {
-		const items = rows.map((row) => ({ ingredient_id: String(row.ingredient_id), opening: String(row.opening), from_date: String(row.from_date) }));
+		// Tanggal mulai selalu hari pertama periode berjalan cabang itu; server menolak tanggal lain.
+		const { start } = await api.ingredientCounts.openingStatus(outletId);
+		const items = rows.map((row) => ({ ingredient_id: String(row.ingredient_id), opening: String(row.opening), from_date: start }));
 		const result = await api.ingredientCounts.opening.createIn(outletId, items);
 		await this.load();
 		return result;

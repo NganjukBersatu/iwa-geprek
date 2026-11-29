@@ -10,7 +10,7 @@ import { termText } from '$lib/text/terms';
 
 export const PREVIEW_ROWS = 3;
 
-export type IssueGroup = { kind: IssueKind; title: string; link: Page; total: number; rows: (IssueRow & { link: IssueLink })[]; page: number; expanded: boolean };
+export type IssueGroup = { kind: IssueKind; title: string; link: Page; total: number; rows: (IssueRow & { link: IssueLink; outletId: string | null })[]; page: number; expanded: boolean };
 export type IssueSection = (typeof LEVELS)[number] & { count: number; groups: IssueGroup[] };
 
 /** Laporan Masalah: one read of every finding; the page splits it by level, then by kind, and pages each kind on its own. */
@@ -39,7 +39,7 @@ export class IssuesState {
 				const text = textOf(kind);
 				const expanded = this.expanded[kind] ?? false;
 				const { rows, page } = expanded ? pageOf(found, this.pages[kind] ?? 1) : { rows: found.slice(0, PREVIEW_ROWS), page: 1 };
-				return { kind, title: text.title, link: text.link, total: found.length, rows: rows.map((issue) => ({ ...text.row(issue), link: linkOf(kind, issue) })), page, expanded };
+				return { kind, title: text.title, link: text.link, total: found.length, rows: rows.map((issue) => ({ ...text.row(issue), link: linkOf(kind, issue), outletId: issue.outlet_id })), page, expanded };
 			});
 			return { ...meta, count: this.data ? this.data[meta.level] : 0, groups };
 		});

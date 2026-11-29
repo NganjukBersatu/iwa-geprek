@@ -32,6 +32,25 @@ class OpeningStatusOut(BaseModel):
     missing_ids: list[str]
 
 
+class MisplacedOpeningOut(BaseModel):
+    ingredient_id: str
+    name: str
+    unit: str | None
+    days: list[date] = Field(description="Days it was filled for, in order; each one should have been the start of the running period")
+    entered: Decimal = Field(description="The figure of the last filling; it becomes the opening stock of the running period")
+
+
+class MisplacedOpeningsOut(BaseModel):
+    """Opening stock written for a day inside the running period instead of its first day, so it counts as a mid-period adjustment."""
+
+    start: date
+    items: list[MisplacedOpeningOut]
+
+
+class MisplacedSettledOut(BaseModel):
+    settled: int = Field(description="Ingredients whose opening stock moved to the start of the running period")
+
+
 class ClosingPeriodOut(BaseModel):
     """Periode cabang terakhir yang sudah selesai dan belum ditutup, atau periode berjalan bila semua sudah ditutup."""
 

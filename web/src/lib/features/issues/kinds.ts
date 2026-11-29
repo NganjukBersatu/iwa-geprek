@@ -145,6 +145,11 @@ const TEXTS: Record<IssueKind, KindText> = {
 		link: PAGES.ingredientCounts,
 		row: (issue) => ({ main: branch(issue), meta: format(issueText.periodStartsOn, { day: day(issue) }), figure: format(issueText.ingredientsCount, { count: String(issue.count) }) })
 	},
+	opening_misplaced: {
+		title: issueText.openingMisplaced,
+		link: PAGES.ingredientCounts,
+		row: (issue) => ({ main: branch(issue), meta: format(issueText.periodStartsOn, { day: day(issue) }), figure: format(issueText.ingredientsCount, { count: String(issue.count) }) })
+	},
 	count_request_waiting: {
 		title: issueText.countRequestWaiting,
 		link: PAGES.ingredientCounts,

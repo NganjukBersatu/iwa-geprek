@@ -6041,6 +6041,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/ingredient-counts/misplaced-openings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Misplaced Openings
+         * @description Not cached: it changes as soon as an opening stock is filled or settled.
+         */
+        get: operations["misplaced_openings_web_management_ingredient_counts_misplaced_openings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/ingredient-counts/misplaced-openings/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Settle Misplaced Openings
+         * @description Repeating it changes nothing, so a double click or a retry is safe.
+         */
+        post: operations["settle_misplaced_openings_web_management_ingredient_counts_misplaced_openings_settle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/ingredient-counts/closing-period": {
         parameters: {
             query?: never;
@@ -11505,7 +11545,7 @@ export interface components {
          * IssueKind
          * @enum {string}
          */
-        IssueKind: "expense_over_income" | "drawer_over_cash" | "cash_difference" | "float_difference" | "shopping_difference" | "session_left_open" | "deposit_held" | "non_cash_unchecked" | "non_cash_mismatch" | "overpayment" | "voids_many" | "cancellation_waiting" | "order_off_board" | "stock_out" | "stock_negative" | "stock_low" | "count_over_tolerance" | "count_request_waiting" | "opening_missing" | "purchase_price_jump" | "ingredient_idle" | "ingredient_no_minimum" | "ingredient_unused" | "margin_below_target" | "menu_without_recipe" | "menu_should_be_variant" | "menu_unsold" | "promo_ending" | "promo_unused" | "leave_waiting" | "user_unscheduled" | "branch_without_users" | "no_clock_in" | "no_clock_out" | "auto_closed" | "late_repeated" | "overtime_open" | "user_unplaced" | "task_missed" | "device_idle" | "device_code_expired";
+        IssueKind: "expense_over_income" | "drawer_over_cash" | "cash_difference" | "float_difference" | "shopping_difference" | "session_left_open" | "deposit_held" | "non_cash_unchecked" | "non_cash_mismatch" | "overpayment" | "voids_many" | "cancellation_waiting" | "order_off_board" | "stock_out" | "stock_negative" | "stock_low" | "count_over_tolerance" | "count_request_waiting" | "opening_missing" | "opening_misplaced" | "purchase_price_jump" | "ingredient_idle" | "ingredient_no_minimum" | "ingredient_unused" | "margin_below_target" | "menu_without_recipe" | "menu_should_be_variant" | "menu_unsold" | "promo_ending" | "promo_unused" | "leave_waiting" | "user_unscheduled" | "branch_without_users" | "no_clock_in" | "no_clock_out" | "auto_closed" | "late_repeated" | "overtime_open" | "user_unplaced" | "task_missed" | "device_idle" | "device_code_expired";
         /**
          * IssueLevel
          * @description Problem stops work or loses money now; warning will become one; notice is only to know; suggestion tidies data.
@@ -12402,6 +12442,46 @@ export interface components {
             difference: string;
             /** Percent */
             percent: string | null;
+        };
+        /** MisplacedOpeningOut */
+        MisplacedOpeningOut: {
+            /** Ingredient Id */
+            ingredient_id: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Days
+             * @description Days it was filled for, in order; each one should have been the start of the running period
+             */
+            days: string[];
+            /**
+             * Entered
+             * @description The figure of the last filling; it becomes the opening stock of the running period
+             */
+            entered: string;
+        };
+        /**
+         * MisplacedOpeningsOut
+         * @description Opening stock written for a day inside the running period instead of its first day, so it counts as a mid-period adjustment.
+         */
+        MisplacedOpeningsOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Items */
+            items: components["schemas"]["MisplacedOpeningOut"][];
+        };
+        /** MisplacedSettledOut */
+        MisplacedSettledOut: {
+            /**
+             * Settled
+             * @description Ingredients whose opening stock moved to the start of the running period
+             */
+            settled: number;
         };
         /**
          * MoneyAction
@@ -31962,6 +32042,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpeningStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    misplaced_openings_web_management_ingredient_counts_misplaced_openings_get: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisplacedOpeningsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    settle_misplaced_openings_web_management_ingredient_counts_misplaced_openings_settle_post: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisplacedSettledOut"];
                 };
             };
             /** @description Validation Error */

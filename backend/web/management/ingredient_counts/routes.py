@@ -24,7 +24,7 @@ from app.models.user import User
 from web.management.ingredient_counts import repository, service
 from web.management.ingredient_counts.constants import SHEET_GATE, CHANGES_MAX_PAGE_SIZE, CHANGES_PAGE_SIZE, DEFAULT_LIMIT, MAX_LIMIT, PERMISSION_CORRECT, PERMISSION_COUNT, PERMISSION_VIEW
 from web.management.ingredient_counts.domain import CountDraft, CountLine
-from web.management.ingredient_counts.schemas import ClosingPeriodOut, OpeningStatusOut, CountChangeOut, CountChangePageOut, CountCloseIn, CountDetailOut, CountDraftIn, CountDraftOut, CountLinesIn, CountOut, DraftLineOut, OpeningIn, OpenSessionsOut, RunningCountOut
+from web.management.ingredient_counts.schemas import ClosingPeriodOut, OpeningStatusOut, CountChangeOut, CountChangePageOut, CountCloseIn, CountDetailOut, CountDraftIn, CountDraftOut, CountLinesIn, CountOut, DraftLineOut, MisplacedOpeningOut, MisplacedOpeningsOut, MisplacedSettledOut, OpeningIn, OpenSessionsOut, RunningCountOut
 from web.management.reports.inventory.ingredient_stock import service as stock
 from web.management.reports.inventory.ingredient_stock.mappers import ingredient_stock_out
 from web.management.reports.inventory.ingredient_stock.schemas import IngredientStockOut
@@ -124,6 +124,22 @@ def opening_status(
     """Sama dengan hitungan "Stok awal terisi" di tablet; tidak di-cache karena berubah setiap stok awal diisi atau periode ditutup."""
     status = openings.fill_status(db, outlet_id, start)
     return OpeningStatusOut(start=status.start, filled=status.filled, total=status.total, missing_ids=status.missing_ids)
+
+
+@router.get("/misplaced-openings", response_model=MisplacedOpeningsOut)
+def misplaced_openings(outlet_id: str = Depends(writable_outlet_id), db: Session = Depends(get_db), _: User = Depends(require_permission(PERMISSION_COUNT))):
+    """Not cached: it changes as soon as an opening stock is filled or settled."""
+    start = openings.running_start(db, outlet_id)
+    items = [MisplacedOpeningOut(ingredient_id=item.ingredient_id, name=item.name, unit=item.unit, days=item.days, entered=item.entered) for item in openings.misplaced(db, outlet_id, start)]
+    return MisplacedOpeningsOut(start=start, items=items)
+
+
+@router.post("/misplaced-openings/settle", response_model=MisplacedSettledOut)
+def settle_misplaced_openings(outlet_id: str = Depends(writable_outlet_id), db: Session = Depends(get_db), user: User = Depends(require_permission(PERMISSION_COUNT))):
+    """Repeating it changes nothing, so a double click or a retry is safe."""
+    with _domain_errors():
+        settled = openings.settle_misplaced(db, user, outlet_id)
+    return MisplacedSettledOut(settled=settled)
 
 
 @router.get("/closing-period", response_model=ClosingPeriodOut)

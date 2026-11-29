@@ -10,6 +10,7 @@ from app.models.ingredient import INGREDIENT_IN, REQUEST_PENDING, Ingredient, In
 from app.models.menu_item import MenuItem
 from app.models.stock import StockItem
 from app.models.variant import VariantChoiceRecipe
+from app.core.ingredients.openings import misplaced_counts as openings_misplaced_of
 from app.core.ingredients.openings import missing_counts as openings_missing_of
 from web.management.issues import constants as c
 from web.management.issues.domain import Issue, IssueKind, IssueLevel, Scope
@@ -96,6 +97,14 @@ def openings_missing(scope: Scope) -> list[Issue]:
         Issue(IssueKind.OPENING_MISSING, IssueLevel.WARNING, outlet_id, None, "", day=start, count=count)
         for outlet_id, (start, count) in openings_missing_of(scope.db, scope.outlet_ids).items()
         if count > 0
+    ]
+
+
+def openings_misplaced(scope: Scope) -> list[Issue]:
+    """Satu per cabang yang punya stok awal tercatat di dalam periode berjalan, bukan di awalnya. count: bahannya, day: hari pertama periode."""
+    return [
+        Issue(IssueKind.OPENING_MISPLACED, IssueLevel.WARNING, outlet_id, None, "", day=start, count=count)
+        for outlet_id, (start, count) in openings_misplaced_of(scope.db, scope.outlet_ids).items()
     ]
 
 

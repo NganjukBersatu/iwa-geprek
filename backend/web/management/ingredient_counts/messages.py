@@ -2,6 +2,7 @@
 
 INGREDIENT_UNKNOWN = "Ada bahan yang tidak ditemukan di cabang ini"
 OPENING_FOR_INGREDIENT_UNKNOWN = "Bahan tidak ditemukan di cabang ini"
+OPENING_OUTSIDE_RUNNING_PERIOD = "Tanggal mulai stok awal harus {start:%d/%m/%Y}, hari pertama periode berjalan"
 COUNT_NOT_FOUND = "Opname tidak ditemukan"
 PART_NOT_FOUND = "Bagian periode ini tidak ikut tertutup oleh opname itu"
 NOT_COUNTED = "Hanya bahan yang dihitung saat periode ditutup yang bisa diubah jumlah realnya"
