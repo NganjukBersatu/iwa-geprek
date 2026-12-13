@@ -31,6 +31,9 @@
 	const entryColumns = $derived<Field[]>([
 		{ key: 'ingredient_id', label: termText.ingredient, kind: 'select', required: true, options: ingredients.map((item) => ({ value: item.id, label: `${item.name} (${item.unit})` })) },
 		{ key: 'qty', label: termText.quantity, kind: 'number', required: true },
+		{ key: 'unit_price', label: ingredientReceiptText.unitPrice, kind: 'number' },
+		{ key: 'supplier_name', label: ingredientReceiptText.supplier },
+		{ key: 'purchase_date', label: ingredientReceiptText.purchaseDate, kind: 'date' },
 		{ key: 'note', label: termText.note }
 	]);
 </script>

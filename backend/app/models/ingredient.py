@@ -75,6 +75,14 @@ class IngredientCard(Base):
     cause: Mapped[str | None] = mapped_column(String(30), nullable=True)
     proof_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Keterangan pembelian, hanya terisi pada barang masuk; uangnya tetap dicatat di Pengeluaran.
+    supplier_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    purchase_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    usage_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    opened_qty: Mapped[Decimal | None] = mapped_column(Numeric(16, 3), nullable=True)
+    remaining_qty: Mapped[Decimal | None] = mapped_column(Numeric(16, 3), nullable=True)
+    # Benar bila harga kartu ini sudah ikut dalam harga rata-rata bahan.
+    price_averaged: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     user_id: Mapped[str | None] = mapped_column(String, nullable=True)
     # Kunci idempotensi dari klien, supaya kiriman ganda mengembalikan kartu pertama.
     client_id: Mapped[str | None] = mapped_column(String(64), nullable=True)

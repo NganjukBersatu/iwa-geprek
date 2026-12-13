@@ -11,11 +11,29 @@ Kind = Literal["masuk", "keluar", "rusak", "rnd", "penyesuaian", "use"]
 
 
 class ReceiptIn(BaseModel):
-    """Ingredients that arrived: the stock goes up and nothing else; money is recorded on the expense screen."""
+    """Ingredients that arrived: the stock goes up and the purchase is noted; money is recorded on the expense screen."""
 
     ingredient_id: str
     qty: Decimal = Field(gt=0, description="In the unit of the ingredient, e.g. 800 for 800 g")
     note: str | None = Field(None, max_length=c.MAX_NOTE_LENGTH)
+    supplier_name: str | None = Field(None, max_length=c.MAX_SUPPLIER_LENGTH)
+    unit_price: Decimal | None = Field(None, ge=0, max_digits=c.PRICE_DIGITS, decimal_places=c.PRICE_DECIMALS)
+    purchase_date: date | None = Field(None, description="Left out, it is today")
+
+
+class PurchaseLineIn(BaseModel):
+    qty: Decimal = Field(gt=0)
+    supplier_name: str | None = Field(None, max_length=c.MAX_SUPPLIER_LENGTH)
+    unit_price: Decimal | None = Field(None, ge=0, max_digits=c.PRICE_DIGITS, decimal_places=c.PRICE_DECIMALS)
+    purchase_date: date | None = Field(None, description="Left out, it is today")
+
+
+class ReceiptLinesIn(BaseModel):
+    """One ingredient bought from one or more suppliers; saved together or not at all."""
+
+    ingredient_id: str
+    note: str | None = Field(None, max_length=c.MAX_NOTE_LENGTH)
+    lines: list[PurchaseLineIn] = Field(min_length=1, max_length=c.MAX_PURCHASE_LINES)
 
 
 class WasteIn(BaseModel):
@@ -35,6 +53,23 @@ class UseIn(BaseModel):
     cause: str = Field(min_length=1, max_length=30, description="A code from the usage causes list")
     note: str | None = Field(None, max_length=c.MAX_NOTE_LENGTH)
     client_id: str | None = Field(None, min_length=8, max_length=64, description="Random key; a resend with the same key returns the first card")
+
+
+class DailyUseIn(BaseModel):
+    """Today's count of an indirect ingredient; the server works out what was used."""
+
+    ingredient_id: str
+    opened: Decimal = Field(ge=0, max_digits=16, decimal_places=3)
+    remaining: Decimal = Field(ge=0, max_digits=16, decimal_places=3)
+    previous: Decimal | None = Field(None, ge=0, max_digits=16, decimal_places=3, description="Read only when the ingredient has no earlier daily entry")
+    note: str | None = Field(None, max_length=c.MAX_NOTE_LENGTH)
+
+
+class DailyUseStateOut(BaseModel):
+    previous: Decimal | None = Field(description="What was left at the last earlier entry; empty when there is none")
+    opened: Decimal | None = Field(description="Today's entry, when there is one")
+    remaining: Decimal | None
+    note: str | None
 
 
 class TrialIn(BaseModel):
@@ -64,6 +99,9 @@ class MovementUpdateIn(BaseModel):
 
     qty: Decimal | None = None
     note: str | None = Field(None, max_length=c.MAX_NOTE_LENGTH)
+    supplier_name: str | None = Field(None, max_length=c.MAX_SUPPLIER_LENGTH)
+    unit_price: Decimal | None = Field(None, ge=0, max_digits=c.PRICE_DIGITS, decimal_places=c.PRICE_DECIMALS)
+    purchase_date: date | None = None
 
 
 class MovementOut(BaseModel):
@@ -82,6 +120,14 @@ class MovementOut(BaseModel):
     order_id: str | None
     count_id: str | None
     note: str | None
+    supplier_name: str | None
+    unit_price: Decimal | None
+    total_price: Decimal | None = Field(description="Quantity times unit price")
+    # Catatan keluar lama tanpa harga dinilai dengan harga rata-rata bahan sekarang.
+    price_estimated: bool = False
+    purchase_date: date | None
+    opened_qty: Decimal | None = Field(description="Only on a daily use entry")
+    remaining_qty: Decimal | None
     user_id: str | None
     user_name: str | None
     created_at: datetime

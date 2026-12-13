@@ -2,13 +2,35 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.branches import outlet_names
-from app.core.finance.session_totals import SessionTotals, expected_cash, totals_for
+from app.core.finance.session_totals import MethodCheck, SessionTotals, expected_cash, method_checks, totals_for
 from app.core.money import decimal_of
 from app.models.cash_session import CashSession, CashSessionStatus
+
+
+class MethodActualIn(BaseModel):
+    label: str = Field(min_length=1, max_length=100)
+    amount: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+
+
+class DenominationCount(BaseModel):
+    # "cash" untuk sesi biasa; tiga lainnya untuk sesi beruang belanja.
+    part: Literal["cash", "float", "shopping", "revenue"]
+    value: int = Field(ge=50, le=100_000)
+    coin: bool
+    quantity: int = Field(ge=1, le=99_999)
+
+
+class MethodCheckOut(BaseModel):
+    label: str
+    recorded: Decimal
+    # Kosong bila belum dicek.
+    actual: Decimal | None
 
 
 class SessionHistoryRowOut(BaseModel):
@@ -43,9 +65,12 @@ class SessionHistoryRowOut(BaseModel):
     actual_cash: Decimal | None
     difference: Decimal | None
     note: str | None
+    # Cek non-tunai per metode yang diisi manual; kosong bila tidak dicek.
+    method_checks: list[MethodCheckOut] = Field(default_factory=list)
+    cash_count: list[DenominationCount] = Field(default_factory=list)
 
 
-def row_out(session: CashSession, username: str, branch: str | None, totals: SessionTotals) -> SessionHistoryRowOut:
+def row_out(session: CashSession, username: str, branch: str | None, totals: SessionTotals, checks: list[MethodCheck] | None = None) -> SessionHistoryRowOut:
     return SessionHistoryRowOut(
         id=session.id,
         outlet_id=session.outlet_id,
@@ -74,6 +99,8 @@ def row_out(session: CashSession, username: str, branch: str | None, totals: Ses
         actual_cash=session.actual_cash,
         difference=session.difference,
         note=session.note,
+        cash_count=session.cash_count or [],
+        method_checks=[MethodCheckOut(label=c.label, recorded=c.recorded, actual=c.actual) for c in checks or []],
     )
 
 
@@ -81,4 +108,5 @@ def rows_of(db: Session, found: list[tuple[CashSession, str]]) -> list[SessionHi
     """Sessions paired with their cashier's username, with every figure and branch name read in three queries for the whole page."""
     totals = totals_for(db, [session.id for session, _ in found])
     branches = outlet_names(db, (session.outlet_id for session, _ in found))
-    return [row_out(session, username, branches.get(session.outlet_id), totals[session.id]) for session, username in found]
+    checks = method_checks(db, [session.id for session, _ in found])
+    return [row_out(session, username, branches.get(session.outlet_id), totals[session.id], checks.get(session.id)) for session, username in found]

@@ -27,7 +27,6 @@ export * from './ingredientMovements';
 export * from './ingredientCounts';
 export * from './ingredientCountRequests';
 export * from './printers';
-export * from './stockItems';
 export * from './mutations';
 export * from './branches';
 export * from './expenses';

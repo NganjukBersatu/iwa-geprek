@@ -131,7 +131,6 @@
 					<li>{format(text.closeResetNote, { total: formatNumber(request.rows.length, 0), untouched: formatNumber(request.rows.length - request.filled, 0) })}</li>
 					<li>{text.closeMenuNote}</li>
 					{#if request.period && request.period.end === todayIso()}<li>{text.closeSameDayNote}</li>{/if}
-					<li>{text.closeResaleNote}</li>
 					<li>{text.closeKeptNote}</li>
 					<li>{format(text.closeDoneNote, { name: item.requested_by ?? EMPTY_VALUE })}</li>
 				</ul>

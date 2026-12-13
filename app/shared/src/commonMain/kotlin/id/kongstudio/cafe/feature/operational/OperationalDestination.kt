@@ -29,7 +29,6 @@ import id.kongstudio.cafe.resources.nav_ingredient_waste
 import id.kongstudio.cafe.resources.nav_offline
 import id.kongstudio.cafe.resources.nav_order_notes
 import id.kongstudio.cafe.resources.nav_printer
-import id.kongstudio.cafe.resources.nav_resale_stock
 import id.kongstudio.cafe.feature.printer.TabletMode
 import id.kongstudio.cafe.resources.nav_open_bill_setting
 import id.kongstudio.cafe.resources.nav_open_bills
@@ -94,12 +93,6 @@ internal enum class OperationalDestination(
     IngredientWaste(Res.string.nav_ingredient_waste, AppIcons.Adjustments, OperationalGroup.Inventory, listOf(Permission.StockAdjust)),
     IngredientUse(Res.string.nav_ingredient_use, AppIcons.KitchenTools, OperationalGroup.Inventory, listOf(Permission.StockAdjust)),
     IngredientCounts(Res.string.nav_ingredient_counts, AppIcons.Wallet, OperationalGroup.Inventory, listOf(Permission.StockCount, Permission.StockClosePeriod)),
-    ResaleStock(
-        Res.string.nav_resale_stock,
-        AppIcons.Tag,
-        OperationalGroup.Inventory,
-        listOf(Permission.StockView, Permission.StockReceive, Permission.StockAdjust, Permission.StockCount),
-    ),
     Printer(Res.string.nav_printer, AppIcons.Printer, OperationalGroup.Device),
     OpenBillSetting(Res.string.nav_open_bill_setting, AppIcons.Receipt, OperationalGroup.Device, listOf(Permission.OrderCreate)),
     Offline(Res.string.nav_offline, AppIcons.WifiOff, OperationalGroup.Device),

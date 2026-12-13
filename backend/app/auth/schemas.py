@@ -11,6 +11,10 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=MAX_CREDENTIAL_LENGTH)
 
 
+class BrowserLoginIn(LoginIn):
+    remember: bool = False
+
+
 class AuthUserOut(BaseModel):
     id: str
     name: str | None

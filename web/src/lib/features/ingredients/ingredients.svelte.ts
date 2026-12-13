@@ -1,5 +1,6 @@
 import { userMessage } from '$lib/api/user-message';
 import { api } from '$lib/api';
+import { access } from '$lib/auth/access.svelte';
 import type { CatalogEntry, Ingredient, IngredientOptions, IngredientUpdate } from '$lib/api/types';
 import { toast } from '$lib/components/feedback/toast.svelte';
 import { Filters } from '$lib/components/filter/filters.svelte';
@@ -27,6 +28,9 @@ export class IngredientsState extends ManageState<Ingredient> {
 	outlets = $state<{ id: string; name: string }[]>([]);
 	options = $state<IngredientOptions>({ categories: [], units: [] });
 	unlinked = $state(0);
+	/** Nilai persediaan seluruh bahan cabang terpilih, untuk dicocokkan dengan neraca; null bila tidak berhak atau gagal dimuat. */
+	stockValue = $state<string | null>(null);
+	stockValueFailed = $state(false);
 	catalog = $state<CatalogEntry[]>([]);
 	catalogOpen = $state(false);
 	changeOpen = $state(false);
@@ -55,11 +59,23 @@ export class IngredientsState extends ManageState<Ingredient> {
 		const query = this.query;
 		const [page, outlets, options] = await Promise.all([api.ingredients.list(this.params(this.page, pageSize.value)), branchList(), api.ingredients.options()]);
 		this.items = page.items;
+		void this.loadStockValue();
 		this.total = page.total;
 		this.unlinked = page.unlinked;
 		this.outlets = outlets;
 		this.options = options;
 		this.filters.setOptions('cabang', outlets.map((outlet) => ({ value: outlet.id, label: outlet.name })));
+	}
+
+	private async loadStockValue(): Promise<void> {
+		if (this.indirect || !access.allows('view_inventory_value')) return;
+		try {
+			this.stockValue = String((await api.reports.inventoryValue()).ingredient_stock_value);
+			this.stockValueFailed = false;
+		} catch {
+			this.stockValue = null;
+			this.stockValueFailed = true;
+		}
 	}
 
 	protected label(ingredient: Ingredient): string {

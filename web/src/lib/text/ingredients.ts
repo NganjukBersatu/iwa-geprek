@@ -1,6 +1,9 @@
 /** The sentences of the ingredients: the list, one ingredient, its form, the shared catalog, and linking. */
 export const ingredientText = {
 	balance: 'Saldo',
+	stockValue: 'Total nilai persediaan',
+	stockValueNote: 'Seluruh bahan, termasuk bahan tidak langsung: saldo × harga satuan saat ini. Saldo minus tidak dihitung.',
+	stockValueFailed: 'Total nilai persediaan gagal dimuat. Muat ulang halaman.',
 	unitPrice: 'Harga per satuan',
 	catalogTitle: 'Katalog bahan',
 	catalogDescription: 'Satu nama dan satuan yang dipakai bersama semua cabang. Entri yang tidak dipakai bahan mana pun bisa dihapus.',

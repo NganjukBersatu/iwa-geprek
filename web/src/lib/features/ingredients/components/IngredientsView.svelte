@@ -7,6 +7,7 @@
 	import Banner from '$lib/components/card/Banner.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
+	import SummaryCard from '$lib/components/card/SummaryCard.svelte';
 	import ListSearch from '$lib/components/filter/ListSearch.svelte';
 	import { noMatchText } from '$lib/components/filter/no-match';
 	import Notice from '$lib/components/card/Notice.svelte';
@@ -14,7 +15,7 @@
 	import Pager from '$lib/components/pager/Pager.svelte';
 	import BulkActions from '$lib/components/table/BulkActions.svelte';
 	import DataTable from '$lib/components/table/DataTable.svelte';
-	import { formatNumber } from '$lib/format/currency';
+	import { formatNumber, formatRupiah } from '$lib/format/currency';
 	import type { IngredientsState } from '../ingredients.svelte';
 	import { ingredientColumns } from '../columns';
 	import { stockBadge } from '../stock-level';
@@ -42,6 +43,12 @@
 {/if}
 {#if ingredients.unlinked > 0}
 	<Banner tone="warning" icon="link-off" title={ingredientText.unlinkedTitle}>{format(ingredientText.ingredientsUnlinked, { count: formatNumber(ingredients.unlinked, 0) })}</Banner>
+{/if}
+
+{#if ingredients.stockValue !== null}
+	<SummaryCard label={ingredientText.stockValue} caption={ingredientText.stockValueNote} value={formatRupiah(ingredients.stockValue)} icon="package" accent="ink" />
+{:else if ingredients.stockValueFailed}
+	<Banner tone="warning" icon="alert-triangle">{ingredientText.stockValueFailed}</Banner>
 {/if}
 
 <Card flush>

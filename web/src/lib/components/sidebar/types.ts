@@ -3,8 +3,8 @@ import type { Ability, Screen } from '$lib/api/types';
 export type NavLeaf = {
 	href: string;
 	label: string;
-	/** The server screen whose gate decides whether the entry is shown. */
-	screen: Screen;
+	/** The server screen whose gate decides whether the entry is shown; without one every account sees it. */
+	screen?: Screen;
 	/** Bagian layar yang juga harus diizinkan, untuk entri yang hanya membuka bagian itu. */
 	area?: Ability;
 	exact?: boolean;

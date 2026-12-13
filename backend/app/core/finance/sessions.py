@@ -6,16 +6,15 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
-from app.core.finance.session_totals import refresh_closed
+from app.core.finance.session_totals import refresh_closed, set_method_actuals
 from app.core.orders import cancellations
 from app.core.orders.void import PERMISSION_VOID_CLOSED, apply_void
 from app.models.benefit_usage import BenefitUsage
-from app.models.cash_session import CashSession, CashSessionStatus
+from app.models.cash_session import CashSession, CashSessionMethodActual, CashSessionStatus
 from app.models.expense import Expense
 from app.models.ingredient import IngredientCard
 from app.models.order import Order
 from app.models.user import User
-from app.models.stock import StockCard
 
 PERMISSION_CORRECT = "sesi.koreksi"
 PERMISSION_DELETE = "sesi.hapus"
@@ -76,9 +75,14 @@ def correct(
     actual_cash: Decimal | None,
     note: str | None,
     note_sent: bool,
+    method_actuals: dict[str, Decimal] | None = None,
 ) -> CashSession:
     session = _session(db, session_id, outlet_id)
     _check_may_manage(user, session, PERMISSION_CORRECT)
+    if method_actuals is not None:
+        if session.status != CashSessionStatus.CLOSED:
+            raise DomainError(ACTUAL_AFTER_CLOSE)
+        set_method_actuals(db, session.id, method_actuals)
     if actual_cash is not None and session.status != CashSessionStatus.CLOSED:
         raise DomainError(ACTUAL_AFTER_CLOSE)
     if actual_cash is not None and session.planned_shopping is not None:
@@ -104,19 +108,17 @@ def impact(db: Session, user: User, session_id: str, outlet_id: str | None) -> S
 
 
 def _remove_order(db: Session, order: Order) -> None:
-    """Its benefit usages, ingredient and stock cards go too, so warehouse balances return as if the sale never happened."""
+    """Its benefit usages and ingredient cards go too, so ingredient balances return as if the sale never happened."""
     db.execute(delete(BenefitUsage).where(BenefitUsage.order_id == order.id))
     db.execute(delete(IngredientCard).where(IngredientCard.order_id == order.id))
-    db.execute(delete(StockCard).where(StockCard.order_id == order.id))
     db.delete(order)
 
 
 def _remove_orders_of(db: Session, session_id: str) -> None:
-    """All the orders of one session with their cards, in four statements however many orders it holds."""
+    """All the orders of one session with their cards, in three statements however many orders it holds."""
     orders = select(Order.id).where(Order.cash_session_id == session_id)
     db.execute(delete(BenefitUsage).where(BenefitUsage.order_id.in_(orders)))
     db.execute(delete(IngredientCard).where(IngredientCard.order_id.in_(orders)))
-    db.execute(delete(StockCard).where(StockCard.order_id.in_(orders)))
     db.execute(delete(Order).where(Order.cash_session_id == session_id))
 
 
@@ -125,6 +127,7 @@ def delete_session(db: Session, user: User, session_id: str, outlet_id: str | No
     session = _session(db, session_id, outlet_id)
     _check_may_manage(user, session, PERMISSION_DELETE)
     _remove_orders_of(db, session.id)
+    db.execute(delete(CashSessionMethodActual).where(CashSessionMethodActual.cash_session_id == session.id))
     db.execute(update(Expense).where(Expense.cash_session_id == session.id).values(cash_session_id=None))
     db.delete(session)
     db.commit()

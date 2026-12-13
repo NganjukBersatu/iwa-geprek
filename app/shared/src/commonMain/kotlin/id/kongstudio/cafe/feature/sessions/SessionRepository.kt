@@ -41,7 +41,15 @@ internal class SessionItem(
     val actualCash: Long?,
     val difference: Long?,
     val note: String?,
+    /** Cek non-tunai yang diisi saat tutup. */
+    val checks: List<MethodCheck> = emptyList(),
+    /** Uang pecahan yang dihitung saat tutup. */
+    val count: List<CountRow> = emptyList(),
 )
+
+internal class CountRow(val part: String, val value: Long, val coin: Boolean, val quantity: Long)
+
+internal class MethodCheck(val label: String, val recorded: Long, val actual: Long)
 
 /** Pendapatan satu metode bayar dalam satu sesi; dua rekening transfer tampil sebagai dua baris. */
 internal class MethodTotal(val label: String, val cash: Boolean, val amount: Long, val transactions: Int)
@@ -119,6 +127,8 @@ private class SessionRowDto(
     @SerialName("actual_cash") val actualCash: JsonElement? = null,
     val difference: JsonElement? = null,
     val note: String? = null,
+    @SerialName("method_checks") val checks: List<MethodCheckDto> = emptyList(),
+    @SerialName("cash_count") val count: List<CountRowDto> = emptyList(),
 ) {
     fun toModel() = SessionItem(
         id = id,
@@ -142,8 +152,16 @@ private class SessionRowDto(
         actualCash = actualCash.toMoneyOrNull(),
         difference = difference.toMoneyOrNull(),
         note = note?.takeIf { it.isNotBlank() },
+        count = count.map { CountRow(it.part, it.value, it.coin, it.quantity) },
+        checks = checks.map { MethodCheck(it.label, it.recorded.toMoney(), it.actual.toMoney()) },
     )
 }
+
+@Serializable
+private class CountRowDto(val part: String, val value: Long, val coin: Boolean, val quantity: Long)
+
+@Serializable
+private class MethodCheckDto(val label: String, val recorded: JsonElement? = null, val actual: JsonElement? = null)
 
 @Serializable
 private class OrderDto(

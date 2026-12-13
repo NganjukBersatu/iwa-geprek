@@ -27,15 +27,23 @@
 	const parsed = $derived(parse(text));
 	const tween = new Tween(0, { duration: () => motionMs(DURATION.data), easing: EASING.enter });
 	let started = false;
+	// Peramban bisa menahan frame animasi (tab di latar, hemat daya); pewaktu memastikan angka akhir tetap tampil.
+	let settled = $state(true);
 
 	$effect(() => {
 		const target = parsed?.value ?? 0;
 		// The first value is shown as it is; only later changes count.
 		void tween.set(target, started ? undefined : { duration: 0 });
-		started = true;
+		if (!started) {
+			started = true;
+			return;
+		}
+		settled = false;
+		const timer = setTimeout(() => (settled = true), DURATION.data * 2);
+		return () => clearTimeout(timer);
 	});
 
-	const shown = $derived(!parsed || tween.current === parsed.value ? text : `${parsed.before}${format(tween.current, parsed.decimals)}${parsed.after}`);
+	const shown = $derived(settled || !parsed || tween.current === parsed.value ? text : `${parsed.before}${format(tween.current, parsed.decimals)}${parsed.after}`);
 </script>
 
 <span class="tabular-nums">{shown}</span>

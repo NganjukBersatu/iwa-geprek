@@ -44,7 +44,6 @@ export const PAGES = {
 	indirectUsage: page(resolve(`/admin/ingredients/indirect?tab=${USAGE_TAB}`),'Pemakaian Bahan Tidak Langsung', 'indirect_ingredients'),
 	ingredientWaste: page(resolve('/admin/ingredients/waste'), 'Rusak dan RnD', 'ingredient_waste'),
 	ingredientCounts: page(resolve('/admin/ingredients/counts'), 'Stok Opname', 'ingredient_counts'),
-	stockItems: page(resolve('/admin/stock-items'), 'Stok Barang Jual-Ulang', 'stock_items'),
 	sessionHistory: page(resolve('/admin/session-history'), 'Riwayat Sesi Kasir', 'session_history'),
 	moneyChanges: page(resolve('/admin/money-changes'), 'Jejak Perubahan Uang', 'money_changes'),
 	cancellations: page(resolve(`/admin/session-history?tab=${CANCELLATIONS_TAB}`), 'Pengajuan Pembatalan', 'session_history'),
@@ -95,9 +94,7 @@ export const branchPath = (id: string, tab?: BranchTab): string => {
 	return tab ? `${path}?${new URLSearchParams({ tab })}` : path;
 };
 export const branchPeriodPath = (outlet: string, start: string): string => resolve('/(app)/admin/branches/periods/[outlet]/[start]', { outlet, start });
-export const stockItemPath = (id: string): string => resolve('/(app)/admin/stock-items/[id]', { id });
 export const scheduleEntryPath = (id: string): string => resolve('/(app)/admin/schedule/[id]', { id });
-export const stockItemCountPath = (): string => resolve('/(app)/admin/stock-items/count');
 export const orderNotePath = (id: string): string => resolve('/(app)/admin/order-notes/[id]', { id });
 export const paymentMethodPath = (id: string): string => resolve('/(app)/admin/payment-methods/[id]', { id });
 export const taskPath = (id: string): string => resolve('/(app)/admin/tasks/[id]', { id });

@@ -14,7 +14,6 @@ from web.management.ingredient_movements import routes as ingredient_movements
 from web.management.ingredient_count_requests import routes as ingredient_count_requests
 from web.management.ingredient_counts import routes as ingredient_counts
 from web.management.issues import routes as issues
-from web.management.stock_items import routes as stock_items
 from web.management.batches import routes as batches
 from web.management.branches import routes as branches
 from web.management.deposits import routes as deposits
@@ -118,7 +117,6 @@ router.include_router(ingredients.router)
 router.include_router(ingredient_movements.router)
 router.include_router(ingredient_counts.router)
 router.include_router(printers.router)
-router.include_router(stock_items.router)
 router.include_router(leave_requests.router)
 router.include_router(sop.router)
 router.include_router(schedule_assignments.router)

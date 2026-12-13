@@ -63,7 +63,8 @@ internal class PrinterViewModel(
     init {
         // Layar dibuka: sambungkan ulang semua printer tersimpan agar statusnya jujur dan siap cetak.
         viewModelScope.launch {
-            printers.paired.value.keys.forEach { printers.reconnect(it) }
+            // Satu printer yang dipakai beberapa slot cukup disambung sekali; menyambung per slot membuat tiap slot menunggu batas waktu printer yang sama.
+            printers.paired.value.entries.distinctBy { it.value.address.uppercase() }.forEach { printers.reconnect(it.key) }
         }
     }
 
@@ -73,10 +74,13 @@ internal class PrinterViewModel(
         viewModelScope.launch {
             when (val result = printers.scan()) {
                 is ScanOutcome.Found -> {
-                    if (result.printers.isEmpty()) {
+                    // Printer yang sedang tersambung berhenti terdengar di pindaian, jadi yang sudah terpasang di slot lain ditawarkan langsung.
+                    val known = printers.paired.value.values.map { DiscoveredPrinter(it.name, it.address) }
+                    val choices = (result.printers + known).distinctBy { it.address.uppercase() }
+                    if (choices.isEmpty()) {
                         finish(slot, PrinterNotice.NothingFound)
                     } else {
-                        _state.update { it.copy(busy = null, picking = slot, found = result.printers) }
+                        _state.update { it.copy(busy = null, picking = slot, found = choices) }
                     }
                 }
                 ScanOutcome.NoPermission -> finish(slot, PrinterNotice.ScanNoPermission)
@@ -102,11 +106,27 @@ internal class PrinterViewModel(
         }
     }
 
-    /** Cetak uji ulang; untuk struk pembayaran sekaligus menyimpan ulang logo dan menanyakan hasilnya lagi. */
+    /** Cetak uji ulang dengan aturan logo yang sama dengan struk pelanggan, tanpa menulis ulang memori printer. */
     fun check(slot: PrinterSlot, slotName: String) {
         if (_state.value.busy != null) return
         _state.update { it.copy(busy = slot, notices = it.notices - slot) }
+        viewModelScope.launch { runTest(slot, slotName) }
+    }
+
+    /** Simpan atau simpan ulang logo ke memori printer struk, lalu tanyakan hasilnya; hanya jalan ini dan memasang printer yang menulis memori printer. */
+    fun storeLogo(slotName: String) {
+        val slot = PrinterSlot.Receipt
+        if (_state.value.busy != null) return
+        _state.update { it.copy(busy = slot, notices = it.notices - slot) }
         viewModelScope.launch { runCheck(slot, slotName) }
+    }
+
+    private suspend fun runTest(slot: PrinterSlot, slotName: String) {
+        val printer = printers.paired.value[slot]
+        val paper = printer?.paper ?: PaperSize.Mm80
+        val logo = if (slot == PrinterSlot.Receipt && printer != null) ReceiptLogo.forPrinter(printer) else null
+        val tested = printers.print(slot, testPage(slotName, paper, logo))
+        finish(slot, if (tested == PrintOutcome.Ok) PrinterNotice.TestPrinted else PrinterNotice.Failed(tested))
     }
 
     // Hanya struk pembayaran yang berlogo; printer stasiun cukup mencetak kertas uji teks.

@@ -6,8 +6,9 @@ from sqlalchemy import ColumnElement, case, func, select
 from sqlalchemy.sql.selectable import ScalarSelect
 from sqlalchemy.orm import Session
 
+from app.core.errors import DomainError
 from app.core.money import ZERO, decimal_of
-from app.models.cash_session import CashSession, CashSessionStatus
+from app.models.cash_session import CashSession, CashSessionMethodActual, CashSessionStatus
 from app.models.expense import Expense, FundSource
 from app.models.order import CASH_METHOD, Order
 
@@ -114,6 +115,7 @@ class MethodTotal:
 
 # Pesanan lama tanpa metode tercatat dianggap tunai, sama dengan Order.is_cash.
 CASH_LABEL = "Tunai"
+METHOD_NOT_IN_SESSION = "Metode pembayaran ini tidak dipakai di sesi tersebut. Muat ulang, lalu isi lagi."
 
 
 def method_totals(db: Session, session_id: str) -> list[MethodTotal]:
@@ -133,6 +135,68 @@ def method_totals(db: Session, session_id: str) -> list[MethodTotal]:
         counts[key] = counts.get(key, 0) + int(count or 0)
     totals = [MethodTotal(method_id=key[0], label=key[1], cash=key[2], amount=amounts[key], transactions=counts[key]) for key in amounts]
     return sorted(totals, key=lambda total: (-total.amount, total.label))
+
+
+@dataclass(frozen=True)
+class MethodCheck:
+    """Satu metode non-tunai: yang tercatat di sistem dan yang dicek manual."""
+
+    label: str
+    recorded: Decimal
+    actual: Decimal | None
+
+
+def method_checks(db: Session, session_ids: list[str]) -> dict[str, list[MethodCheck]]:
+    """Cek non-tunai per sesi; angka sistem dihitung saat dibaca karena masih bisa berubah oleh pembatalan."""
+    entered = db.scalars(
+        select(CashSessionMethodActual).where(CashSessionMethodActual.cash_session_id.in_(session_ids)).order_by(CashSessionMethodActual.label)
+    ).all()
+    if not entered:
+        return {}
+    recorded: dict[tuple[str, str], Decimal] = {}
+    rows = db.execute(
+        select(Order.cash_session_id, Order.payment_method_label, Order.payment_method, func.sum(Order.total))
+        .where(Order.cash_session_id.in_({row.cash_session_id for row in entered}), VALID_ORDER, Order.payment_method != CASH_METHOD)
+        .group_by(Order.cash_session_id, Order.payment_method_label, Order.payment_method)
+    ).all()
+    for session_id, label, code, amount in rows:
+        key = (session_id, label or code)
+        recorded[key] = recorded.get(key, ZERO) + decimal_of(amount)
+    found: dict[str, list[MethodCheck]] = {}
+    for row in entered:
+        check = MethodCheck(label=row.label, recorded=recorded.get((row.cash_session_id, row.label), ZERO), actual=decimal_of(row.amount))
+        found.setdefault(row.cash_session_id, []).append(check)
+    return found
+
+
+def all_method_checks(db: Session, session_id: str) -> list[MethodCheck]:
+    """Semua metode non-tunai satu sesi, termasuk yang belum dicek, untuk halaman rincian."""
+    checks = method_checks(db, [session_id]).get(session_id, [])
+    entered = {check.label for check in checks}
+    unchecked: dict[str, Decimal] = {}
+    for total in method_totals(db, session_id):
+        if not total.cash and total.label not in entered:
+            unchecked[total.label] = unchecked.get(total.label, ZERO) + total.amount
+    return checks + [MethodCheck(label=label, recorded=amount, actual=None) for label, amount in unchecked.items()]
+
+
+def set_method_actuals(db: Session, session_id: str, actuals: dict[str, Decimal]) -> None:
+    """Menyamakan isian non-tunai satu sesi; hanya yang benar berubah yang ditulis, supaya jejak perubahannya bersih."""
+    saved = {row.label: row for row in db.scalars(select(CashSessionMethodActual).where(CashSessionMethodActual.cash_session_id == session_id))}
+    # Yang sudah pernah diisi tetap boleh dikirim walau pesanannya kemudian dibatalkan.
+    used = {total.label for total in method_totals(db, session_id) if not total.cash} | set(saved)
+    if not set(actuals) <= used:
+        raise DomainError(METHOD_NOT_IN_SESSION)
+    for label, row in saved.items():
+        if label not in actuals:
+            db.delete(row)
+    for label, amount in actuals.items():
+        if label in saved:
+            saved[label].amount = amount
+        else:
+            db.add(CashSessionMethodActual(cash_session_id=session_id, label=label, amount=amount))
+    # Ditulis sekarang: saat tutup sesi baris ini harus masuk sebelum statusnya menjadi ditutup.
+    db.flush()
 
 
 def totals_of(db: Session, session_id: str) -> SessionTotals:

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import CancelButton from '$lib/components/button/CancelButton.svelte';
 	import SaveButton from '$lib/components/button/SaveButton.svelte';
-	import { rupiahValue } from '$lib/format/currency';
+	import { formatRupiah, rupiahValue } from '$lib/format/currency';
 	import type { SessionCorrection, SessionHistoryRow } from '$lib/api/types';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import FormPage from '$lib/components/form/FormPage.svelte';
@@ -43,6 +43,8 @@
 	let opening = $state(String(Math.round(Number(current.opening_cash))));
 	let actual = $state(current.actual_cash === null ? '' : String(Math.round(Number(current.actual_cash))));
 	let note = $state(current.note ?? '');
+	const checks = current.running ? [] : (current.method_checks ?? []);
+	let received = $state(checks.map((check) => (check.actual === null ? '' : String(Math.round(Number(check.actual))))));
 	const errors = new FieldErrors({ opening_cash: sessionHistoryText.openingFloat, actual_cash: sessionHistoryText.actualMoney, note: termText.note }, () => fieldErrors);
 
 	// A refusal from the server puts the cursor in the first refused box.
@@ -56,6 +58,12 @@
 		if (!errors.check(found)) return;
 		const body: SessionCorrection = { opening_cash: String(rupiahValue(opening)), note: note.trim() };
 		if (actualEditable && actual.trim() !== '') body.actual_cash = String(rupiahValue(actual));
+		if (checks.length > 0) {
+			body.method_actuals = checks.flatMap((check, at) => {
+				const value = received[at] ?? '';
+				return value.trim() === '' ? [] : [{ label: check.label, amount: String(rupiahValue(value)) }];
+			});
+		}
 		onsave(body);
 	}
 </script>
@@ -67,6 +75,9 @@
 			{#if actualEditable}
 				<MoneyField label={sessionHistoryText.actualMoneyRupiah} bind:value={actual} hint={sessionHistoryText.actualMoneyHint} error={errors.get('actual_cash')} />
 			{/if}
+			{#each checks as check, at (check.label)}
+				<MoneyField label={format(sessionHistoryText.methodReceivedRupiah, { method: check.label })} bind:value={received[at]} hint={format(sessionHistoryText.methodRecordedHint, { amount: formatRupiah(check.recorded) })} />
+			{/each}
 		</div>
 		{#if !actualEditable && current.three_parts && !current.running}
 			<p class="text-xs text-slate-500">{sessionHistoryText.threePartsNote}</p>

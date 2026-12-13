@@ -276,7 +276,6 @@
 			<ul class="mt-1 list-disc space-y-0.5 pl-4">
 				<li>{format(ingredientCountText.closePeriodResetNote, { total: formatNumber(rows.length, 0), untouched: formatNumber(untouched, 0) })}</li>
 				<li>{ingredientCountText.menuStillOrderable}</li>
-				<li>{ingredientCountText.resaleNotZeroed}</li>
 				<li>{ingredientCountText.dataKept}</li>
 				{#if missing.size > 0}
 					<li class="font-semibold">{format(ingredientCountText.missingOpeningWarning, { count: formatNumber(missing.size, 0) })}</li>

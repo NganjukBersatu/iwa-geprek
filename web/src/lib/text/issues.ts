@@ -69,7 +69,6 @@ export const issueText = {
 	openingMisplaced: 'Stok awal tercatat di tanggal yang salah',
 	countRequestWaiting: 'Pengajuan tutup periode menunggu',
 	periodStartsOn: 'periode mulai {day}',
-	resale: 'jual-ulang',
 	sessionClosedAt: 'sesi ditutup {at}',
 	drawerCash: 'kas laci {amount}',
 	cashAmount: 'tunai {amount}',

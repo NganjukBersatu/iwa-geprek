@@ -14,12 +14,13 @@ from sqlalchemy.engine import Connection
 
 # Tabel yang diisi migrasi dengan sengaja, beserta jumlah baris terbanyak yang boleh bertambah; berkurang tetap menghentikan deploy.
 ROWS_ADDED_ON_PURPOSE = {"units": 8, "stations": 1}
+# Tabel yang dihapus migrasi dengan sengaja (fitur Stok Barang Jual-Ulang dihapus, migrasi g7b9d1f3a56c).
+TABLES_DROPPED_ON_PURPOSE = frozenset({"stock_items", "stock_cards"})
 
 # Sums that must not change: (label, table, column), written with the names before the English-names migration; the new names are found through RENAMES.
 SUMS = (
     ("orders.total", "orders", "total"),
     ("ingredient_cards.qty", "kartu_bahan", "qty"),
-    ("stock_cards.qty", "kartu_stok", "qty"),
     ("expenses.amount", "expenses", "jumlah"),
 )
 
@@ -98,7 +99,9 @@ def check(conn: Connection, before: dict) -> tuple[list[str], list[str]]:
         now = after["rows"].get(table)
         if now is None and table in TABLE_RENAMES:
             now = after["rows"].get(TABLE_RENAMES[table])
-        if now is None:
+        if now is None and table in TABLES_DROPPED_ON_PURPOSE:
+            notes.append(f"table {table} dropped on purpose")
+        elif now is None:
             problems.append(f"table {table} disappeared")
         elif table in ROWS_ADDED_ON_PURPOSE and count <= now <= count + ROWS_ADDED_ON_PURPOSE[table]:
             if now != count:

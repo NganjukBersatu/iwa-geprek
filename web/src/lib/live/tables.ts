@@ -2,7 +2,7 @@
 export const SALES_TABLES = ['orders', 'order_items', 'order_item_options', 'cash_sessions', 'expenses', 'overpayments'];
 export const SESSION_TABLES = ['cash_sessions', 'orders', 'expenses', 'overpayments'];
 export const EXPENSE_TABLES = ['expenses', 'cash_sessions'];
-export const STOCK_TABLES = ['stock_items', 'stock_cards', 'ingredients', 'ingredient_cards'];
+export const STOCK_TABLES = ['ingredients', 'ingredient_cards'];
 export const MENU_TABLES = ['menu_items', 'menu_outlet_prices', 'recipe_ingredients', 'recipe_add_costs'];
 export const STATION_TABLES = ['station_tasks', 'orders', 'cash_sessions', 'stations', 'station_flows', 'station_branch_settings', 'cancellation_requests'];
 export const TASK_TABLES = ['tasks', 'outlet_tasks', 'task_attachments'];

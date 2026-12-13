@@ -13,6 +13,7 @@ const STATUS_FORBIDDEN = 403;
 export class LoginState {
 	username = $state('');
 	password = $state('');
+	remember = $state(false);
 	submitting = $state(false);
 	error = $state<string | null>(null);
 
@@ -26,7 +27,7 @@ export class LoginState {
 		if (!this.canSubmit) return false;
 		this.submitting = true;
 		this.error = null;
-		const result = await anonymousPost<SessionOut>(LOGIN_PATH, { username: this.username, password: this.password });
+		const result = await anonymousPost<SessionOut>(LOGIN_PATH, { username: this.username, password: this.password, remember: this.remember });
 		this.submitting = false;
 		if (result.kind === 'success') {
 			current.signIn({ user: profileOf(result.value.user) }, result.value.expires_in);

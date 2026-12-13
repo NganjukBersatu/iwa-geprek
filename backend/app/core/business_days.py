@@ -11,7 +11,6 @@ from app.models.expense import Expense
 from app.models.ingredient import IngredientCard
 from app.models.order import Order
 from app.models.overpayment import Overpayment
-from app.models.stock import StockCard
 
 
 def within(column, start: date, end: date) -> tuple:
@@ -60,6 +59,3 @@ def overpayments_in(start: date, end: date, outlet_id: str | None) -> tuple:
 def ingredient_cards_in(start: date, end: date, outlet_id: str | None) -> tuple:
     return (*within(IngredientCard.business_day, start, end), *branch_filter(IngredientCard.outlet_id, outlet_id))
 
-
-def stock_cards_in(start: date, end: date, outlet_id: str | None) -> tuple:
-    return (*within(StockCard.business_day, start, end), *branch_filter(StockCard.outlet_id, outlet_id))

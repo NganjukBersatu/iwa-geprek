@@ -1,3 +1,4 @@
+from decimal import Decimal
 """Reads of the ingredient ledger; no rule lives here."""
 from datetime import date
 
@@ -31,7 +32,7 @@ SORTING = SqlSorting(
 
 def page_of(
     db: Session, start: date, end: date, outlet_id: str | None, kind: str | None, search: str | None, sort: str | None, page: int, size: int
-) -> tuple[list[tuple[IngredientCard, str | None, str | None]], int, int, int]:
+) -> tuple[list[tuple[IngredientCard, str | None, str | None, Decimal | None]], int, int, int]:
     filters = [
         *ingredient_cards_in(start, end, outlet_id),
     ]
@@ -46,7 +47,7 @@ def page_of(
     human = count(IngredientCard.kind == INGREDIENT_WASTE, IngredientCard.cause.in_(HUMAN_ERROR_CODES))
     natural = count(IngredientCard.kind == INGREDIENT_WASTE, IngredientCard.cause.is_not(None), IngredientCard.cause.not_in(HUMAN_ERROR_CODES))
     rows = db.execute(
-        select(IngredientCard, func.coalesce(User.name, User.username), Unit.name)
+        select(IngredientCard, func.coalesce(User.name, User.username), Unit.name, Ingredient.unit_price)
         .outerjoin(User, User.id == IngredientCard.user_id)
         .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
         .outerjoin(Unit, Unit.id == Ingredient.unit_id)
@@ -55,18 +56,25 @@ def page_of(
         .offset((page - 1) * size)
         .limit(size)
     ).all()
-    return [(card, name, unit) for card, name, unit in rows], total, human, natural
+    return [(card, name, unit, price) for card, name, unit, price in rows], total, human, natural
 
 
-def with_user(db: Session, card_id: str) -> tuple[IngredientCard, str | None, str | None] | None:
+def with_user(db: Session, card_id: str) -> tuple[IngredientCard, str | None, str | None, Decimal | None] | None:
     row = db.execute(
-        select(IngredientCard, func.coalesce(User.name, User.username), Unit.name)
+        select(IngredientCard, func.coalesce(User.name, User.username), Unit.name, Ingredient.unit_price)
         .outerjoin(User, User.id == IngredientCard.user_id)
         .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
         .outerjoin(Unit, Unit.id == Ingredient.unit_id)
         .where(IngredientCard.id == card_id)
     ).first()
-    return (row[0], row[1], row[2]) if row else None
+    return (row[0], row[1], row[2], row[3]) if row else None
+
+
+def suppliers(db: Session, outlet_id: str | None, limit: int) -> list[str]:
+    filters = [IngredientCard.supplier_name.is_not(None)]
+    if outlet_id:
+        filters.append(IngredientCard.outlet_id == outlet_id)
+    return list(db.scalars(select(IngredientCard.supplier_name).where(*filters).distinct().order_by(IngredientCard.supplier_name).limit(limit)))
 
 
 def find_card(db: Session, card_id: str) -> IngredientCard | None:

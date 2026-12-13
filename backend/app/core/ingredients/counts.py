@@ -303,7 +303,7 @@ def _reset_to_zero(db: Session, user: User, outlet_id: str, end: date, count: In
     The card carries the count, so the closed period's own report leaves it out and cancelling the count removes it.
     """
     names = dict(db.execute(select(Ingredient.id, Ingredient.name).where(Ingredient.outlet_id == outlet_id)).all())
-    stock_balances.hold(db, names.keys(), [])
+    stock_balances.hold(db, names.keys())
     balances = stock_balances.balances_before(db, outlet_id, end + timedelta(days=1))
     stamp = range_end(end) - timedelta(seconds=1)
     for ingredient_id, balance in balances.items():

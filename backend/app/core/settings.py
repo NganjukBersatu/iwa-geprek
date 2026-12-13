@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 720
     # A browser sign-in with no request for this long is refused; a tablet keeps its sign-in for the whole shift.
     session_idle_minutes: int = 30
+    # Masa masuk peramban yang mencentang "Ingat saya", tanpa batas menganggur (keputusan user, 13 Desember 2026).
+    remember_session_days: int = 30
     # Alamat publik layanan v2 ini (misalnya https://api.contoh.com); semua alamat foto dan media dibentuk dari sini.
     public_url: str = ""
     # Web origins allowed to call v2 from a browser, as a JSON list; empty means only the app (no browser) calls it.

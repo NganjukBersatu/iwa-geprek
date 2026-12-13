@@ -26,7 +26,6 @@ import id.kongstudio.cafe.resources.menu_cost_basis
 import id.kongstudio.cafe.resources.menu_cost_fixed
 import id.kongstudio.cafe.resources.menu_cost_none
 import id.kongstudio.cafe.resources.menu_cost_recipe
-import id.kongstudio.cafe.resources.menu_cost_resale
 import id.kongstudio.cafe.resources.menu_description
 import id.kongstudio.cafe.resources.menu_detail_extras
 import id.kongstudio.cafe.resources.menu_detail_info
@@ -222,7 +221,6 @@ private fun RecipeSection(lines: List<MenuRecipeLine>, portionsLeft: Int?) {
 private fun costBasisOf(basis: CostBasis): StringResource? = when (basis) {
     CostBasis.Fixed -> Res.string.menu_cost_fixed
     CostBasis.Recipe -> Res.string.menu_cost_recipe
-    CostBasis.Resale -> Res.string.menu_cost_resale
     CostBasis.None -> Res.string.menu_cost_none
     CostBasis.Unknown -> null
 }

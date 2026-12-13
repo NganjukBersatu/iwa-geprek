@@ -212,7 +212,7 @@ def settle_misplaced(db: Session, user: User, outlet_id: str) -> int:
     ids = list(db.scalars(select(IngredientCard.ingredient_id).where(_misplaced_cards([outlet_id], start)).distinct()).all())
     if not ids:
         return 0
-    stock_balances.hold(db, ids, [])
+    stock_balances.hold(db, ids)
     # Dibaca ulang setelah dikunci, supaya pengisian yang berjalan bersamaan tidak terlewat.
     found = misplaced(db, outlet_id, start)
     db.execute(
@@ -228,7 +228,7 @@ def settle_misplaced(db: Session, user: User, outlet_id: str) -> int:
 
 def _set(db: Session, user: User, outlet_id: str, ingredient_id: str, value: Decimal, start: date) -> IngredientCard:
     ingredient = own_ingredient(db, outlet_id, ingredient_id)
-    stock_balances.hold(db, [ingredient.id], [])
+    stock_balances.hold(db, [ingredient.id])
     difference = value - stock_balances.balance_before(db, ingredient.id, start)
     existing = db.scalars(select(IngredientCard).where(IngredientCard.ingredient_id == ingredient.id, is_opening(start)).order_by(IngredientCard.id).with_for_update()).all()
     if existing:
@@ -258,7 +258,7 @@ def _set(db: Session, user: User, outlet_id: str, ingredient_id: str, value: Dec
 def remove(db: Session, outlet_id: str, ingredient_id: str, start: date) -> None:
     """Menghapus stok awal periode; stok sekarang ikut berkurang sebesar itu."""
     ingredient = own_ingredient(db, outlet_id, ingredient_id)
-    stock_balances.hold(db, [ingredient.id], [])
+    stock_balances.hold(db, [ingredient.id])
     for card in db.scalars(select(IngredientCard).where(IngredientCard.ingredient_id == ingredient.id, is_opening(start))).all():
         db.delete(card)
     db.commit()

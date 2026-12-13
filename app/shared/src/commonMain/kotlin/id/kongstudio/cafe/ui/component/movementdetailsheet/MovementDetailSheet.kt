@@ -14,7 +14,7 @@ import id.kongstudio.cafe.ui.component.bottomsheet.AppBottomSheet
 import id.kongstudio.cafe.ui.component.detailcard.DetailCard
 import org.jetbrains.compose.resources.stringResource
 
-/** Rincian satu catatan stok (barang masuk, rusak, RnD, atau jual-ulang) yang dibuka dari barisnya; [actions] untuk aksi bagi yang berhak. */
+/** Rincian satu catatan stok (barang masuk, rusak, RnD, atau pemakaian) yang dibuka dari barisnya; [actions] untuk aksi bagi yang berhak. */
 @Composable
 fun MovementDetailSheet(
     title: String,

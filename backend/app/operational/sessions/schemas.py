@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.core.finance.session_rows import SessionHistoryRowOut
+from app.core.finance.session_rows import DenominationCount, MethodActualIn, SessionHistoryRowOut
 from app.models.cash_session import CashSessionStatus
 
 MAX_NOTE_LENGTH = 500
@@ -21,6 +21,9 @@ class SessionCloseIn(BaseModel):
     actual_shopping: Decimal | None = Field(None, ge=0)
     actual_revenue: Decimal | None = Field(None, ge=0)
     note: str | None = Field(None, max_length=MAX_NOTE_LENGTH)
+    # Cek non-tunai per metode; aplikasi lama tidak mengirimnya.
+    method_actuals: list[MethodActualIn] = Field(default_factory=list, max_length=20)
+    cash_count: list[DenominationCount] = Field(default_factory=list, max_length=60)
 
 
 class SessionOut(BaseModel):

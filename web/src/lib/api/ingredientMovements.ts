@@ -1,6 +1,6 @@
 import { bulkApi } from './bulk';
 import { del, inBranch, patch, post, request, toQuery, upload, type SortParam } from './http';
-import type { IngredientMovement, IngredientMovementPage, IngredientMovementUpdate, IngredientReceipt, IngredientTrial, IngredientUse, IngredientWaste, WasteCause } from './types';
+import type { IngredientMovement, IngredientMovementPage, IngredientMovementUpdate, IngredientReceipt, IngredientReceiptLines, IngredientTrial, IngredientDailyUse, IngredientDailyUseState, IngredientWaste, WasteCause } from './types';
 
 const BASE = '/web/management/ingredient-movements';
 
@@ -9,12 +9,15 @@ export type IngredientMovementParams = SortParam & { kind?: string; start?: stri
 export const ingredientMovementsApi = {
 	list: (params: IngredientMovementParams): Promise<IngredientMovementPage> => request(`${BASE}?${toQuery(params)}`),
 	detail: (id: string): Promise<IngredientMovement> => request(`${BASE}/${id}`),
+	suppliers: (outletId: string): Promise<string[]> => request(inBranch(`${BASE}/suppliers`, outletId)),
 	causes: (): Promise<WasteCause[]> => request(`${BASE}/causes`),
 	usageCauses: (): Promise<WasteCause[]> => request(`${BASE}/usage-causes`),
+	dailyUseState: (outletId: string, ingredientId: string): Promise<IngredientDailyUseState> =>
+		request(inBranch(`${BASE}/daily-uses/state?ingredient_id=${encodeURIComponent(ingredientId)}`, outletId)),
 	recordWaste: (outletId: string, body: IngredientWaste): Promise<IngredientMovement> => post(inBranch(`${BASE}/waste`, outletId), body),
 	recordTrial: (outletId: string, body: IngredientTrial): Promise<IngredientMovement> => post(inBranch(`${BASE}/trials`, outletId), body),
-	recordUse: (outletId: string, body: IngredientUse): Promise<IngredientMovement> => post(inBranch(`${BASE}/uses`, outletId), body),
-	receive: (outletId: string, body: IngredientReceipt): Promise<IngredientMovement> => post(inBranch(`${BASE}/receipts`, outletId), body),
+	recordDailyUse: (outletId: string, body: IngredientDailyUse): Promise<IngredientMovement> => post(inBranch(`${BASE}/daily-uses`, outletId), body),
+	receiveLines: (outletId: string, body: IngredientReceiptLines): Promise<IngredientMovement[]> => post(inBranch(`${BASE}/receipts/lines`, outletId), body),
 	update: (id: string, body: IngredientMovementUpdate): Promise<IngredientMovement> => patch(`${BASE}/${id}`, body),
 	remove: (id: string): Promise<void> => del(`${BASE}/${id}`),
 	uploadProof: (id: string, file: Blob): Promise<IngredientMovement> => upload(`${BASE}/${id}/proof`, 'file', file),

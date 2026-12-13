@@ -57,7 +57,6 @@ internal class MenuDetail(
 internal enum class CostBasis(val code: String) {
     Fixed("fixed"),
     Recipe("recipe"),
-    Resale("resale"),
     None("none"),
     Unknown("");
 

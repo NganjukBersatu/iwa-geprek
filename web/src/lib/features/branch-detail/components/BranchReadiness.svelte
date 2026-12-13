@@ -37,7 +37,6 @@
 		'category_branch_stations',
 		'menu_items',
 		'recipe_ingredients',
-		'stock_items',
 		'payment_methods',
 		'users',
 		'roles'

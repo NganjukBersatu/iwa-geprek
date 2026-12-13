@@ -28,6 +28,8 @@ internal data class SessionControlState(
     val sheet: SessionSheet = SessionSheet.None,
     /** Rekap sebelum tutup; kosong sampai antrean bersih dan rekap terbaca dari server. */
     val recap: SessionRecap? = null,
+    /** Metode non-tunai yang dipakai sesi ini; dibaca bersama rekap. */
+    val nonCash: List<NonCashMethod> = emptyList(),
     val submitting: Boolean = false,
     val failure: AppFailure? = null,
     /** Antrean pesanan milik karyawan ini saja; null sampai terbaca, supaya gerbang tidak lolos sebelum hitungan pertama. */
@@ -128,13 +130,13 @@ internal class SessionControlViewModel(
         }
     }
 
-    fun submitClose(counted: CountedCash, note: String) {
+    fun submitClose(counted: CountedCash, note: String, actuals: Map<String, Long>, counts: Map<String, List<CountedNote>>) {
         val current = _state.value
         val id = current.active?.id ?: return
         if (current.submitting || current.queue?.isEmpty != true || current.recap == null) return
         _state.update { it.copy(submitting = true, failure = null) }
         viewModelScope.launch {
-            when (val result = repository.close(id, counted, note)) {
+            when (val result = repository.close(id, counted, note, actuals, counts)) {
                 is DeviceResult.Ok -> {
                     val signOut = _state.value.signOutAfterClose
                     BusinessDay.follow(ShiftDay.None)
@@ -167,14 +169,17 @@ internal class SessionControlViewModel(
     private fun beginClose(signOutAfter: Boolean) {
         gate?.cancel()
         _state.update {
-            it.copy(sheet = SessionSheet.Close, failure = null, recap = null, signOutAfterClose = signOutAfter)
+            it.copy(sheet = SessionSheet.Close, failure = null, recap = null, nonCash = emptyList(), signOutAfterClose = signOutAfter)
         }
         gate = viewModelScope.launch {
             load()
             awaitClearQueue()
             val id = _state.value.active?.id ?: return@launch
             when (val recap = repository.recap(id)) {
-                is DeviceResult.Ok -> _state.update { it.copy(recap = recap.value) }
+                is DeviceResult.Ok -> when (val methods = repository.nonCashMethods(id)) {
+                    is DeviceResult.Ok -> _state.update { it.copy(recap = recap.value, nonCash = methods.value) }
+                    is DeviceResult.Failed -> if (!fail(methods.failure)) _state.update { it.copy(failure = methods.failure) }
+                }
                 is DeviceResult.Failed -> if (!fail(recap.failure)) _state.update { it.copy(failure = recap.failure) }
             }
         }

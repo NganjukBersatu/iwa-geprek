@@ -860,7 +860,7 @@ export interface paths {
         put?: never;
         /**
          * Pair
-         * @description Public, since the tablet has no token yet; the code itself is the proof, it works once, and too many wrong codes lock pairing for a while.
+         * @description Public, since the tablet has no token yet; the code itself is the proof, it stays valid until a new code is issued, and too many wrong codes lock pairing for a while.
          */
         post: operations["pair_v2_devices_pair_post"];
         delete?: never;
@@ -2441,6 +2441,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v2/operational/stock/daily-uses/{ingredient_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily Use State */
+        get: operations["daily_use_state_v2_operational_stock_daily_uses__ingredient_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/operational/stock/daily-uses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Daily Use */
+        post: operations["record_daily_use_v2_operational_stock_daily_uses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v2/operational/stock/uses": {
         parameters: {
             query?: never;
@@ -2607,100 +2641,6 @@ export interface paths {
         put?: never;
         /** Bulk Create */
         post: operations["bulk_create_v2_operational_stock_openings_bulk_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v2/operational/resale-stock/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Items
-         * @description Barang jual-ulang yang dilacak di cabang tablet, urut nama, beserta stok saat ini.
-         */
-        get: operations["list_items_v2_operational_resale_stock_items_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v2/operational/resale-stock/movements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Movements
-         * @description Catatan terbaru satu jenis di cabang tablet, supaya orang melihat yang baru ditulisnya.
-         */
-        get: operations["list_movements_v2_operational_resale_stock_movements_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v2/operational/resale-stock/receipts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Receive
-         * @description Jumlah saja; harga beli dicatat sekali di pengeluaran, jadi HPP rata-rata tidak bergeser dari sini.
-         */
-        post: operations["receive_v2_operational_resale_stock_receipts_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v2/operational/resale-stock/adjustments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Adjust */
-        post: operations["adjust_v2_operational_resale_stock_adjustments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v2/operational/resale-stock/counts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Count */
-        post: operations["count_v2_operational_resale_stock_counts_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3293,6 +3233,26 @@ export interface paths {
          * @description Waiting requests, oldest first, in a fixed number of queries whatever the page holds; never cached, the screen reloads on live signals.
          */
         get: operations["list_waiting_web_management_cancellations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/cancellations/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Request Detail
+         * @description One request, decided or not; a branch-bound account only sees its own branch's.
+         */
+        get: operations["request_detail_web_management_cancellations__request_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5785,6 +5745,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/ingredient-movements/daily-uses/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily Use State */
+        get: operations["daily_use_state_web_management_ingredient_movements_daily_uses_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/ingredient-movements/daily-uses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Daily Use */
+        post: operations["record_daily_use_web_management_ingredient_movements_daily_uses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/ingredient-movements/uses": {
         parameters: {
             query?: never;
@@ -5864,6 +5858,40 @@ export interface paths {
         put?: never;
         /** Receive */
         post: operations["receive_web_management_ingredient_movements_receipts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/ingredient-movements/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier Names */
+        get: operations["supplier_names_web_management_ingredient_movements_suppliers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/ingredient-movements/receipts/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive Lines */
+        post: operations["receive_lines_web_management_ingredient_movements_receipts_lines_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6015,6 +6043,46 @@ export interface paths {
         get: operations["opening_status_web_management_ingredient_counts_opening_status_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/ingredient-counts/misplaced-openings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Misplaced Openings
+         * @description Not cached: it changes as soon as an opening stock is filled or settled.
+         */
+        get: operations["misplaced_openings_web_management_ingredient_counts_misplaced_openings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/ingredient-counts/misplaced-openings/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Settle Misplaced Openings
+         * @description Repeating it changes nothing, so a double click or a retry is safe.
+         */
+        post: operations["settle_misplaced_openings_web_management_ingredient_counts_misplaced_openings_settle_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6206,170 +6274,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Items
-         * @description Branch by branch, never summed: stock added up over branches is not a figure anyone can act on, since the goods sit on different shelves.
-         */
-        get: operations["list_items_web_management_stock_items_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items/candidates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Candidates
-         * @description Menus not yet managed. Which of them is really a resold good stays with the owner, since a category cannot tell mineral water from matcha latte.
-         */
-        get: operations["candidates_web_management_stock_items_candidates_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Item */
-        get: operations["get_item_web_management_stock_items__item_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items/{menu_item_id}/cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Item Cards */
-        get: operations["item_cards_web_management_stock_items__menu_item_id__cards_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items/receipts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Receive */
-        post: operations["receive_web_management_stock_items_receipts_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items/adjustments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Adjust */
-        post: operations["adjust_web_management_stock_items_adjustments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items/counts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Count */
-        post: operations["count_web_management_stock_items_counts_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/stock-items/cards/{card_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Card */
-        delete: operations["delete_card_web_management_stock_items_cards__card_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Card */
-        patch: operations["update_card_web_management_stock_items_cards__card_id__patch"];
-        trace?: never;
-    };
-    "/web/management/stock-items/{menu_item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove Item */
-        delete: operations["remove_item_web_management_stock_items__menu_item_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Settings
-         * @description Unit, warning threshold and whether the item is tracked; the first change also marks a menu as a managed good.
-         */
-        patch: operations["update_settings_web_management_stock_items__menu_item_id__patch"];
         trace?: never;
     };
     "/web/management/leave-requests": {
@@ -7411,7 +7315,7 @@ export interface components {
          * @description A part inside a screen that only some accounts may see or use.
          * @enum {string}
          */
-        Ability: "decide_cancellations" | "view_deposits" | "manage_deposits" | "manage_variants" | "manage_extras" | "manage_recipes" | "see_recipe_costs" | "arrange_schedule" | "mark_attendance" | "intervene_stations" | "view_summary" | "view_trend" | "view_profit_loss" | "view_inventory_value" | "view_cashier_figures" | "view_customer_figures" | "view_comparison" | "view_transaction_list" | "validate_non_cash" | "receive_stock" | "adjust_stock" | "count_stock" | "request_stock_close" | "manage_stock_items" | "correct_stock" | "manage_ingredients" | "record_expenses" | "edit_own_expenses" | "edit_all_expenses" | "correct_sessions" | "delete_sessions" | "manage_own_sessions" | "edit_orders" | "delete_orders" | "void_orders" | "manage_roles" | "manage_tasks" | "manage_branches" | "remove_branches";
+        Ability: "decide_cancellations" | "view_deposits" | "manage_deposits" | "manage_variants" | "manage_extras" | "manage_recipes" | "see_recipe_costs" | "arrange_schedule" | "mark_attendance" | "intervene_stations" | "view_summary" | "view_trend" | "view_profit_loss" | "view_inventory_value" | "view_cashier_figures" | "view_customer_figures" | "view_comparison" | "view_transaction_list" | "validate_non_cash" | "receive_stock" | "adjust_stock" | "count_stock" | "request_stock_close" | "correct_stock" | "manage_ingredients" | "record_expenses" | "edit_own_expenses" | "edit_all_expenses" | "correct_sessions" | "delete_sessions" | "manage_own_sessions" | "edit_orders" | "delete_orders" | "void_orders" | "manage_roles" | "manage_tasks" | "manage_branches" | "remove_branches" | "view_setup_guide";
         /**
          * Action
          * @enum {string}
@@ -8638,6 +8542,18 @@ export interface components {
             cashier_name: string | null;
             /** Stations */
             stations: components["schemas"]["StationRouteOut"][];
+            /** Menu Count */
+            menu_count: number;
+            /** Unpriced Menu Count */
+            unpriced_menu_count: number;
+            /** Unpriced Menu Names */
+            unpriced_menu_names: string[];
+            /** Open Payment Labels */
+            open_payment_labels: string[];
+            /** Incomplete Payment Labels */
+            incomplete_payment_labels: string[];
+            /** Cashier Staff Count */
+            cashier_staff_count: number;
         };
         /** BranchRemovalIn */
         BranchRemovalIn: {
@@ -8713,6 +8629,18 @@ export interface components {
             sales_percent: string;
             /** Gross Profit */
             gross_profit: string | null;
+        };
+        /** BrowserLoginIn */
+        BrowserLoginIn: {
+            /** Username */
+            username: string;
+            /** Password */
+            password: string;
+            /**
+             * Remember
+             * @default false
+             */
+            remember: boolean;
         };
         /**
          * BrowserSessionOut
@@ -8969,6 +8897,8 @@ export interface components {
             tax_percent?: number | string | null;
             /** Service Percent */
             service_percent?: number | string | null;
+            /** Default Order Type */
+            default_order_type?: ("free_table" | "take_away") | null;
         };
         /** CafeSettingsOut */
         CafeSettingsOut: {
@@ -9003,6 +8933,12 @@ export interface components {
             tax_percent: string;
             /** Service Percent */
             service_percent: string;
+            /**
+             * Default Order Type
+             * @description The order type a new order on the cashier starts with
+             * @enum {string}
+             */
+            default_order_type: "free_table" | "take_away";
         };
         /** CancellationCreatedOut */
         CancellationCreatedOut: {
@@ -9059,6 +8995,8 @@ export interface components {
             cashier: string;
             /** Requested By */
             requested_by: string;
+            /** Requested By Id */
+            requested_by_id: string;
             /** Reason */
             reason: string | null;
             /**
@@ -9066,6 +9004,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Decision */
+            decision: ("approved" | "rejected") | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Manager Note */
+            manager_note: string | null;
         };
         /** CancellationPageOut */
         CancellationPageOut: {
@@ -9981,6 +9927,42 @@ export interface components {
             /** Profit Percent */
             profit_percent: string;
         };
+        /**
+         * DailyUseIn
+         * @description Today's count of an indirect ingredient; the server works out what was used.
+         */
+        DailyUseIn: {
+            /** Ingredient Id */
+            ingredient_id: string;
+            /** Opened */
+            opened: number | string;
+            /** Remaining */
+            remaining: number | string;
+            /**
+             * Previous
+             * @description Read only when the ingredient has no earlier daily entry
+             */
+            previous?: number | string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** DailyUseStateOut */
+        DailyUseStateOut: {
+            /**
+             * Previous
+             * @description What was left at the last earlier entry; empty when there is none
+             */
+            previous: string | null;
+            /**
+             * Opened
+             * @description Today's entry, when there is one
+             */
+            opened: string | null;
+            /** Remaining */
+            remaining: string | null;
+            /** Note */
+            note: string | null;
+        };
         /** DayKey */
         DayKey: {
             /** Outlet Id */
@@ -10127,6 +10109,20 @@ export interface components {
             /** Error Code */
             error_code: string | null;
         };
+        /** DenominationCount */
+        DenominationCount: {
+            /**
+             * Part
+             * @enum {string}
+             */
+            part: "cash" | "float" | "shopping" | "revenue";
+            /** Value */
+            value: number;
+            /** Coin */
+            coin: boolean;
+            /** Quantity */
+            quantity: number;
+        };
         /** DepositDayShareOut */
         DepositDayShareOut: {
             /**
@@ -10268,6 +10264,11 @@ export interface components {
              * @enum {string}
              */
             mode: "cashier" | "station";
+            /**
+             * Layout
+             * @enum {string}
+             */
+            layout: "auto" | "phone" | "tablet";
             /** Android Id */
             android_id: string | null;
             /** Serial */
@@ -10278,6 +10279,10 @@ export interface components {
             model: string | null;
             /** Registered By Name */
             registered_by_name: string | null;
+            /** Data Changed At */
+            data_changed_at: string | null;
+            /** Has Latest Data */
+            has_latest_data: boolean | null;
             /**
              * Created At
              * Format: date-time
@@ -10297,14 +10302,9 @@ export interface components {
             print_station_names: string[];
             /**
              * Code
-             * @description Shown once; afterwards only its hash exists on the server
+             * @description The pairing code; it stays valid for pairing the device again until a new code is issued
              */
             code: string;
-            /**
-             * Code Expires At
-             * Format: date-time
-             */
-            code_expires_at: string;
         };
         /** DeviceCreateIn */
         DeviceCreateIn: {
@@ -10316,6 +10316,73 @@ export interface components {
             print_station_ids?: string[];
             /** Mode */
             mode?: ("cashier" | "station") | null;
+            /**
+             * Layout
+             * @default auto
+             * @enum {string}
+             */
+            layout: "auto" | "phone" | "tablet";
+        };
+        /**
+         * DeviceDetailOut
+         * @description Only the detail page receives the pairing code; the device list never carries it.
+         */
+        DeviceDetailOut: {
+            /** Id */
+            id: string;
+            /** Outlet Id */
+            outlet_id: string;
+            /** Outlet Name */
+            outlet_name: string;
+            /** Name */
+            name: string;
+            /** Section */
+            section: string;
+            /** Status */
+            status: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "cashier" | "station";
+            /**
+             * Layout
+             * @enum {string}
+             */
+            layout: "auto" | "phone" | "tablet";
+            /** Android Id */
+            android_id: string | null;
+            /** Serial */
+            serial: string | null;
+            /** Brand */
+            brand: string | null;
+            /** Model */
+            model: string | null;
+            /** Registered By Name */
+            registered_by_name: string | null;
+            /** Data Changed At */
+            data_changed_at: string | null;
+            /** Has Latest Data */
+            has_latest_data: boolean | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Paired At */
+            paired_at: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Station Ids */
+            station_ids: string[];
+            /** Station Names */
+            station_names: string[];
+            /** Print Station Ids */
+            print_station_ids: string[];
+            /** Print Station Names */
+            print_station_names: string[];
+            /** Pairing Code */
+            pairing_code: string | null;
         };
         /** DeviceOut */
         DeviceOut: {
@@ -10336,6 +10403,11 @@ export interface components {
              * @enum {string}
              */
             mode: "cashier" | "station";
+            /**
+             * Layout
+             * @enum {string}
+             */
+            layout: "auto" | "phone" | "tablet";
             /** Android Id */
             android_id: string | null;
             /** Serial */
@@ -10346,6 +10418,10 @@ export interface components {
             model: string | null;
             /** Registered By Name */
             registered_by_name: string | null;
+            /** Data Changed At */
+            data_changed_at: string | null;
+            /** Has Latest Data */
+            has_latest_data: boolean | null;
             /**
              * Created At
              * Format: date-time
@@ -10382,6 +10458,8 @@ export interface components {
             print_station_ids?: string[] | null;
             /** Mode */
             mode?: ("cashier" | "station") | null;
+            /** Layout */
+            layout?: ("auto" | "phone" | "tablet") | null;
         };
         /** DraftContentIn */
         DraftContentIn: {
@@ -11373,7 +11451,7 @@ export interface components {
          * IssueKind
          * @enum {string}
          */
-        IssueKind: "expense_over_income" | "drawer_over_cash" | "cash_difference" | "float_difference" | "shopping_difference" | "session_left_open" | "deposit_held" | "non_cash_unchecked" | "non_cash_mismatch" | "overpayment" | "voids_many" | "cancellation_waiting" | "order_off_board" | "stock_out" | "stock_negative" | "stock_low" | "count_over_tolerance" | "count_request_waiting" | "opening_missing" | "purchase_price_jump" | "ingredient_idle" | "ingredient_no_minimum" | "ingredient_unused" | "margin_below_target" | "menu_without_recipe" | "menu_should_be_variant" | "menu_unsold" | "promo_ending" | "promo_unused" | "leave_waiting" | "user_unscheduled" | "branch_without_users" | "no_clock_in" | "no_clock_out" | "auto_closed" | "late_repeated" | "overtime_open" | "user_unplaced" | "task_missed" | "device_idle" | "device_code_expired";
+        IssueKind: "expense_over_income" | "drawer_over_cash" | "cash_difference" | "float_difference" | "shopping_difference" | "session_left_open" | "deposit_held" | "non_cash_unchecked" | "non_cash_mismatch" | "overpayment" | "voids_many" | "cancellation_waiting" | "order_off_board" | "stock_out" | "stock_negative" | "stock_low" | "count_over_tolerance" | "count_request_waiting" | "opening_missing" | "opening_misplaced" | "purchase_price_jump" | "ingredient_idle" | "ingredient_no_minimum" | "ingredient_unused" | "margin_below_target" | "menu_without_recipe" | "menu_should_be_variant" | "menu_unsold" | "promo_ending" | "promo_unused" | "leave_waiting" | "user_unscheduled" | "branch_without_users" | "no_clock_in" | "no_clock_out" | "auto_closed" | "late_repeated" | "overtime_open" | "user_unplaced" | "task_missed" | "device_idle" | "device_code_expired";
         /**
          * IssueLevel
          * @description Problem stops work or loses money now; warning will become one; notice is only to know; suggestion tidies data.
@@ -11650,7 +11728,7 @@ export interface components {
          * LowStockKind
          * @enum {string}
          */
-        LowStockKind: "ingredient" | "resale";
+        LowStockKind: "ingredient";
         /**
          * LowStockLevel
          * @enum {string}
@@ -12007,7 +12085,7 @@ export interface components {
              * Cost Basis
              * @enum {string}
              */
-            cost_basis: "fixed" | "recipe" | "resale" | "none";
+            cost_basis: "fixed" | "recipe" | "none";
         };
         /** MenuItemOut */
         MenuItemOut: {
@@ -12251,6 +12329,22 @@ export interface components {
             /** Service Percent */
             service_percent?: number | string | null;
         };
+        /** MethodActualIn */
+        MethodActualIn: {
+            /** Label */
+            label: string;
+            /** Amount */
+            amount: number | string;
+        };
+        /** MethodCheckOut */
+        MethodCheckOut: {
+            /** Label */
+            label: string;
+            /** Recorded */
+            recorded: string;
+            /** Actual */
+            actual: string | null;
+        };
         /** MethodSalesOut */
         MethodSalesOut: {
             /** Method */
@@ -12270,6 +12364,46 @@ export interface components {
             difference: string;
             /** Percent */
             percent: string | null;
+        };
+        /** MisplacedOpeningOut */
+        MisplacedOpeningOut: {
+            /** Ingredient Id */
+            ingredient_id: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Days
+             * @description Days it was filled for, in order; each one should have been the start of the running period
+             */
+            days: string[];
+            /**
+             * Entered
+             * @description The figure of the last filling; it becomes the opening stock of the running period
+             */
+            entered: string;
+        };
+        /**
+         * MisplacedOpeningsOut
+         * @description Opening stock written for a day inside the running period instead of its first day, so it counts as a mid-period adjustment.
+         */
+        MisplacedOpeningsOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Items */
+            items: components["schemas"]["MisplacedOpeningOut"][];
+        };
+        /** MisplacedSettledOut */
+        MisplacedSettledOut: {
+            /**
+             * Settled
+             * @description Ingredients whose opening stock moved to the start of the running period
+             */
+            settled: number;
         };
         /**
          * MoneyAction
@@ -12426,6 +12560,29 @@ export interface components {
             count_id: string | null;
             /** Note */
             note: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Unit Price */
+            unit_price: string | null;
+            /**
+             * Total Price
+             * @description Quantity times unit price
+             */
+            total_price: string | null;
+            /**
+             * Price Estimated
+             * @default false
+             */
+            price_estimated: boolean;
+            /** Purchase Date */
+            purchase_date: string | null;
+            /**
+             * Opened Qty
+             * @description Only on a daily use entry
+             */
+            opened_qty: string | null;
+            /** Remaining Qty */
+            remaining_qty: string | null;
             /** User Id */
             user_id: string | null;
             /** User Name */
@@ -12479,6 +12636,12 @@ export interface components {
             qty?: number | string | null;
             /** Note */
             note?: string | null;
+            /** Supplier Name */
+            supplier_name?: string | null;
+            /** Unit Price */
+            unit_price?: number | string | null;
+            /** Purchase Date */
+            purchase_date?: string | null;
         };
         /** MutationDetailOut */
         MutationDetailOut: {
@@ -13322,6 +13485,8 @@ export interface components {
             description: string;
             /** Default For New Role */
             default_for_new_role: boolean;
+            /** In Cashier Example */
+            in_cashier_example: boolean;
         };
         /**
          * PermissionReason
@@ -13764,6 +13929,20 @@ export interface components {
             /** Needs Review */
             needs_review: boolean;
         };
+        /** PurchaseLineIn */
+        PurchaseLineIn: {
+            /** Qty */
+            qty: number | string;
+            /** Supplier Name */
+            supplier_name?: string | null;
+            /** Unit Price */
+            unit_price?: number | string | null;
+            /**
+             * Purchase Date
+             * @description Left out, it is today
+             */
+            purchase_date?: string | null;
+        };
         /** QrOut */
         QrOut: {
             /** Id */
@@ -13940,7 +14119,7 @@ export interface components {
         };
         /**
          * ReceiptIn
-         * @description Ingredients that arrived: the stock goes up and nothing else; money is recorded on the expense screen.
+         * @description Ingredients that arrived: the stock goes up and the purchase is noted; money is recorded on the expense screen.
          */
         ReceiptIn: {
             /** Ingredient Id */
@@ -13952,6 +14131,15 @@ export interface components {
             qty: number | string;
             /** Note */
             note?: string | null;
+            /** Supplier Name */
+            supplier_name?: string | null;
+            /** Unit Price */
+            unit_price?: number | string | null;
+            /**
+             * Purchase Date
+             * @description Left out, it is today
+             */
+            purchase_date?: string | null;
         };
         /** ReceiptLineOut */
         ReceiptLineOut: {
@@ -13964,6 +14152,18 @@ export interface components {
             ingredient: components["schemas"]["IngredientRefOut"] | null;
             /** Suggestions */
             suggestions: components["schemas"]["IngredientRefOut"][];
+        };
+        /**
+         * ReceiptLinesIn
+         * @description One ingredient bought from one or more suppliers; saved together or not at all.
+         */
+        ReceiptLinesIn: {
+            /** Ingredient Id */
+            ingredient_id: string;
+            /** Note */
+            note?: string | null;
+            /** Lines */
+            lines: components["schemas"]["PurchaseLineIn"][];
         };
         /** ReceiptNumberOut */
         ReceiptNumberOut: {
@@ -14492,7 +14692,7 @@ export interface components {
          * Screen
          * @enum {string}
          */
-        Screen: "dashboard" | "issues" | "finance_overview" | "busy_sales" | "busy_products" | "categories_report" | "options_report" | "promos_report" | "voids_report" | "visitors_report" | "ingredient_stock_report" | "stock_turnover_report" | "attendance_report" | "margin" | "menu" | "menu_categories" | "options" | "recipes" | "promotions" | "order_notes" | "money_changes" | "station_monitor" | "station_performance" | "station_targets" | "station_setup" | "ingredients" | "indirect_ingredients" | "ingredient_receipts" | "ingredient_waste" | "ingredient_counts" | "stock_items" | "session_history" | "overpayments" | "expenses" | "mutations" | "payment_methods" | "users" | "roles" | "schedule" | "shift_codes" | "attendance" | "sop" | "tasks" | "branches" | "cafe_settings" | "devices" | "printers" | "attendance_rules";
+        Screen: "dashboard" | "issues" | "finance_overview" | "busy_sales" | "busy_products" | "categories_report" | "options_report" | "promos_report" | "voids_report" | "visitors_report" | "ingredient_stock_report" | "stock_turnover_report" | "attendance_report" | "margin" | "menu" | "menu_categories" | "options" | "recipes" | "promotions" | "order_notes" | "money_changes" | "station_monitor" | "station_performance" | "station_targets" | "station_setup" | "ingredients" | "indirect_ingredients" | "ingredient_receipts" | "ingredient_waste" | "ingredient_counts" | "session_history" | "overpayments" | "expenses" | "mutations" | "payment_methods" | "users" | "roles" | "schedule" | "shift_codes" | "attendance" | "sop" | "tasks" | "branches" | "cafe_settings" | "devices" | "printers" | "attendance_rules";
         /** ScreensOut */
         ScreensOut: {
             /** Screens */
@@ -14599,6 +14799,10 @@ export interface components {
             actual_revenue?: number | string | null;
             /** Note */
             note?: string | null;
+            /** Method Actuals */
+            method_actuals?: components["schemas"]["MethodActualIn"][];
+            /** Cash Count */
+            cash_count?: components["schemas"]["DenominationCount"][];
         };
         /**
          * SessionClosingOut
@@ -14627,6 +14831,8 @@ export interface components {
             actual_cash?: number | string | null;
             /** Note */
             note?: string | null;
+            /** Method Actuals */
+            method_actuals?: components["schemas"]["MethodActualIn"][] | null;
         };
         /** SessionHistoryPageOut */
         SessionHistoryPageOut: {
@@ -14711,6 +14917,10 @@ export interface components {
             difference: string | null;
             /** Note */
             note: string | null;
+            /** Method Checks */
+            method_checks?: components["schemas"]["MethodCheckOut"][];
+            /** Cash Count */
+            cash_count?: components["schemas"]["DenominationCount"][];
         };
         /** SessionImpactOut */
         SessionImpactOut: {
@@ -15176,6 +15386,11 @@ export interface components {
              * @default []
              */
             social_handles: string[];
+            /**
+             * Default Order Type
+             * @default free_table
+             */
+            default_order_type: string;
         };
         /** SlideIn */
         SlideIn: {
@@ -15885,202 +16100,11 @@ export interface components {
             /** Is Login */
             is_login: boolean;
         };
-        /** StockAdjustmentIn */
-        StockAdjustmentIn: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /**
-             * Qty
-             * @description Positive adds, negative removes
-             */
-            qty: number | string;
-            /**
-             * Note
-             * @description The reason, required
-             */
-            note: string;
-        };
-        /** StockCandidateOut */
-        StockCandidateOut: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /** Menu Item Name */
-            menu_item_name: string;
-            /** Category */
-            category: string | null;
-        };
-        /** StockCardOut */
-        StockCardOut: {
-            /** Id */
-            id: string;
-            /** Menu Item Id */
-            menu_item_id: string | null;
-            /** Menu Item Name */
-            menu_item_name: string;
-            /** Kind */
-            kind: string;
-            /** Qty */
-            qty: string;
-            /** Unit Price */
-            unit_price: string | null;
-            /** Cost After */
-            cost_after: string | null;
-            /** Order Id */
-            order_id: string | null;
-            /** Note */
-            note: string | null;
-            /** User Id */
-            user_id: string | null;
-            /** User Name */
-            user_name: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** StockCardPageOut */
-        StockCardPageOut: {
-            /** Items */
-            items: components["schemas"]["StockCardOut"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Size */
-            size: number;
-            /** Balance */
-            balance: string;
-        };
-        /**
-         * StockCardUpdateIn
-         * @description The kind and the item never change; another movement is written as a new row.
-         */
-        StockCardUpdateIn: {
-            /** Qty */
-            qty?: number | string | null;
-            /** Unit Price */
-            unit_price?: number | string | null;
-            /** Note */
-            note?: string | null;
-        };
-        /** StockCountIn */
-        StockCountIn: {
-            /** Lines */
-            lines: components["schemas"]["StockCountLineIn"][];
-            /** Note */
-            note?: string | null;
-        };
-        /** StockCountLineIn */
-        StockCountLineIn: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /**
-             * Counted
-             * @description What is physically on the shelf
-             */
-            counted: number | string;
-        };
-        /** StockCountLineOut */
-        StockCountLineOut: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /** Menu Item Name */
-            menu_item_name: string;
-            /** System Balance */
-            system_balance: string;
-            /** Counted */
-            counted: string;
-            /** Difference */
-            difference: string;
-        };
-        /** StockCountOut */
-        StockCountOut: {
-            /** Lines */
-            lines: components["schemas"]["StockCountLineOut"][];
-            /** Adjusted */
-            adjusted: number;
-        };
-        /** StockItemOut */
-        StockItemOut: {
-            /** Id */
-            id: string;
-            /** Outlet Id */
-            outlet_id: string;
-            /** Outlet Name */
-            outlet_name: string;
-            /** Menu Item Id */
-            menu_item_id: string;
-            /** Menu Item Name */
-            menu_item_name: string;
-            /** Unit Id */
-            unit_id: string | null;
-            /** Unit */
-            unit: string | null;
-            /** Minimum */
-            minimum: string;
-            /** Is Tracked */
-            is_tracked: boolean;
-            /** Balance */
-            balance: string;
-            /**
-             * Cost
-             * @description Moving-average cost; None until a purchase with a receipt exists, which is not zero
-             */
-            cost: string | null;
-            /**
-             * Inventory Value
-             * @description Balance times cost; None while the cost is unknown
-             */
-            inventory_value: string | null;
-            /**
-             * Status
-             * @description Worked out by the server so no screen has a threshold of its own
-             * @enum {string}
-             */
-            status: "habis" | "menipis" | "aman";
-        };
         /**
          * StockLevel
          * @enum {string}
          */
         StockLevel: "negative" | "out" | "low";
-        /** StockListOut */
-        StockListOut: {
-            /** Items */
-            items: components["schemas"]["StockItemOut"][];
-            /** Total */
-            total: number;
-        };
-        /** StockReceiptIn */
-        StockReceiptIn: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /**
-             * Qty
-             * @description Always positive; the server sets the sign
-             */
-            qty: number | string;
-            /**
-             * Unit Price
-             * @description Cost per unit; left out when the delivery came without a receipt
-             */
-            unit_price?: number | string | null;
-            /** Note */
-            note?: string | null;
-        };
-        /**
-         * StockSettingsIn
-         * @description A field left out stays as it was.
-         */
-        StockSettingsIn: {
-            /** Unit Id */
-            unit_id?: string | null;
-            /** Minimum */
-            minimum?: number | string | null;
-            /** Is Tracked */
-            is_tracked?: boolean | null;
-        };
         /** StoredAnswerOut */
         StoredAnswerOut: {
             /** Item Id */
@@ -16175,6 +16199,11 @@ export interface components {
              * @description A general note of every branch, which only the web admin can change
              */
             shared: boolean;
+            /**
+             * Created By
+             * @description Nama pembuatnya; kosong untuk catatan lama yang tidak tahu pembuatnya
+             */
+            created_by: string | null;
         };
         /** TabletOrderNotePageOut */
         TabletOrderNotePageOut: {
@@ -16259,122 +16288,6 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["RecipeLineIn"][];
         };
-        /** TabletResaleAdjustmentIn */
-        TabletResaleAdjustmentIn: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /**
-             * Qty
-             * @description Positif menambah, negatif mengurangi
-             */
-            qty: number | string;
-            /**
-             * Note
-             * @description Alasan, wajib
-             */
-            note: string;
-        };
-        /** TabletResaleCountIn */
-        TabletResaleCountIn: {
-            /** Note */
-            note?: string | null;
-            /**
-             * Lines
-             * @description Hanya barang yang dihitung
-             */
-            lines: components["schemas"]["TabletResaleCountLineIn"][];
-        };
-        /** TabletResaleCountLineIn */
-        TabletResaleCountLineIn: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /**
-             * Counted
-             * @description Yang benar-benar ada di rak
-             */
-            counted: number | string;
-        };
-        /** TabletResaleCountOut */
-        TabletResaleCountOut: {
-            /** Counted */
-            counted: number;
-            /** Adjusted */
-            adjusted: number;
-        };
-        /** TabletResaleItemOut */
-        TabletResaleItemOut: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /** Name */
-            name: string;
-            /** Unit */
-            unit: string | null;
-            /** Stock */
-            stock: string;
-            /** Minimum */
-            minimum: string;
-            /**
-             * Status
-             * @description habis, menipis, atau aman; dihitung server
-             */
-            status: string;
-        };
-        /** TabletResaleItemPageOut */
-        TabletResaleItemPageOut: {
-            /** Items */
-            items: components["schemas"]["TabletResaleItemOut"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Size */
-            size: number;
-        };
-        /** TabletResaleMovementOut */
-        TabletResaleMovementOut: {
-            /** Id */
-            id: string;
-            /** Menu Item Name */
-            menu_item_name: string;
-            /** Unit */
-            unit: string | null;
-            /** Qty */
-            qty: string;
-            /** Kind */
-            kind: string;
-            /** Note */
-            note: string | null;
-            /** User Name */
-            user_name: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** TabletResaleMovementPageOut */
-        TabletResaleMovementPageOut: {
-            /** Items */
-            items: components["schemas"]["TabletResaleMovementOut"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Size */
-            size: number;
-        };
-        /** TabletResaleReceiptIn */
-        TabletResaleReceiptIn: {
-            /** Menu Item Id */
-            menu_item_id: string;
-            /**
-             * Qty
-             * @description Selalu positif; tanda diatur server
-             */
-            qty: number | string;
-            /** Note */
-            note?: string | null;
-        };
         /** TabletStockCauseOut */
         TabletStockCauseOut: {
             /** Code */
@@ -16386,6 +16299,42 @@ export interface components {
         TabletStockCloseRequestIn: {
             /** Note */
             note?: string | null;
+        };
+        /**
+         * TabletStockDailyUseIn
+         * @description Hitungan hari ini untuk bahan tidak langsung; jumlah terpakai dihitung server.
+         */
+        TabletStockDailyUseIn: {
+            /** Ingredient Id */
+            ingredient_id: string;
+            /** Opened */
+            opened: number | string;
+            /** Remaining */
+            remaining: number | string;
+            /**
+             * Previous
+             * @description Hanya dibaca bila belum ada isian sebelumnya
+             */
+            previous?: number | string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** TabletStockDailyUseStateOut */
+        TabletStockDailyUseStateOut: {
+            /**
+             * Previous
+             * @description Sisa pada isian terakhir sebelum hari ini; kosong bila belum pernah
+             */
+            previous: string | null;
+            /**
+             * Opened
+             * @description Isian hari ini bila sudah ada
+             */
+            opened: string | null;
+            /** Remaining */
+            remaining: string | null;
+            /** Note */
+            note: string | null;
         };
         /** TabletStockIngredientOut */
         TabletStockIngredientOut: {
@@ -16481,6 +16430,23 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Opened Qty
+             * @description Hanya pada isian pemakaian harian
+             */
+            opened_qty?: string | null;
+            /** Remaining Qty */
+            remaining_qty?: string | null;
+            /**
+             * Total Price
+             * @description Nilai rupiah catatan keluar
+             */
+            total_price?: string | null;
+            /**
+             * Price Estimated
+             * @default false
+             */
+            price_estimated: boolean;
             /**
              * Proof Url
              * @description Foto nota atau bukti; kosong bila belum dilampirkan
@@ -17724,7 +17690,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LoginIn"];
+                "application/json": components["schemas"]["BrowserLoginIn"];
             };
         };
         responses: {
@@ -22407,6 +22373,8 @@ export interface operations {
                 search?: string | null;
                 /** @description name, or -name for descending; no choice means A to Z */
                 sort?: string | null;
+                /** @description Hanya catatan buatan orang ini */
+                created_by_id?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -22845,6 +22813,74 @@ export interface operations {
             };
         };
     };
+    daily_use_state_v2_operational_stock_daily_uses__ingredient_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device"?: string | null;
+            };
+            path: {
+                ingredient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TabletStockDailyUseStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_daily_use_v2_operational_stock_daily_uses_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TabletStockDailyUseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TabletStockMovementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     record_use_v2_operational_stock_uses_post: {
         parameters: {
             query?: never;
@@ -23179,192 +23215,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResultOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_items_v2_operational_resale_stock_items_get: {
-        parameters: {
-            query?: {
-                /** @description Bagian dari nama barang */
-                search?: string | null;
-                /** @description name, or -name for descending; no choice means A to Z */
-                sort?: string | null;
-                page?: number;
-                size?: number;
-            };
-            header?: {
-                "X-Device"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TabletResaleItemPageOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_movements_v2_operational_resale_stock_movements_get: {
-        parameters: {
-            query: {
-                kind: string;
-                /** @description time or name; a leading minus means descending, and no choice means newest first */
-                sort?: string | null;
-                /** @description Hari bisnis pertama; berpasangan dengan end */
-                start?: string | null;
-                /** @description Hari bisnis terakhir, termasuk */
-                end?: string | null;
-                /** @description Hanya catatan orang ini */
-                user_id?: string | null;
-                page?: number;
-                size?: number;
-            };
-            header?: {
-                "X-Device"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TabletResaleMovementPageOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    receive_v2_operational_resale_stock_receipts_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Device"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TabletResaleReceiptIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TabletResaleMovementOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    adjust_v2_operational_resale_stock_adjustments_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Device"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TabletResaleAdjustmentIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TabletResaleMovementOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    count_v2_operational_resale_stock_counts_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Device"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TabletResaleCountIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TabletResaleCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -24610,6 +24460,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CancellationPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_detail_web_management_cancellations__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationOut"];
                 };
             };
             /** @description Validation Error */
@@ -30540,7 +30421,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceOut"];
+                    "application/json": components["schemas"]["DeviceDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -30610,7 +30491,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceOut"];
+                    "application/json": components["schemas"]["DeviceDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -31248,6 +31129,75 @@ export interface operations {
             };
         };
     };
+    daily_use_state_web_management_ingredient_movements_daily_uses_state_get: {
+        parameters: {
+            query: {
+                ingredient_id: string;
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyUseStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_daily_use_web_management_ingredient_movements_daily_uses_post: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyUseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     record_use_web_management_ingredient_movements_uses_post: {
         parameters: {
             query?: {
@@ -31415,6 +31365,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MovementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_names_web_management_ingredient_movements_suppliers_get: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_lines_web_management_ingredient_movements_receipts_lines_post: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptLinesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementOut"][];
                 };
             };
             /** @description Validation Error */
@@ -31785,6 +31803,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpeningStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    misplaced_openings_web_management_ingredient_counts_misplaced_openings_get: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisplacedOpeningsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    settle_misplaced_openings_web_management_ingredient_counts_misplaced_openings_settle_post: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisplacedSettledOut"];
                 };
             };
             /** @description Validation Error */
@@ -32203,385 +32285,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MenuRouteOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_items_web_management_stock_items_get: {
-        parameters: {
-            query?: {
-                /** @description Only what is out of stock or running low */
-                only_problems?: boolean;
-                /** @description A column key of the list; "-" in front for descending */
-                sort?: string | null;
-                /** @description Only for accounts without a branch; empty means every branch */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockListOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    candidates_web_management_stock_items_candidates_get: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockCandidateOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_item_web_management_stock_items__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockItemOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    item_cards_web_management_stock_items__menu_item_id__cards_get: {
-        parameters: {
-            query?: {
-                /** @description A column key of the list; "-" in front for descending */
-                sort?: string | null;
-                page?: number;
-                size?: number;
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path: {
-                menu_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockCardPageOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    receive_web_management_stock_items_receipts_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockReceiptIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockCardOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    adjust_web_management_stock_items_adjustments_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockAdjustmentIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockCardOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    count_web_management_stock_items_counts_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockCountIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockCountOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_card_web_management_stock_items_cards__card_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_card_web_management_stock_items_cards__card_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                card_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockCardUpdateIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockCardOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_item_web_management_stock_items__menu_item_id__delete: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path: {
-                menu_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_settings_web_management_stock_items__menu_item_id__patch: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path: {
-                menu_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockSettingsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockItemOut"];
                 };
             };
             /** @description Validation Error */

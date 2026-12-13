@@ -48,6 +48,13 @@
 			oninput={login.clearError.bind(login)}
 			onenter={() => login.canSubmit && onSubmit()}
 		/>
+		<label class="mt-4 flex cursor-pointer items-start gap-2.5">
+			<input type="checkbox" bind:checked={login.remember} disabled={login.submitting} class="mt-0.5 size-4 shrink-0 accent-surface-accent" />
+			<span class="flex flex-col">
+				<AppText role="label" color="background">{t('web_login_remember')}</AppText>
+				<AppText role="caption" color="background">{t('web_login_remember_hint')}</AppText>
+			</span>
+		</label>
 		{#if login.error}
 			<div class="mt-3"><InlineMessage text={login.error} /></div>
 		{/if}

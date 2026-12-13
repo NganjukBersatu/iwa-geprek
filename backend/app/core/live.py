@@ -37,7 +37,7 @@ STOP: dict[str, Any] = {"stop": True, "tables": [], "outlets": []}
 # Bookkeeping, not news: a statement run with these options moves no cache version and reloads no screen.
 SILENT = {"live_silent": True}
 # Kartu yang ditulis juga menggerakkan baris saldo lewat trigger database (migrasi c3e5a7b9d104) yang tidak terlihat sesi, jadi ikut dihitung tersentuh.
-TRIGGER_MOVES: dict[str, tuple[str, ...]] = {"ingredient_cards": ("ingredients",), "stock_cards": ("stock_items",)}
+TRIGGER_MOVES: dict[str, tuple[str, ...]] = {"ingredient_cards": ("ingredients",)}
 CHANNEL = "live:changes"
 # Sending waits no longer than a cache read does; listening blocks, and a dead connection is noticed by the health check.
 SEND_TIMEOUT_SECONDS = 0.1

@@ -49,6 +49,7 @@ import id.kongstudio.cafe.feature.printer.PrinterReporter
 import id.kongstudio.cafe.feature.printer.TabletMode
 import id.kongstudio.cafe.feature.printer.ThermalPrinters
 import id.kongstudio.cafe.feature.release.ReleaseRoute
+import id.kongstudio.cafe.ui.component.screenguide.GuideTopic
 import id.kongstudio.cafe.feature.sessions.CloseSessionSheet
 import id.kongstudio.cafe.feature.sessions.OpenSessionSheet
 import id.kongstudio.cafe.feature.sessions.SessionControlRepository
@@ -204,6 +205,10 @@ internal fun OperationalDashboard(
     }
     // Tangani sekarang dari pengingat Tertinggal membuka tab Kasir di Papan Stasiun.
     var focusHandover by remember { mutableStateOf(false) }
+    // Panduan yang dipilih di Info Aplikasi, dipegang sampai layarnya terbuka.
+    var pendingGuide by remember { mutableStateOf<GuideTopic?>(null) }
+    var closeGuided by remember { mutableStateOf(false) }
+    LaunchedEffect(sessionState.sheet) { if (sessionState.sheet != SessionSheet.Close) closeGuided = false }
     val menuLabel = menuTabLabel()
     // Keluar hanya tampil setelah sesi tertutup (ditutup di halaman Sesi Kasir Saya); status yang belum terbaca juga ditahan.
     val canSignOut = !canControlSession || (sessionState.known && sessionState.active == null)
@@ -376,6 +381,21 @@ internal fun OperationalDashboard(
                         onFocusHandled = { focusHandover = false },
                         onSelectDestination = select,
                         modifier = Modifier.fillMaxSize(),
+                        guide = pendingGuide,
+                        onGuide = { topic ->
+                            when (topic) {
+                                GuideTopic.DailyUse -> {
+                                    pendingGuide = topic
+                                    select(OperationalDestination.IngredientUse)
+                                }
+                                GuideTopic.CloseSession -> {
+                                    select(OperationalDestination.MySession)
+                                    closeGuided = true
+                                    session.showClose()
+                                }
+                            }
+                        },
+                        onGuideTaken = { pendingGuide = null },
                     )
                 }
             }
@@ -393,6 +413,7 @@ internal fun OperationalDashboard(
         SessionSheet.Close -> CloseSessionSheet(
             known = sessionState.known,
             recap = sessionState.recap,
+            nonCash = sessionState.nonCash,
             queue = sessionState.queue,
             online = online,
             signsOut = sessionState.signOutAfterClose,
@@ -401,6 +422,7 @@ internal fun OperationalDashboard(
             onReview = reviewRejected,
             onSubmit = session::submitClose,
             onDismiss = session::dismiss,
+            autoGuide = closeGuided,
         )
         SessionSheet.SignOut -> SignOutSheet(
             known = sessionState.known || !canControlSession,

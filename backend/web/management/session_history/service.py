@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.branches import outlet_name
 from app.core.errors import DomainError
 from app.core.finance.session_rows import SessionHistoryRowOut, row_out, rows_of
-from app.core.finance.session_totals import totals_of
+from app.core.finance.session_totals import totals_of, all_method_checks
 from app.core.orders import reading as order_reading
 from app.core.orders.order_schemas import order_out
 from app.models.order import Order
@@ -48,7 +48,7 @@ def detail(db: Session, session_id: str, outlet_id: str | None) -> SessionHistor
     if found is None or (outlet_id and found[0].outlet_id != outlet_id):
         raise DomainError(SESSION_NOT_FOUND, status=NOT_FOUND)
     session, username = found
-    return row_out(session, username, outlet_name(db, session.outlet_id), totals_of(db, session.id))
+    return row_out(session, username, outlet_name(db, session.outlet_id), totals_of(db, session.id), all_method_checks(db, session.id))
 
 
 def order_detail(db: Session, order_id: str, outlet_id: str | None) -> SessionOrderDetailOut:

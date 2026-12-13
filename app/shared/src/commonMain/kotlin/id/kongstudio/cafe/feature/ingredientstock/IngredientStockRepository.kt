@@ -1,5 +1,8 @@
 package id.kongstudio.cafe.feature.ingredientstock
 
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import id.kongstudio.cafe.feature.admin.toMoney
 import id.kongstudio.cafe.feature.admin.AdminApi
 import id.kongstudio.cafe.feature.admin.ChoicePage
 import id.kongstudio.cafe.feature.admin.ListPage
@@ -85,9 +88,18 @@ internal class StockMovement(
     val fromCount: Boolean,
     val fromOpening: Boolean,
     val proofUrl: String? = null,
+    /** Hanya pada isian pemakaian harian. */
+    val openedQty: String? = null,
+    val remainingQty: String? = null,
+    /** Nilai rupiah; [priceEstimated] berarti dinilai dengan harga rata-rata sekarang. */
+    val totalPrice: Long? = null,
+    val priceEstimated: Boolean = false,
 ) {
     val editable: Boolean get() = !fromSale && !fromCount && !fromOpening
 }
+
+/** [previous] sisa isian terakhir sebelum hari ini; [opened] terisi bila bahan ini sudah diisi hari ini. */
+internal class DailyUseState(val previous: String?, val opened: String?, val remaining: String?, val note: String?)
 
 internal class WasteCause(val code: String, val label: String)
 
@@ -243,20 +255,20 @@ internal class IngredientStockRepository(private val api: AdminApi) {
             is DeviceResult.Ok -> DeviceResult.Ok(result.value.map { WasteCause(it.code, it.label) })
         }
 
-    suspend fun useCauses(): DeviceResult<List<WasteCause>> =
-        when (val result = api.get(path = "$StockPath/use-causes", serializer = ListSerializer(CauseDto.serializer()))) {
+    suspend fun dailyUseState(ingredientId: String): DeviceResult<DailyUseState> =
+        when (val result = api.get(path = "$StockPath/daily-uses/$ingredientId", serializer = DailyUseStateDto.serializer())) {
             is DeviceResult.Failed -> result
-            is DeviceResult.Ok -> DeviceResult.Ok(result.value.map { WasteCause(it.code, it.label) })
+            is DeviceResult.Ok -> DeviceResult.Ok(DailyUseState(result.value.previous, result.value.opened, result.value.remaining, result.value.note))
         }
 
-    /** [clientId] dibuat sekali per catatan, jadi kirim ulang dengan kunci sama tidak mencatat dua kali. */
-    suspend fun use(ingredientId: String, qty: String, cause: String, note: String, clientId: String): DeviceResult<EntrySaved> =
-        write("uses", buildJsonObject {
-            put("ingredient_id", ingredientId)
-            put("qty", qty)
-            put("cause", cause)
-            put("client_id", clientId)
-            putText("note", note)
+    /** Server menghitung yang terpakai; kirim ulang di hari yang sama menimpa, jadi aman diulang. */
+    suspend fun dailyUse(entry: DailyUseInput): DeviceResult<EntrySaved> =
+        write("daily-uses", buildJsonObject {
+            put("ingredient_id", entry.ingredientId)
+            put("opened", entry.opened)
+            put("remaining", entry.remaining)
+            entry.previous?.let { put("previous", it) }
+            putText("note", entry.note)
         }, null)
 
     suspend fun receive(ingredientId: String, qty: String, note: String, proof: ByteArray?): DeviceResult<EntrySaved> =
@@ -423,12 +435,23 @@ private class MovementDto(
     @SerialName("from_count") val fromCount: Boolean = false,
     @SerialName("from_opening") val fromOpening: Boolean = false,
     @SerialName("proof_url") val proofUrl: String? = null,
+    @SerialName("opened_qty") val openedQty: String? = null,
+    @SerialName("remaining_qty") val remainingQty: String? = null,
+    @SerialName("total_price") val totalPrice: JsonElement? = null,
+    @SerialName("price_estimated") val priceEstimated: Boolean = false,
 ) {
-    fun toModel() = StockMovement(id, ingredientName, unit, qty, CardKind.of(kind), causeLabel, note, userName, createdAt, fromSale, fromCount, fromOpening, proofUrl)
+    fun toModel() = StockMovement(
+        id, ingredientName, unit, qty, CardKind.of(kind), causeLabel, note, userName, createdAt, fromSale, fromCount, fromOpening, proofUrl, openedQty, remainingQty,
+        totalPrice = totalPrice?.takeUnless { it is JsonNull }?.toMoney(),
+        priceEstimated = priceEstimated,
+    )
 }
 
 @Serializable
 private class MovementPageDto(val items: List<MovementDto>, val total: Int)
+
+@Serializable
+private class DailyUseStateDto(val previous: String? = null, val opened: String? = null, val remaining: String? = null, val note: String? = null)
 
 @Serializable
 private class CauseDto(val code: String, val label: String)

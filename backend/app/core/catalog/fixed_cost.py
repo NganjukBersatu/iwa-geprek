@@ -9,7 +9,6 @@ from app.core.errors import DomainError
 from app.models.ingredient import RecipeIngredient
 from app.models.menu_item import MenuItem, MenuOutletCost
 from app.models.outlet import Outlet
-from app.models.stock import StockItem
 
 CENTS = Decimal("0.01")
 # Sama dengan batas CHECK di database: biaya satu porsi tidak pernah sebesar ini.
@@ -18,8 +17,6 @@ LIMIT = Decimal("100000000")
 COST_INVALID = "Harga pokok harus angka 0 atau lebih dan kurang dari 100.000.000."
 HAS_RECIPE = "Menu ini sudah punya resep. Kosongkan resepnya di Master Resep sebelum memakai harga pokok tetap."
 HAS_FIXED_COST = "Menu ini memakai harga pokok tetap. Hapus harga pokok tetapnya di menu sebelum mengisi resep."
-HAS_STOCK = "Menu ini dikelola sebagai barang berstok. Lepas dulu dari Barang jual-ulang sebelum memakai harga pokok tetap."
-STOCK_HAS_FIXED_COST = "Menu ini memakai harga pokok tetap. Hapus harga pokok tetapnya di menu sebelum menandainya sebagai barang berstok."
 BRANCH_UNKNOWN = "Cabang tidak dikenal."
 BRANCH_COST_WITHOUT_BASE = "Isi harga pokok tetap menu ini dulu sebelum menetapkan harga pokok per cabang."
 
@@ -45,12 +42,6 @@ def ensure_no_fixed_cost(db: Session, menu_id: str) -> None:
     """Called before a menu recipe is written."""
     if _stored_cost(db, menu_id) is not None:
         raise DomainError(HAS_FIXED_COST)
-
-
-def ensure_can_hold_stock(db: Session, menu_id: str) -> None:
-    """Called before a menu is first marked as a counted item."""
-    if _stored_cost(db, menu_id) is not None:
-        raise DomainError(STOCK_HAS_FIXED_COST)
 
 
 def of_menus(db: Session, outlet_id: str, menu_ids: list[str]) -> dict[str, Decimal]:
@@ -103,8 +94,6 @@ def save(db: Session, item: MenuItem, cost: Decimal | None, overrides: dict[str,
         if stored is None:
             if db.scalar(select(exists().where(RecipeIngredient.menu_item_id == item.id))):
                 raise DomainError(HAS_RECIPE)
-            if db.scalar(select(exists().where(StockItem.menu_item_id == item.id))):
-                raise DomainError(HAS_STOCK)
         if stored != figure:
             item.fixed_cost = figure
             changed = True

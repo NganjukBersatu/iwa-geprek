@@ -69,6 +69,9 @@ function entriesOf(name) {
 }
 
 const operational = notesOf(operationalSource, entriesOf('ApkReleaseNotes'));
+// Perbaikan dan yang dihapus boleh kosong; daftarnya tetap wajib ada supaya perubahan bentuk baris ketahuan.
+const operationalFixes = entriesOf('ApkReleaseFixes').map(([key, icon]) => note(operationalSource, key, icon));
+const operationalRemovals = entriesOf('ApkReleaseRemovals').map(([key, icon]) => note(operationalSource, key, icon));
 const employeeSource = 'release-notes.ts web karyawan';
 const employeeNotes = notesOf(
 	employeeSource,
@@ -89,6 +92,14 @@ const body = [
 	...list(operational),
 	'];',
 	'',
+	'export const APK_FIXES: ReleaseNote[] = [',
+	...list(operationalFixes),
+	'];',
+	'',
+	'export const APK_REMOVALS: ReleaseNote[] = [',
+	...list(operationalRemovals),
+	'];',
+	'',
 	'export const IOS_NOTES: ReleaseNote[] = [',
 	...list(employeeNotes),
 	'];',
@@ -96,4 +107,4 @@ const body = [
 ].join('\n');
 
 writeFileSync(out, body);
-console.log(`release-notes.ts: APK ${apkVersion} (${operational.length} catatan), iPhone ${iosVersion} (${employeeNotes.length} catatan)`);
+console.log(`release-notes.ts: APK ${apkVersion} (${operational.length} diperbarui, ${operationalFixes.length} diperbaiki, ${operationalRemovals.length} dihapus), iPhone ${iosVersion} (${employeeNotes.length} catatan)`);

@@ -269,8 +269,9 @@
     <!-- Pemberitahuan -->
     <string name="notices_title">Pemberitahuan</string>
     <string name="notices_close">Tutup</string>
-    <string name="release_fixes_title">Perbaikan di versi %1$s</string>
-    <string name="release_title">Yang baru di versi %1$s</string>
+    <string name="release_fixes_title">Diperbaiki di versi %1$s</string>
+    <string name="release_removed_title">Dihapus di versi %1$s</string>
+    <string name="release_title">Diperbarui di versi %1$s</string>
     <string name="notice_task_assigned">Tugas baru: %1$s</string>
     <string name="notice_task_overdue">Lewat tenggat: %1$s</string>
     <string name="notice_due_changed">Tenggat diubah: %1$s</string>
@@ -719,7 +720,36 @@
     <string name="session_form_opening_cash">Uang di laci saat mulai</string>
     <string name="session_form_actual_cash">Uang aktual di laci sekarang</string>
     <string name="session_form_expected_cash">Uang yang seharusnya ada di laci: %1$s</string>
+    <string name="session_count_open">Hitung lembaran</string>
+    <string name="session_count_close">Tutup hitungan</string>
+    <string name="session_count_hint">Isi jumlah lembar atau keping tiap pecahan. Total masuk otomatis ke kolom uang di atas.</string>
+    <string name="session_count_coin">%1$s (logam)</string>
     <string name="session_note">Catatan (opsional)</string>
+    <string name="session_count_pieces_note">lembar</string>
+    <string name="session_count_pieces_coin">keping</string>
+    <string name="movement_value">Nilai</string>
+    <string name="movement_value_estimated">Nilai (perkiraan harga sekarang)</string>
+    <string name="about_tab_new">Yang baru</string>
+    <string name="about_guide_title">Panduan</string>
+    <string name="about_guide_hint">Pilih satu panduan. Layarnya dibuka, lalu setiap bagian disorot dan dijelaskan satu per satu.</string>
+    <string name="about_guide_daily">Catat pemakaian bahan tidak langsung</string>
+    <string name="about_guide_close">Tutup sesi kasir</string>
+    <string name="about_guide_close_needs_session">Buka sesi kasir lebih dulu untuk memakai panduan ini.</string>
+    <string name="guide_open">Panduan</string>
+    <string name="guide_counter">Langkah %1$d dari %2$d</string>
+    <string name="guide_next">Berikutnya</string>
+    <string name="guide_close">Tutup panduan</string>
+    <string name="guide_done">Selesai</string>
+    <string name="guide_close_cash">Hitung uang di laci, lalu isi nominalnya. Tekan Hitung lembaran untuk menghitung per pecahan.</string>
+    <string name="guide_close_noncash">Buka aplikasi bank atau QRIS. Bila jumlahnya sama, tekan Sesuai. Bila berbeda, ketik jumlah yang benar-benar diterima.</string>
+    <string name="guide_close_finish">Tulis catatan bila ada selisih, lalu tekan tombol tutup sesi. Angkanya ditampilkan lagi sebelum sesi ditutup.</string>
+    <string name="guide_daily_pick">Pilih bahan yang akan dicatat. Panduan berlanjut sendiri setelah bahan dipilih.</string>
+    <string name="guide_daily_before">Sisa kemarin terisi dari catatan terakhir. Untuk catatan pertama, isi sendiri.</string>
+    <string name="guide_daily_opened">Isi jumlah yang baru dibuka hari ini.</string>
+    <string name="guide_daily_left">Isi sisa yang masih ada sekarang. Jumlah terpakai dihitung otomatis, lalu tekan Simpan.</string>
+    <string name="session_noncash_check_hint">Cek penerimaan non-tunai di aplikasi bank. Boleh dikosongkan bila belum dicek.</string>
+    <string name="session_noncash_actual">%1$s diterima</string>
+    <string name="session_noncash_match">Sesuai %1$s</string>
     <string name="session_three_parts_hint">Hitung tiga bagian uang secara terpisah.</string>
     <string name="session_part_float">Modal</string>
     <string name="session_part_shopping">Uang belanja</string>
@@ -914,4 +944,5 @@
     <string name="openbill_setting_title">Simpan Bill di kasir</string>
     <string name="user_sign_out_close_session_first">Tutup sesi di Sesi Kasir Saya sebelum keluar.</string>
     <string name="demo_mode_banner">Mode demo</string>
+    <string name="media_photo_required">Ambil foto terlebih dahulu.</string>
 </resources>

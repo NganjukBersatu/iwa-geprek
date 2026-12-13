@@ -2,16 +2,17 @@
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api';
-	import type { IngredientMovement, IngredientTrial, IngredientUse, IngredientWaste, WasteCause } from '$lib/api/types';
+	import type { IngredientMovement, IngredientTrial, IngredientDailyUse, IngredientWaste, WasteCause } from '$lib/api/types';
 	import { lossPath, PAGES, usagePath } from '$lib/nav/pages';
 	import { createText } from '$lib/text/record-detail';
 	import RecordCreateView from '../../record-detail/components/RecordCreateView.svelte';
 	import { RecordCreateState } from '../../record-detail/record-create.svelte';
 	import { KIND_PARAM, TRIAL, USE, WASTE } from '../kinds';
+	import DailyUseForm from './DailyUseForm.svelte';
 	import LossForm from './LossForm.svelte';
 	import { ingredientLossText } from '$lib/text/ingredient-losses';
 
-	type LossBody = IngredientWaste | IngredientTrial | IngredientUse;
+	type LossBody = IngredientWaste | IngredientTrial | IngredientDailyUse;
 	type LossSave = { body: LossBody; proof: File | null; outletId: string };
 
 	/** Rute pemakaian mencatat pemakaian manual; rute rusak membaca rusak atau RnD dari alamat. */
@@ -22,7 +23,7 @@
 	function record(body: LossBody, outletId: string): Promise<IngredientMovement> {
 		switch (kind) {
 			case USE:
-				return api.ingredientMovements.recordUse(outletId, body as IngredientUse);
+				return api.ingredientMovements.recordDailyUse(outletId, body as IngredientDailyUse);
 			case WASTE:
 				return api.ingredientMovements.recordWaste(outletId, body as IngredientWaste);
 			default:
@@ -31,7 +32,7 @@
 	}
 
 	const create = new RecordCreateState<IngredientMovement, LossSave, WasteCause[]>({
-		context: () => (kind === USE ? api.ingredientMovements.usageCauses() : api.ingredientMovements.causes()),
+		context: () => (kind === USE ? Promise.resolve([]) : api.ingredientMovements.causes()),
 		create: async ({ body, proof, outletId }) => {
 			const saved = await record(body, outletId);
 			return proof ? api.ingredientMovements.uploadProof(saved.id, proof) : saved;
@@ -45,6 +46,9 @@
 
 <RecordCreateView {create} back={kind === USE ? PAGES.indirectUsage : PAGES.ingredientWaste}>
 	{#snippet form(props)}
+		{#if kind === USE}
+			<DailyUseForm busy={props.busy} error={props.error} fieldErrors={props.fieldErrors} onsave={(body, proof, outletId) => props.onsave({ body, proof, outletId })} onclose={props.onclose} />
+		{:else}
 		<LossForm
 			movement={null}
 			{kind}
@@ -55,5 +59,6 @@
 			onsave={(body, proof, outletId) => props.onsave({ body: body as LossBody, proof, outletId })}
 			onclose={props.onclose}
 		/>
+		{/if}
 	{/snippet}
 </RecordCreateView>

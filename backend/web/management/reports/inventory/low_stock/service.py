@@ -44,7 +44,7 @@ def low_stock_item(
 
 
 def low_stock(db: Session, outlet_id: str | None) -> list[LowStockItem]:
-    """Ingredients and resold items about to run out, most urgent first."""
+    """Ingredients about to run out, most urgent first."""
     window = repository.usage_window(LOW_STOCK_WINDOW_DAYS)
     items: list[LowStockItem] = []
 
@@ -57,21 +57,6 @@ def low_stock(db: Session, outlet_id: str | None) -> list[LowStockItem]:
             kind=LowStockKind.INGREDIENT,
             id=ingredient.id,
             name=ingredient.name,
-            category=category,
-            unit=unit or "",
-        )
-        if item is not None:
-            items.append(item)
-
-    stock_usage = repository.stock_usage_in(db, outlet_id, window)
-    for stock, menu_name, category, unit, balance in repository.tracked_stock_balances(db, outlet_id):
-        item = low_stock_item(
-            decimal_of(balance),
-            decimal_of(stock.minimum),
-            decimal_of(stock_usage.get(stock.menu_item_id, 0)) / LOW_STOCK_WINDOW_DAYS,
-            kind=LowStockKind.RESALE,
-            id=stock.menu_item_id,
-            name=menu_name,
             category=category,
             unit=unit or "",
         )

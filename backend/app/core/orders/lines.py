@@ -10,13 +10,12 @@ from app.core.catalog import availability, branch_scope, fixed_cost
 from app.core.errors import DomainError
 from app.core.money import ZERO
 from app.core.orders import options as option_rules
-from app.core.orders import recipes, stock
+from app.core.orders import recipes
 from app.core.pricing import price_map
 from app.models.ingredient import Ingredient, RecipeIngredient
 from app.models.menu_item import MenuItem
 from app.models.order import Order
 from app.models.order_item import OrderItem
-from app.models.stock import StockItem
 from app.models.user import User
 
 NOT_FOUND = 404
@@ -63,16 +62,14 @@ def is_sold_at(menu: MenuItem, outlet_id: str) -> bool:
 
 
 def ready_ids(db: Session, outlet_id: str | None, menu_ids: list[str]) -> set[str]:
-    """A menu is ready to sell where its cost is known: it has a recipe, its stock is tracked, or it has a fixed cost."""
+    """A menu is ready to sell where its cost is known: it has a recipe or a fixed cost."""
     if not menu_ids:
         return set()
     recipes = select(RecipeIngredient.menu_item_id).where(RecipeIngredient.menu_item_id.in_(menu_ids))
-    stocks = select(StockItem.menu_item_id).where(StockItem.menu_item_id.in_(menu_ids), StockItem.is_tracked.is_(True))
     fixed = select(MenuItem.id).where(MenuItem.id.in_(menu_ids), MenuItem.fixed_cost.is_not(None))
     if outlet_id:
         recipes = recipes.where(RecipeIngredient.outlet_id == outlet_id)
-        stocks = stocks.where(StockItem.outlet_id == outlet_id)
-    return set(db.scalars(recipes).all()) | set(db.scalars(stocks).all()) | set(db.scalars(fixed).all())
+    return set(db.scalars(recipes).all()) | set(db.scalars(fixed).all())
 
 
 def missing_ingredients(db: Session, outlet_id: str | None, menu_ids: list[str]) -> dict[str, list[str]]:
@@ -94,7 +91,7 @@ def missing_ingredients(db: Session, outlet_id: str | None, menu_ids: list[str])
     return result
 
 
-def write(db: Session, user: User, order: Order, lines: list[LineInput], kept: Kept, stock_note: str | None, check_sellable: bool) -> WrittenLines:
+def write(db: Session, user: User, order: Order, lines: list[LineInput], kept: Kept, check_sellable: bool) -> WrittenLines:
     """`check_sellable` refuses what the cashier may not sell right now; a correction of a past sale skips it."""
     menu_ids = [line.menu_item_id for line in lines]
     menu_recipes = recipes.of_menus(db, order.outlet_id, menu_ids)
@@ -121,9 +118,7 @@ def write(db: Session, user: User, order: Order, lines: list[LineInput], kept: K
             if not is_sold_at(menu, order.outlet_id):
                 raise DomainError(MENU_NOT_SOLD.format(menu=menu.name))
             price = price_map(db, order.outlet_id, [menu])[menu.id]
-            if stock.is_tracked(db, order.outlet_id, menu.id):
-                cost = stock.current_cost(db, order.outlet_id, menu.id)
-            elif menu.id in fixed_costs:
+            if menu.id in fixed_costs:
                 cost = fixed_costs[menu.id]
             else:
                 # No menu is sold before its recipe exists, or the profit would read higher than it is.
@@ -155,7 +150,5 @@ def write(db: Session, user: User, order: Order, lines: list[LineInput], kept: K
         for option in chosen.options:
             option.order_item_id = item.id
             db.add(option)
-        if stock.is_tracked(db, order.outlet_id, menu.id):
-            stock.record_sale(db, order.outlet_id, menu, line.qty, order.id, user.id, stock_note)
     recipes.use_up(db, order.outlet_id, order.id, user.id, usages)
     return WrittenLines(promo_basis=promo_basis, subtotal=subtotal)

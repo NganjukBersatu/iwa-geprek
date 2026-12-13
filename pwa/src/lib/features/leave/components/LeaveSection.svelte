@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import PrimaryButton from '$lib/components/button/PrimaryButton.svelte';
 	import DividedItems from '$lib/components/card/DividedItems.svelte';
 	import ListRow from '$lib/components/card/ListRow.svelte';
@@ -16,8 +17,9 @@
 
 	const leave = new LeaveState(() => onSessionExpired());
 
+	// load() membaca daftar sebelum menunggu; tanpa untrack efek ini terpicu ulang setiap hasil tersimpan.
 	$effect(() => {
-		void leave.load();
+		untrack(() => void leave.load());
 	});
 
 	// Dimuat setiap halaman tampil dan setiap app kembali dari latar belakang, agar data tidak basi.

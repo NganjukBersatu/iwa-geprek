@@ -28,8 +28,8 @@ VERSION_PATTERN = re.compile(r"^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$")
 BROWSER_AGENT_MARK = "Mozilla/"
 BROWSER_FETCH_HEADER = "sec-fetch-mode"
 V2_PREFIX = "/v2/"
-# Masuk, keluar, saluran live, laporan galat, dan rute versi tetap terbuka supaya aplikasi lama bisa keluar dan tahu harus memperbarui.
-OPEN_PREFIXES = ("/v2/auth", "/v2/live", "/v2/client-version", "/v2/client-events")
+# Masuk, keluar, saluran live, laporan galat, dan rute versi tetap terbuka, begitu pula berkas media yang dimuat tag <img>/<video> karena tidak bisa mengirim header versi.
+OPEN_PREFIXES = ("/v2/auth", "/v2/live", "/v2/client-version", "/v2/client-events", "/v2/sop/media/", "/v2/tasks/attachments/")
 UNCHECKED_METHODS = ("OPTIONS",)
 
 Version = tuple[int, int, int]

@@ -14,7 +14,6 @@ from app.models.menu_item import MenuItem
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.promo import Promo
-from app.models.stock import StockItem
 from web.management.issues import constants as c
 from web.management.issues.domain import Issue, IssueKind, IssueLevel, Scope
 
@@ -31,7 +30,7 @@ def _available_menus(scope: Scope) -> list[MenuItem]:
 
 
 def recipes_and_margins(scope: Scope) -> list[Issue]:
-    """Per branch selling the menu, by the Master Resep costing. Margin: percent below compared (the target). A resold item has stock, not a recipe."""
+    """Per branch selling the menu, by the Master Resep costing. Margin: percent below compared (the target)."""
     menus = _available_menus(scope)
     if not menus or not scope.outlet_ids:
         return []
@@ -40,13 +39,12 @@ def recipes_and_margins(scope: Scope) -> list[Issue]:
     settings = {item.outlet_id: item for item in scope.db.scalars(select(CafeSettings).where(CafeSettings.outlet_id.in_(scope.outlet_ids))).all()}
     prices = price_map_many(scope.db, scope.outlet_ids, menus, settings)
     manual = recipe_costing.manual_of_many(scope.db, scope.outlet_ids, menu_ids)
-    resold = set(scope.db.execute(select(StockItem.outlet_id, StockItem.menu_item_id).where(StockItem.outlet_id.in_(scope.outlet_ids))).tuples().all())
     fixed = fixed_cost.of_menus_many(scope.db, scope.outlet_ids, menu_ids)
     issues: list[Issue] = []
     for outlet_id in scope.outlet_ids:
         for menu in menus:
             key = (outlet_id, menu.id)
-            if not _offered_at(menu, outlet_id) or key in resold:
+            if not _offered_at(menu, outlet_id):
                 continue
             if key in fixed:
                 # A fixed cost is the cost itself: no add cost or overhead is laid on it, so the margin is the price less that cost.

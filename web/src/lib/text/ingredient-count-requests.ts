@@ -46,7 +46,6 @@ export const ingredientCountRequestText = {
 	closeResetNote: 'Seluruh {total} bahan cabang ini kembali 0, termasuk {untouched} bahan yang tidak dihitung.',
 	closeSameDayNote: 'Pergerakan stok yang dicatat setelah penutupan di hari yang sama dihitung sebagai stok awal periode berikutnya.',
 	closeMenuNote: 'Menu tetap bisa dipesan; stok bahannya menjadi minus sampai stok awal periode baru diisi.',
-	closeResaleNote: 'Barang jual-ulang tidak ikut menjadi 0.',
 	closeKeptNote: 'Data periode ini tetap tersimpan di riwayat.',
 	closeDoneNote: 'Pengajuan {name} ditandai selesai.',
 	rejectTitle: 'Tolak pengajuan {branch}?',

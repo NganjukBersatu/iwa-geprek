@@ -1,3 +1,4 @@
+from app.core.ingredients import pricing
 """Ingredient stock on the tablet: the rules live in app.core.ingredient_ledger and app.core.ingredient_counts, shared with the web.
 
 Reads here are never cached: the stock changes with every sale, and a person counting must see the figure of the moment.
@@ -32,6 +33,8 @@ from app.models.user import User
 from app.operational.device import tablet, tablet_outlet_id
 from app.operational.stock import constants as c
 from app.operational.stock.schemas import (
+    TabletStockDailyUseIn,
+    TabletStockDailyUseStateOut,
     TabletStockOpeningRowIn,
     TabletStockCauseOut,
     TabletStockCloseRequestIn,
@@ -75,10 +78,11 @@ def _domain_errors() -> Iterator[None]:
         raise HTTPException(status_code=error.status, detail=error.message) from error
 
 
-def _movement(card: IngredientCard, unit: str | None, user_name: str | None, base_url: str) -> TabletStockMovementOut:
+def _movement(card: IngredientCard, unit: str | None, user_name: str | None, current_price: Decimal | None, base_url: str) -> TabletStockMovementOut:
     # Bahan rusak dan pemakaian manual punya daftar sebab sendiri, dan kode "lainnya" ada di keduanya.
     causes = USAGE_BY_CODE if card.kind == INGREDIENT_OUT else BY_CODE
     cause = causes.get(card.cause) if card.cause else None
+    total_price, estimated = pricing.card_value(card, current_price)
     return TabletStockMovementOut(
         id=card.id,
         ingredient_id=card.ingredient_id,
@@ -90,6 +94,10 @@ def _movement(card: IngredientCard, unit: str | None, user_name: str | None, bas
         note=card.note,
         user_name=user_name,
         created_at=card.created_at,
+        opened_qty=card.opened_qty,
+        remaining_qty=card.remaining_qty,
+        total_price=total_price,
+        price_estimated=estimated,
         proof_url=static_url(base_url, card.proof_path),
         from_sale=card.order_id is not None,
         from_count=card.count_id is not None,
@@ -99,7 +107,7 @@ def _movement(card: IngredientCard, unit: str | None, user_name: str | None, bas
 
 def _movement_query():
     return (
-        select(IngredientCard, Unit.name, func.coalesce(User.name, User.username))
+        select(IngredientCard, Unit.name, func.coalesce(User.name, User.username), Ingredient.unit_price)
         .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
         .outerjoin(Unit, Unit.id == Ingredient.unit_id)
         .outerjoin(User, User.id == IngredientCard.user_id)
@@ -272,6 +280,26 @@ def receive(body: TabletStockReceiptIn, device: Device = Depends(tablet), db: Se
 def record_waste(body: TabletStockWasteIn, device: Device = Depends(tablet), db: Session = Depends(get_db), user: User = Depends(require_permission(c.PERMISSION_ADJUST))):
     with _domain_errors():
         card = ledger.waste(db, user, device.outlet_id, body.ingredient_id, body.qty, body.cause, body.note)
+    return _one(db, card.id, public_base_url())
+
+
+@router.get("/daily-uses/{ingredient_id}", response_model=TabletStockDailyUseStateOut)
+def daily_use_state(ingredient_id: str, device: Device = Depends(tablet), db: Session = Depends(get_db), _: User = Depends(require_permission(c.PERMISSION_ADJUST))):
+    with _domain_errors():
+        ingredient = ledger.own_ingredient(db, device.outlet_id, ingredient_id)
+        before, today = ledger.daily_use_state(db, device.outlet_id, ingredient.id)
+    return TabletStockDailyUseStateOut(
+        previous=before.remaining_qty if before else None,
+        opened=today.opened_qty if today else None,
+        remaining=today.remaining_qty if today else None,
+        note=today.note if today else None,
+    )
+
+
+@router.post("/daily-uses", response_model=TabletStockMovementOut, status_code=status.HTTP_201_CREATED)
+def record_daily_use(body: TabletStockDailyUseIn, device: Device = Depends(tablet), db: Session = Depends(get_db), user: User = Depends(require_permission(c.PERMISSION_ADJUST))):
+    with _domain_errors():
+        card = ledger.daily_use(db, user, device.outlet_id, **body.model_dump())
     return _one(db, card.id, public_base_url())
 
 

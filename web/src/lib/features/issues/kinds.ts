@@ -8,7 +8,7 @@ import { formatDayMonth } from '$lib/date/range';
 import { parseDate } from '@internationalized/date';
 import { todayIso } from '$lib/date/range';
 import { withFilters } from '$lib/nav/link-filters';
-import { devicePath, employeePath, ingredientPath, menuPath, PAGES, promoPath, scheduleEntryPath, sessionPath, stockItemPath, type Page } from '$lib/nav/pages';
+import { devicePath, employeePath, ingredientPath, menuPath, PAGES, promoPath, scheduleEntryPath, sessionPath, type Page } from '$lib/nav/pages';
 import { issueText } from '$lib/text/issues';
 import { format } from '$lib/text/format';
 
@@ -33,9 +33,7 @@ export const LEVELS: { level: IssueLevel; label: string; caption: string; tone: 
 	{ level: 'suggestion', label: issueText.levelSuggestion, caption: issueText.levelSuggestionHint, tone: 'brand', accent: 'primary', icon: 'bulb' }
 ];
 
-const RESALE = 'resale';
-// Temuan stok menunjuk bahan atau barang jual-ulang; masing-masing punya halaman detailnya sendiri.
-const stockDetail = (issue: Issue): Detail => (issue.subject_kind === RESALE ? { page: PAGES.stockItems, path: stockItemPath } : { page: PAGES.ingredients, path: ingredientPath });
+const stockDetail: Detail = { page: PAGES.ingredients, path: ingredientPath };
 
 const day = (issue: Issue): string => (issue.day ? formatDayMonth(issue.day) : '');
 // Hari terakhir dari N hari berturut-turut yang dimulai di tanggal temuan.
@@ -44,7 +42,7 @@ const at = (issue: Issue): string => (issue.at ? formatDateTime(issue.at) : '');
 const branch = (issue: Issue): string => issue.outlet_name ?? '';
 const joined = (...parts: string[]): string => parts.filter(Boolean).join(' · ');
 const quantity = (value: string | null, unit: string | null): string => `${formatNumber(value)} ${unit ?? ''}`.trim();
-const where = (issue: Issue): string => joined(branch(issue), issue.subject_kind === RESALE ? issueText.resale : '');
+const where = (issue: Issue): string => branch(issue);
 
 const subjectInBranch = (issue: Issue, figure = ''): IssueRow => ({ main: issue.subject, meta: branch(issue), figure });
 const session = (issue: Issue, figure: string, extra = ''): IssueRow => ({
@@ -248,7 +246,7 @@ export function linkOf(kind: IssueKind, issue: Issue): IssueLink {
 	const text = TEXTS[kind];
 	const detail = typeof text.detail === 'function' ? text.detail(issue) : text.detail;
 	if (detail && issue.subject_id) return { path: detail.path(issue.subject_id), page: detail.page };
-	const page = text.link === PAGES.ingredients && issue.subject_kind === RESALE ? PAGES.stockItems : text.link;
+	const page = text.link;
 	// Rentang selalu dikirim: tanggal temuan bila jenisnya bertanggal, selain itu kosong supaya halaman tujuan tidak memakai sisa rentang halaman lain.
 	const filters = { branch: issue.outlet_id, search: text.search ? issue.subject : null, day: text.day ? (issue.day ?? '') : '', until: text.day ? (text.until?.(issue) ?? null) : null };
 	return { path: withFilters(page.path, filters), page };

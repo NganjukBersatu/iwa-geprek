@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { movementValue } from '../columns';
 	import { termText } from '$lib/text/terms';
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api';
@@ -79,7 +80,14 @@
 						title={kindLabel(movement)}
 						figures={[
 							{ label: termText.ingredient, value: movement.ingredient_name },
-							{ label: termText.quantity, value: quantity(movement) },
+							{ label: movement.opened_qty == null ? termText.quantity : ingredientLossText.usedColumn, value: quantity(movement) },
+							...(movement.opened_qty == null
+								? []
+								: [
+										{ label: ingredientLossText.openedToday, value: `${formatNumber(Number(movement.opened_qty))} ${movement.unit}` },
+										{ label: ingredientLossText.leftToday, value: `${formatNumber(Number(movement.remaining_qty))} ${movement.unit}` }
+									]),
+							{ label: movement.price_estimated ? ingredientLossText.valueEstimated : ingredientLossText.value, value: movementValue(movement) },
 							...(hasCause(movement) ? [{ label: ingredientLossText.cause, value: movement.cause_label ?? EMPTY_VALUE }] : [])
 						]}
 					/>

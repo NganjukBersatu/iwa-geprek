@@ -30,6 +30,7 @@ const FIELD_LABELS: Record<string, string> = {
 	fund_source: 'sumber dana',
 	opening_cash: 'modal awal',
 	actual_cash: 'uang aktual',
+	noncash_actual: 'non-tunai diterima',
 	difference: 'selisih'
 };
 

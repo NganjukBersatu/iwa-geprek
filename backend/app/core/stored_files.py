@@ -31,7 +31,7 @@ def _may_read_private(request: Request, credentials: HTTPAuthorizationCredential
     """A tablet sends its device token and a person sends a session token; a missing or unknown one answers 401 like every other route."""
     if credentials is not None:
         try:
-            return access.device_may_read(db, current_device(credentials, db), path)
+            return access.device_may_read(db, current_device(request, credentials, db), path)
         except HTTPException:
             pass
     return access.user_may_read(db, current_user(request, credentials, db), path)

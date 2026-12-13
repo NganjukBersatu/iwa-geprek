@@ -45,6 +45,8 @@
     <string name="web_failure_rejected">Permintaan tidak dapat diproses. Muat ulang halaman, lalu ulangi dari awal. Jika tetap gagal, hubungi admin.</string>
     <string name="web_login_title">Masuk</string>
     <string name="web_login_subtitle">Gunakan akun karyawan Anda untuk melanjutkan.</string>
+    <string name="web_login_remember">Ingat saya</string>
+    <string name="web_login_remember_hint">Tetap masuk selama 30 hari. Jangan dicentang di perangkat bersama.</string>
     <string name="web_login_forgot_password">Lupa kata sandi? Hubungi admin atau pemilik untuk mengatur ulang.</string>
     <string name="web_blocked_title">Hanya tersedia untuk iPhone dan iPad</string>
     <string name="web_navigation_main">Menu utama</string>

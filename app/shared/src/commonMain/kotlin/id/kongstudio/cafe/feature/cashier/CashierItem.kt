@@ -5,7 +5,7 @@ internal enum class ItemStatus { Ready, SoldOut, IngredientOut, NoRecipe }
 
 // Tabel yang menentukan apa yang tampil dan bisa dipesan di kasir; perubahannya memuat ulang katalog lewat /v2/live.
 internal val CashierMenuTables = setOf(
-    "menu_items", "menu_outlet_prices", "categories", "ingredients", "recipe_ingredients", "stock_items",
+    "menu_items", "menu_outlet_prices", "categories", "ingredients", "recipe_ingredients",
     "variant_groups", "variant_choices", "menu_variant_groups", "extras", "extra_outlet_prices", "menu_extras",
 )
 

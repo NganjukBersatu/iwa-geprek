@@ -1,4 +1,4 @@
-"""Stock balances kept on the row by database triggers (bahan.saldo, stok_item.saldo), and the one place that reads them.
+"""Ingredient balances kept on the row by a database trigger (ingredients.balance), and the one place that reads them.
 
 Reading: the balance now, and the balance before a business day as that balance minus what moved on it and after, so no read sums a whole history.
 Writing: every card write first locks the balance rows it will move, always in the same order, so two sales sharing an
@@ -9,14 +9,13 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import ColumnElement, event, func, select, tuple_
+from sqlalchemy import ColumnElement, event, func, select
 from sqlalchemy.orm import ORMExecuteState, Session
 from sqlalchemy.sql.selectable import ScalarSelect
 
 from app.core.clock import today
 from app.core.money import decimal_of
 from app.models.ingredient import Ingredient, IngredientCard
-from app.models.stock import StockCard, StockItem
 
 
 def last_move_of(ingredient_id: ColumnElement[str]) -> ScalarSelect:
@@ -51,28 +50,20 @@ def balances_before(db: Session, outlet_id: str | None, day: date) -> dict[str, 
     return {ingredient_id: decimal_of(balance) - decimal_of(qty) for ingredient_id, balance, qty in rows}
 
 
-def hold(db: Session, ingredient_ids: Iterable[str | None], stock_keys: Iterable[tuple[str, str | None]]) -> None:
-    """Locks the balance rows a write is about to move: ingredients by id, then resold items by branch and menu."""
+def hold(db: Session, ingredient_ids: Iterable[str | None]) -> None:
+    """Locks the ingredient rows a write is about to move, by id."""
     ids = sorted({ingredient_id for ingredient_id in ingredient_ids if ingredient_id})
-    keys = sorted({(outlet_id, menu_id) for outlet_id, menu_id in stock_keys if menu_id})
+    if not ids:
+        return
     with db.no_autoflush:
-        if ids:
-            db.execute(select(Ingredient.id).where(Ingredient.id.in_(ids)).order_by(Ingredient.id).with_for_update())
-        if keys:
-            db.execute(
-                select(StockItem.id)
-                .where(tuple_(StockItem.outlet_id, StockItem.menu_item_id).in_(keys))
-                .order_by(StockItem.outlet_id, StockItem.menu_item_id)
-                .with_for_update()
-            )
+        db.execute(select(Ingredient.id).where(Ingredient.id.in_(ids)).order_by(Ingredient.id).with_for_update())
 
 
 def _before_flush(session: Session, *_: Any) -> None:
     changed = [*session.new, *session.dirty, *session.deleted]
     ingredient_ids = [card.ingredient_id for card in changed if isinstance(card, IngredientCard)]
-    stock_keys = [(card.outlet_id, card.menu_item_id) for card in changed if isinstance(card, StockCard)]
-    if ingredient_ids or stock_keys:
-        hold(session, ingredient_ids, stock_keys)
+    if ingredient_ids:
+        hold(session, ingredient_ids)
 
 
 def _before_statement(state: ORMExecuteState) -> None:
@@ -82,10 +73,7 @@ def _before_statement(state: ORMExecuteState) -> None:
     table, where = state.statement.table, state.statement.whereclause
     if table is IngredientCard.__table__:
         found = select(IngredientCard.ingredient_id).distinct()
-        hold(state.session, state.session.scalars(found.where(where) if where is not None else found).all(), [])
-    elif table is StockCard.__table__:
-        found = select(StockCard.outlet_id, StockCard.menu_item_id).distinct()
-        hold(state.session, [], [tuple(row) for row in state.session.execute(found.where(where) if where is not None else found).all()])
+        hold(state.session, state.session.scalars(found.where(where) if where is not None else found).all())
 
 
 def watch_card_writes() -> None:

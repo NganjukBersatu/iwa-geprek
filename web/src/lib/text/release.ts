@@ -3,5 +3,8 @@ export const releaseText = {
 	title: 'Yang baru',
 	shownOnce: 'Ditampilkan sekali untuk versi ini',
 	understood: 'Tutup',
-	version: 'Versi {version}'
+	version: 'Versi {version}',
+	updated: 'Diperbarui',
+	fixed: 'Diperbaiki',
+	removed: 'Dihapus'
 } as const;

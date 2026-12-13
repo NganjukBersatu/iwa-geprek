@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/public';
 import { format } from '$lib/text/format';
 import { downloadText } from '$lib/text/download';
-import { APK_NOTES, APK_VERSION, IOS_NOTES, IOS_VERSION } from '$lib/text/release-notes';
+import { APK_FIXES, APK_NOTES, APK_REMOVALS, APK_VERSION, IOS_NOTES, IOS_VERSION } from '$lib/text/release-notes';
 
 export type ReleaseNote = { icon: string; text: string };
 
@@ -11,8 +11,12 @@ export const RELEASE = { version: APK_VERSION };
 /** The employee web app on iPhone and iPad; the version is the one of the employee web. */
 export const IOS_RELEASE = { version: IOS_VERSION };
 
-/** What changed in this APK, the same list the tablet shows as "Yang baru". */
-export const RELEASE_NOTES: ReleaseNote[] = APK_NOTES;
+/** The same three groups the tablet shows: updated, fixed, removed; an empty group is not shown. */
+export const RELEASE_GROUPS: { title: string; notes: ReleaseNote[] }[] = [
+	{ title: downloadText.notesUpdated, notes: APK_NOTES },
+	{ title: downloadText.notesFixed, notes: APK_FIXES },
+	{ title: downloadText.notesRemoved, notes: APK_REMOVALS }
+].filter((group) => group.notes.length > 0);
 
 /** What changed in the employee web app, the same list it shows as "Yang baru". */
 export const IOS_RELEASE_NOTES: ReleaseNote[] = IOS_NOTES;

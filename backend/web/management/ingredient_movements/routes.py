@@ -21,6 +21,7 @@ from web.management.ingredient_movements.constants import (
     DEFAULT_PAGE_SIZE,
     MAX_PAGE_SIZE,
     MAX_SEARCH_LENGTH,
+    MAX_SUPPLIER_CHOICES,
     PERMISSION_ADJUST,
     PERMISSION_CORRECT,
     PERMISSION_RECEIVE,
@@ -31,11 +32,14 @@ from web.management.ingredient_movements.mappers import movement_out
 from web.management.ingredient_movements.schemas import (
     AdjustmentIn,
     CauseOut,
+    DailyUseIn,
+    DailyUseStateOut,
     Kind,
     MovementOut,
     MovementPageOut,
     MovementUpdateIn,
     ReceiptIn,
+    ReceiptLinesIn,
     TrialIn,
     UseIn,
     WasteIn,
@@ -60,7 +64,7 @@ def _one(db: Session, card_id: str) -> MovementOut:
     found = repository.with_user(db, card_id)
     if found is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    return movement_out(found[0], found[1], found[2], public_base_url())
+    return movement_out(found[0], found[1], found[2], public_base_url(), found[3])
 
 
 @router.get("", response_model=MovementPageOut)
@@ -86,7 +90,7 @@ def list_movements(
         return MovementPageOut(
             start=first,
             end=last,
-            items=[movement_out(card, name, unit, base_url) for card, name, unit in rows],
+            items=[movement_out(card, name, unit, base_url, price) for card, name, unit, price in rows],
             total=total,
             human_error_count=human,
             natural_count=natural,
@@ -109,6 +113,36 @@ def waste_causes(_: User = Depends(require_permission(PERMISSION_VIEW))):
 @router.get("/usage-causes", response_model=list[CauseOut])
 def usage_causes(_: User = Depends(require_permission(PERMISSION_VIEW))):
     return [CauseOut(code=cause.code, label=cause.label, human_error=cause.human_error) for cause in USAGE_CAUSES]
+
+
+@router.get("/daily-uses/state", response_model=DailyUseStateOut)
+def daily_use_state(
+    ingredient_id: str = Query(..., min_length=1, max_length=64),
+    outlet_id: str = Depends(writable_outlet_id),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission(PERMISSION_ADJUST)),
+):
+    with _domain_errors():
+        ingredient = ledger.own_ingredient(db, outlet_id, ingredient_id)
+        before, today = ledger.daily_use_state(db, outlet_id, ingredient.id)
+    return DailyUseStateOut(
+        previous=before.remaining_qty if before else None,
+        opened=today.opened_qty if today else None,
+        remaining=today.remaining_qty if today else None,
+        note=today.note if today else None,
+    )
+
+
+@router.post("/daily-uses", response_model=MovementOut, status_code=status.HTTP_201_CREATED)
+def record_daily_use(
+    body: DailyUseIn,
+    outlet_id: str = Depends(writable_outlet_id),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission(PERMISSION_ADJUST)),
+):
+    with _domain_errors():
+        card = ledger.daily_use(db, user, outlet_id, **body.model_dump())
+    return _one(db, card.id)
 
 
 @router.post("/uses", response_model=MovementOut, status_code=status.HTTP_201_CREATED)
@@ -167,8 +201,26 @@ def receive(
     user: User = Depends(require_permission(PERMISSION_RECEIVE)),
 ):
     with _domain_errors():
-        card = ledger.receive(db, user, outlet_id, body.ingredient_id, body.qty, body.note)
+        card = ledger.receive(db, user, outlet_id, **body.model_dump())
     return _one(db, card.id)
+
+
+@router.get("/suppliers", response_model=list[str])
+def supplier_names(outlet_id: str | None = Depends(readable_outlet_id), db: Session = Depends(get_db), _: User = Depends(require_permission(PERMISSION_VIEW))):
+    return repository.suppliers(db, outlet_id, MAX_SUPPLIER_CHOICES)
+
+
+@router.post("/receipts/lines", response_model=list[MovementOut], status_code=status.HTTP_201_CREATED)
+def receive_lines(
+    body: ReceiptLinesIn,
+    outlet_id: str = Depends(writable_outlet_id),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission(PERMISSION_RECEIVE)),
+):
+    with _domain_errors():
+        lines = [ledger.Purchase(**line.model_dump()) for line in body.lines]
+        cards = ledger.receive_lines(db, user, outlet_id, body.ingredient_id, lines, body.note)
+    return [_one(db, card.id) for card in cards]
 
 
 @router.get("/{card_id}", response_model=MovementOut)
@@ -215,7 +267,7 @@ bulk.add_bulk_routes(
     router,
     PERMISSION_RECEIVE,
     create_schema=ReceiptIn,
-    create=lambda db, body, user, outlet_id: ledger.receive(db, user, outlet_id, body.ingredient_id, body.qty, body.note),
+    create=lambda db, body, user, outlet_id: ledger.receive(db, user, outlet_id, **body.model_dump()),
     create_context=writable_outlet_id,
 )
 

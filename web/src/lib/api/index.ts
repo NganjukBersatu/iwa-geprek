@@ -6,7 +6,6 @@ import { devicesApi } from './devices';
 import { ingredientCountsApi } from './ingredientCounts';
 import { ingredientCountRequestsApi } from './ingredientCountRequests';
 import { printersApi } from './printers';
-import { stockItemsApi } from './stockItems';
 import { ingredientMovementsApi } from './ingredientMovements';
 import { ingredientsApi } from './ingredients';
 import { issuesApi } from './issues';
@@ -58,7 +57,6 @@ export const api = {
 	ingredientCounts: ingredientCountsApi,
 	ingredientCountRequests: ingredientCountRequestsApi,
 	printers: printersApi,
-	stockItems: stockItemsApi,
 	auth: authApi,
 	demo: demoApi,
 	batches: batchesApi,

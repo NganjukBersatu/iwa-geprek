@@ -3,7 +3,7 @@
 	import Tabs from '$lib/components/tabs/Tabs.svelte';
 	import { enter } from '$lib/motion/transitions';
 	import { motionReduced } from '$lib/motion/reduced';
-	import { androidFile, type AndroidFile, ANDROID_MINIMUM, APK_NAME, APK_URL, IOS_RELEASE, IOS_RELEASE_NOTES, IOS_WEB_URL, RELEASE, RELEASE_NOTES } from '../release';
+	import { androidFile, type AndroidFile, ANDROID_MINIMUM, APK_NAME, APK_URL, IOS_RELEASE, IOS_RELEASE_NOTES, IOS_WEB_URL, RELEASE, RELEASE_GROUPS } from '../release';
 	import { ANDROID_STEPS, ATTENDANCE_GUIDE, IOS_STEPS, TABLET_GUIDE } from '$lib/text/download-guide';
 	import { downloadText as t } from '$lib/text/download';
 	import { format } from '$lib/text/format';
@@ -61,7 +61,7 @@
 			<div>
 				<p class="font-bold leading-tight">
 					{t.appName}
-					<span class="ml-1 rounded-md bg-brand-accent px-1.5 py-0.5 align-middle text-[0.68rem] font-bold uppercase tracking-wide text-brand-deep">{RELEASE.version}</span>
+					<span class="ml-1 rounded-md bg-brand-accent px-1.5 py-0.5 align-middle text-[0.68rem] font-bold uppercase tracking-wide text-brand-on">{RELEASE.version}</span>
 				</p>
 				<p class="text-xs text-slate-500">{t.downloadPage}</p>
 			</div>
@@ -82,7 +82,7 @@
 				<PlatformCard tone="brand" steps={ANDROID_STEPS} screens={[androidDownload, androidAllow, androidInstall, androidOpen]} note={{ icon: 'shield-check', text: t.androidNote }}>
 					<div class="flex items-center gap-3">
 						<span class="flex size-12 items-center justify-center rounded-2xl bg-white/15 text-2xl text-brand-accent"><i class="ti ti-brand-android" aria-hidden="true"></i></span>
-						<p class="text-xs font-bold uppercase tracking-widest text-brand-accent">{t.androidKicker}</p>
+						<p class="text-xs font-bold uppercase tracking-widest text-brand-accent-soft">{t.androidKicker}</p>
 					</div>
 					<h2 class="mt-4 text-3xl font-bold tracking-tight tablet:text-4xl">{t.androidTitle}</h2>
 					<p class="mt-3 text-white/80">{t.androidSubtitle}</p>
@@ -93,18 +93,21 @@
 						{/if}
 						<span class="inline-flex items-center gap-1.5"><i class="ti ti-device-mobile" aria-hidden="true"></i>{format(t.orNewer, { version: ANDROID_MINIMUM })}</span>
 					</p>
-					{#if RELEASE_NOTES.length > 0}
+					{#if RELEASE_GROUPS.length > 0}
 						<div class="mt-5 rounded-2xl bg-white/10 p-4">
-							<p class="text-xs font-bold uppercase tracking-widest text-brand-accent">{format(t.updateOfVersion, { version: RELEASE.version })}</p>
-							<ul class="mt-3 grid gap-2 text-sm text-white/90">
-								{#each RELEASE_NOTES as note (note.text)}
-									<li class="flex items-center gap-2"><i class="ti ti-{note.icon} text-brand-accent" aria-hidden="true"></i>{note.text}</li>
-								{/each}
-							</ul>
+							<p class="text-xs font-bold uppercase tracking-widest text-brand-accent-soft">{format(t.updateOfVersion, { version: RELEASE.version })}</p>
+							{#each RELEASE_GROUPS as group (group.title)}
+								<p class="mt-3 text-sm font-semibold text-white">{group.title}</p>
+								<ul class="mt-2 grid gap-2 text-sm text-white/90">
+									{#each group.notes as note (note.text)}
+										<li class="flex items-center gap-2"><i class="ti ti-{note.icon} text-brand-accent" aria-hidden="true"></i>{note.text}</li>
+									{/each}
+								</ul>
+							{/each}
 						</div>
 					{/if}
 					{#if apk}
-						<a href={APK_URL} download={APK_NAME} class="mt-6 inline-flex w-full items-center justify-center gap-2 self-start rounded-full bg-brand-accent px-7 py-4 font-bold text-brand-deep transition hover:-translate-y-0.5 hover:bg-brand-accent-deep motion-reduce:transition-none tablet:w-auto">
+						<a href={APK_URL} download={APK_NAME} class="mt-6 inline-flex w-full items-center justify-center gap-2 self-start rounded-full bg-brand-accent px-7 py-4 font-bold text-brand-on transition hover:-translate-y-0.5 hover:bg-brand-accent-deep motion-reduce:transition-none tablet:w-auto">
 							<i class="ti ti-download text-lg" aria-hidden="true"></i>{t.downloadApk}
 						</a>
 					{:else}

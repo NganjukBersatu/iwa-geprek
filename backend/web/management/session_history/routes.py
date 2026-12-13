@@ -83,7 +83,8 @@ def correct_session(
     """Correction rights are checked in app.core.finance.sessions: all sessions, or one's own while it runs."""
     try:
         sessions.correct(
-            db, user, session_id, outlet_id, body.opening_cash, body.actual_cash, body.note, "note" in body.model_fields_set
+            db, user, session_id, outlet_id, body.opening_cash, body.actual_cash, body.note, "note" in body.model_fields_set,
+            None if body.method_actuals is None else {row.label: row.amount for row in body.method_actuals},
         )
         return service.detail(db, session_id, outlet_id)
     except DomainError as error:

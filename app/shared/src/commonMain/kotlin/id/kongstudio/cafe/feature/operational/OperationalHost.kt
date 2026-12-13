@@ -1,5 +1,11 @@
 package id.kongstudio.cafe.feature.operational
 
+import id.kongstudio.cafe.feature.access.Permission
+import id.kongstudio.cafe.feature.about.GuideLink
+import id.kongstudio.cafe.ui.component.screenguide.GuideTopic
+import id.kongstudio.cafe.resources.about_guide_daily
+import id.kongstudio.cafe.resources.about_guide_close
+import id.kongstudio.cafe.resources.about_guide_close_needs_session
 import id.kongstudio.cafe.feature.openbill.OpenBillSwitch
 import id.kongstudio.cafe.feature.openbill.OpenBillSettingScreen
 import id.kongstudio.cafe.feature.extrafunds.ExtraFundTables
@@ -87,13 +93,6 @@ import id.kongstudio.cafe.feature.promotions.Promotion
 import id.kongstudio.cafe.feature.promotions.PromotionPageSize
 import id.kongstudio.cafe.feature.promotions.PromotionRepository
 import id.kongstudio.cafe.feature.promotions.PromotionScreen
-import id.kongstudio.cafe.feature.resalestock.ResaleCountViewModel
-import id.kongstudio.cafe.feature.resalestock.ResalePageSize
-import id.kongstudio.cafe.feature.resalestock.ResaleRow
-import id.kongstudio.cafe.feature.resalestock.ResaleStockRepository
-import id.kongstudio.cafe.feature.resalestock.ResaleStockScreen
-import id.kongstudio.cafe.feature.resalestock.ResaleTables
-import id.kongstudio.cafe.feature.resalestock.FilterStock
 import id.kongstudio.cafe.feature.recipes.RecipeEntry
 import id.kongstudio.cafe.feature.recipes.RecipePageSize
 import id.kongstudio.cafe.feature.recipes.RecipeRepository
@@ -157,6 +156,9 @@ internal fun OperationalHost(
     onFocusHandled: () -> Unit,
     onSelectDestination: (OperationalDestination) -> Unit,
     modifier: Modifier = Modifier,
+    guide: GuideTopic? = null,
+    onGuide: (GuideTopic) -> Unit = {},
+    onGuideTaken: () -> Unit = {},
 ) {
     val key = deps.key
     val userChoices = remember(deps.v2Api) { UserChoiceRepository(deps.v2Api) }
@@ -189,7 +191,25 @@ internal fun OperationalHost(
             OfflineScreen(viewModel = sync, catalog = cashierState.items, methods = cashierState.methods, modifier = modifier)
         }
 
-        OperationalDestination.Info -> AboutPage(modifier = modifier, title = stringResource(OperationalDestination.Info.label))
+        OperationalDestination.Info -> {
+            val sessionState by session.state.collectAsState()
+            val guides = buildList {
+                if (access.allows(Permission.StockAdjust)) {
+                    add(GuideLink(stringResource(Res.string.about_guide_daily), { onGuide(GuideTopic.DailyUse) }))
+                }
+                if (canControlSession) {
+                    val running = sessionState.active != null
+                    add(
+                        GuideLink(
+                            stringResource(Res.string.about_guide_close),
+                            { onGuide(GuideTopic.CloseSession) }.takeIf { running },
+                            stringResource(Res.string.about_guide_close_needs_session).takeIf { !running },
+                        ),
+                    )
+                }
+            }
+            AboutPage(modifier = modifier, title = stringResource(OperationalDestination.Info.label), guides = guides)
+        }
 
         OperationalDestination.Cashier -> CashierScreen(
             viewModel = cashier,
@@ -365,7 +385,17 @@ internal fun OperationalHost(
                     changes = deps.live.of(StockTables),
                 )
             }
-            IngredientEntryScreen(mode = mode, viewModel = list, repository = repository, userChoices = userChoices, access = access, periods = periods, modifier = modifier)
+            IngredientEntryScreen(
+                mode = mode,
+                viewModel = list,
+                repository = repository,
+                userChoices = userChoices,
+                access = access,
+                periods = periods,
+                modifier = modifier,
+                startGuide = guide == GuideTopic.DailyUse && mode == EntryMode.Uses,
+                onGuideTaken = onGuideTaken,
+            )
         }
 
         OperationalDestination.IngredientCounts -> {
@@ -415,26 +445,6 @@ internal fun OperationalHost(
                 access = access,
                 modifier = modifier,
             )
-        }
-
-        OperationalDestination.ResaleStock -> {
-            val repository = remember(deps.v2Api) { ResaleStockRepository(deps.v2Api) }
-            val list = viewModel(key = "resale-stock-$key") {
-                val today = BusinessDay.today()
-                PagedListViewModel<ResaleRow>(
-                    pageSize = ResalePageSize,
-                    loader = repository::rows,
-                    onUnauthorized = deps.onUserExpired,
-                    initialFilter = FilterStock,
-                    initialParams = periods.initialParams(today),
-                    initialSort = SortKey.NameAsc,
-                    changes = deps.live.of(ResaleTables),
-                )
-            }
-            val count = viewModel(key = "resale-count-$key") {
-                ResaleCountViewModel(repository = repository, onUnauthorized = deps.onUserExpired, onSaved = list::reload)
-            }
-            ResaleStockScreen(viewModel = list, repository = repository, count = count, userChoices = userChoices, access = access, periods = periods, modifier = modifier)
         }
 
         OperationalDestination.MenuManage -> {

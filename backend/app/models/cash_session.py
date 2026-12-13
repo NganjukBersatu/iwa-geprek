@@ -2,7 +2,8 @@ import enum
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, Enum as SAEnum, Numeric, String
+from sqlalchemy import DateTime, Enum as SAEnum, Numeric, String, Text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -46,6 +47,18 @@ class CashSession(Base):
     actual_shopping: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
     actual_revenue: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
     note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Rincian uang pecahan yang dihitung kasir saat tutup; kosong bila totalnya diketik langsung.
+    cash_count: Mapped[list | None] = mapped_column(JSONB, nullable=True)
     status: Mapped[CashSessionStatus] = mapped_column(
         SAEnum(CashSessionStatus, name="cash_session_status", values_callable=_labels, create_type=False)
     )
+
+
+class CashSessionMethodActual(Base):
+    """Penerimaan non-tunai satu metode bayar yang dicek manual untuk satu sesi."""
+
+    __tablename__ = "cash_session_method_actuals"
+
+    cash_session_id: Mapped[str] = mapped_column(String, primary_key=True)
+    label: Mapped[str] = mapped_column(Text, primary_key=True)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))

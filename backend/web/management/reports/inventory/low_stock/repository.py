@@ -9,8 +9,6 @@ from app.core.business_days import within
 from app.core.clock import today
 from app.models.category import Category, Unit
 from app.models.ingredient import INGREDIENT_OUT, INGREDIENT_RND, INGREDIENT_WASTE, Ingredient, IngredientCard
-from app.models.menu_item import MenuItem
-from app.models.stock import STOCK_OUT, StockCard, StockItem
 from app.core.branches import branch_filter
 
 USAGE_KINDS = (INGREDIENT_OUT, INGREDIENT_WASTE, INGREDIENT_RND)
@@ -48,30 +46,3 @@ def ingredient_usage_in(db: Session, outlet_id: str | None, window: tuple[date, 
         ).all()
     )
 
-
-def tracked_stock_balances(db: Session, outlet_id: str | None) -> list[Row]:
-    """(stock item, menu name, category name, unit name, balance) of every tracked resold item."""
-    return list(
-        db.execute(
-            select(StockItem, MenuItem.name, Category.name, Unit.name, StockItem.balance)
-            .join(MenuItem, MenuItem.id == StockItem.menu_item_id)
-            .outerjoin(Category, Category.id == MenuItem.category_id)
-            .outerjoin(Unit, Unit.id == StockItem.unit_id)
-            .where(StockItem.is_tracked.is_(True), *branch_filter(StockItem.outlet_id, outlet_id))
-        ).all()
-    )
-
-
-def stock_usage_in(db: Session, outlet_id: str | None, window: tuple[date, date]) -> dict[str, Decimal]:
-    """Positive quantity sold on the business days of the window, per menu item."""
-    return dict(
-        db.execute(
-            select(StockCard.menu_item_id, func.coalesce(func.sum(-StockCard.qty), 0))
-            .where(
-                *within(StockCard.business_day, *window),
-                StockCard.kind == STOCK_OUT,
-                *branch_filter(StockCard.outlet_id, outlet_id),
-            )
-            .group_by(StockCard.menu_item_id)
-        ).all()
-    )

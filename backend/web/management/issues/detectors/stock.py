@@ -7,8 +7,6 @@ from sqlalchemy import and_, case, exists, func, or_, select
 from app.core.money import decimal_of
 from app.models.extra import ExtraRecipe
 from app.models.ingredient import INGREDIENT_IN, REQUEST_PENDING, Ingredient, IngredientCard, IngredientCount, IngredientCountLine, IngredientCountRequest, RecipeIngredient
-from app.models.menu_item import MenuItem
-from app.models.stock import StockItem
 from app.models.variant import VariantChoiceRecipe
 from app.core.ingredients.openings import misplaced_counts as openings_misplaced_of
 from app.core.ingredients.openings import missing_counts as openings_missing_of
@@ -44,10 +42,6 @@ def stock_levels(scope: Scope) -> list[Issue]:
     for ingredient, _category, unit, balance in low_stock.active_ingredient_balances(scope.db, scope.outlet_id):
         if ingredient.outlet_id in inside:
             add(ingredient.outlet_id, decimal_of(balance), decimal_of(ingredient.minimum), decimal_of(usage.get(ingredient.id, 0)), LowStockKind.INGREDIENT, ingredient.id, ingredient.name, unit)
-    sold = low_stock.stock_usage_in(scope.db, scope.outlet_id, window)
-    for stock, menu_name, _category, unit, balance in low_stock.tracked_stock_balances(scope.db, scope.outlet_id):
-        if stock.outlet_id in inside:
-            add(stock.outlet_id, decimal_of(balance), decimal_of(stock.minimum), decimal_of(sold.get(stock.menu_item_id, 0)), LowStockKind.RESALE, stock.menu_item_id, menu_name, unit)
     return issues
 
 
@@ -152,19 +146,10 @@ def idle_ingredients(scope: Scope) -> list[Issue]:
 
 
 def without_minimum(scope: Scope) -> list[Issue]:
-    """Ingredients and tracked resold items whose minimum is zero, so they are never reported low before they run out."""
-    ingredients = [(*row, LowStockKind.INGREDIENT) for row in scope.db.execute(_active_ingredients(scope).where(Ingredient.minimum <= 0)).all()]
-    resold = [
-        (*row, LowStockKind.RESALE)
-        for row in scope.db.execute(
-            select(StockItem.outlet_id, StockItem.menu_item_id, MenuItem.name)
-            .join(MenuItem, MenuItem.id == StockItem.menu_item_id)
-            .where(StockItem.is_tracked.is_(True), StockItem.minimum <= 0, StockItem.outlet_id.in_(scope.outlet_ids))
-        ).all()
-    ]
+    """Ingredients whose minimum is zero, so they are never reported low before they run out."""
     return [
-        Issue(IssueKind.INGREDIENT_NO_MINIMUM, IssueLevel.SUGGESTION, outlet_id, item_id, name, subject_kind=kind.value)
-        for outlet_id, item_id, name, kind in [*ingredients, *resold]
+        Issue(IssueKind.INGREDIENT_NO_MINIMUM, IssueLevel.SUGGESTION, outlet_id, item_id, name, subject_kind=LowStockKind.INGREDIENT.value)
+        for outlet_id, item_id, name in scope.db.execute(_active_ingredients(scope).where(Ingredient.minimum <= 0)).all()
     ]
 
 

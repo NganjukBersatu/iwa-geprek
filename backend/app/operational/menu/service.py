@@ -73,13 +73,11 @@ def detail(db: Session, user: User, outlet_id: str, menu_id: str) -> MenuDetail:
 
 
 def _cost_basis(db: Session, outlet_id: str, item: MenuItem, has_recipe: bool) -> CostBasis:
-    # Ketiganya saling meniadakan (dijaga app.core.catalog.fixed_cost), jadi urutan pemeriksaan tidak mengubah hasil.
+    # Keduanya saling meniadakan (dijaga app.core.catalog.fixed_cost), jadi urutan pemeriksaan tidak mengubah hasil.
     if item.fixed_cost is not None:
         return CostBasis.FIXED
     if has_recipe:
         return CostBasis.RECIPE
-    if repository.is_resale(db, outlet_id, item.id):
-        return CostBasis.RESALE
     return CostBasis.NONE
 
 

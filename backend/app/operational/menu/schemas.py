@@ -71,8 +71,8 @@ class MenuDetailOut(BaseModel):
     maker_station: str | None
     # Porsi terjual pada hari bisnis ini di cabang, tanpa pesanan yang dibatalkan.
     sold_today: int
-    # Dasar harga pokok: fixed, recipe, resale, atau none.
-    cost_basis: Literal["fixed", "recipe", "resale", "none"]
+    # Dasar harga pokok: fixed, recipe, atau none.
+    cost_basis: Literal["fixed", "recipe", "none"]
 
 
 class MenuPageOut(BaseModel):

@@ -18,7 +18,6 @@ from app.models.order_item_option import EXTRA, OrderItemOption
 from app.models.payment_method import PaymentMethod
 from app.models.promo import Promo
 from app.models.user import User
-from app.models.stock import StockCard
 
 NOT_FOUND = 404
 ORDER_NOT_FOUND = "Transaksi tidak ditemukan."
@@ -26,7 +25,6 @@ ORDER_VOIDED = "Transaksi yang sudah dibatalkan tidak bisa diedit."
 PARTNER_LOCKED = "Transaksi dengan benefit mitra tidak bisa diubah isinya. Batalkan lalu buat ulang."
 UNKNOWN_METHOD = "Metode pembayaran '{code}' tidak dikenal di cabang ini."
 RECEIVED_TOO_LOW = "Uang diterima ({received}) kurang dari total baru ({total})."
-CORRECTION_NOTE = "Koreksi transaksi"
 
 
 @dataclass(frozen=True)
@@ -67,13 +65,12 @@ def _replace_lines(db: Session, user: User, order: Order, lines: list[line_rules
                 kept_extra_prices.setdefault(option.ref_id, option.price)
 
     db.execute(delete(IngredientCard).where(IngredientCard.order_id == order.id))
-    db.execute(delete(StockCard).where(StockCard.order_id == order.id))
     if old_items:
         db.execute(delete(OrderItemOption).where(OrderItemOption.order_item_id.in_([item.id for item in old_items])))
     db.execute(delete(OrderItem).where(OrderItem.order_id == order.id))
     db.flush()
 
-    written = line_rules.write(db, user, order, lines, line_rules.Kept(sold, kept_extra_prices), CORRECTION_NOTE, check_sellable=False)
+    written = line_rules.write(db, user, order, lines, line_rules.Kept(sold, kept_extra_prices), check_sellable=False)
     return written.promo_basis, written.subtotal
 
 

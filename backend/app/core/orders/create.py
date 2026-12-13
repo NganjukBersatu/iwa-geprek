@@ -170,7 +170,7 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
             return found
         raise
 
-    written = line_rules.write(db, user, order, sale.lines, line_rules.Kept(), None, check_sellable=True)
+    written = line_rules.write(db, user, order, sale.lines, line_rules.Kept(), check_sellable=True)
     if sale.open_bill:
         # The promo and the method are chosen when the bill is paid.
         order.total = written.subtotal

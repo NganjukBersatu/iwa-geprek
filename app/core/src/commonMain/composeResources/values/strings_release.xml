@@ -7,10 +7,12 @@
     <string name="release_employee_tasks">Tugas harian dan tugas rutin dikerjakan dan dikirim lengkap dengan foto</string>
     <string name="release_employee_guides">Panduan kerja dapat dibaca langsung dari ponsel</string>
     <!-- Ringkasan APK versi ini, dibaca app dan halaman Unduhan. -->
-    <string name="release_apk_phone">Perangkat kasir kini nyaman dipakai di HP, tegak maupun mendatar</string>
-    <string name="release_apk_order_type">Jenis pesanan awal mengikuti pengaturan cabang: makan di tempat atau dibawa pulang</string>
-    <string name="release_apk_repair">Perangkat yang terlepas dapat dipasang ulang dengan kode tanpa keluar dari akun</string>
-    <!-- Perbaikan di APK versi ini. -->
-    <string name="release_fix_clipped_numbers">Angka di dasbor tidak lagi terpotong</string>
-    <string name="release_fix_restored_order">Pesanan yang dipulihkan mengikuti jenis pesanan cabang</string>
+    <string name="release_apk_cash_count">Hitung lembaran uang saat tutup sesi, total terisi otomatis</string>
+    <string name="release_apk_daily_use">Bahan tidak langsung dicatat harian: sisa kemarin, yang dibuka, dan sisa hari ini</string>
+    <string name="release_apk_noncash_check">Penerimaan non-tunai bisa dicek per metode saat tutup sesi</string>
+    <string name="release_apk_screen_guide">Panduan di layar untuk bahan harian dan tutup sesi</string>
+    <string name="release_apk_store_logo">Logo struk disimpan ke printer lewat tombol tersendiri, terpisah dari Cetak uji</string>
+    <string name="release_fix_shared_printer">Satu printer yang dipakai beberapa slot tersambung lebih cepat</string>
+    <string name="release_fix_printer_picker">Printer yang sudah terpasang di slot lain bisa dipilih lagi</string>
+    <string name="release_removed_resale_stock">Menu Stok Barang Jual-Ulang dihapus; menu yang dibeli jadi memakai harga pokok tetap</string>
 </resources>

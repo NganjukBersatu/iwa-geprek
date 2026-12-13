@@ -12,6 +12,7 @@ export type LoginField = 'username' | 'password';
 export class LoginState {
 	username = $state('');
 	password = $state('');
+	remember = $state(false);
 	message = $state('');
 	submitting = $state(false);
 	/** A field's message shows only once it was left or was the first one found empty on send. */
@@ -41,7 +42,7 @@ export class LoginState {
 		this.message = '';
 		this.submitting = true;
 		try {
-			const result = await api.auth.login(this.username, this.password);
+			const result = await api.auth.login(this.username, this.password, this.remember);
 			if (!mayEnterWeb(result.user)) {
 				this.message = authText.login.noWebAccess;
 				return;

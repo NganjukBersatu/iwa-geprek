@@ -2,14 +2,25 @@
 
 import type { ReleaseNote } from '$lib/features/download/release';
 
-export const APK_VERSION = "1.0.1";
+export const APK_VERSION = "1.0.2";
 
 export const IOS_VERSION = "1.0.0";
 
 export const APK_NOTES: ReleaseNote[] = [
-	{ icon: "device-mobile", text: "Perangkat kasir kini nyaman dipakai di HP, tegak maupun mendatar" },
-	{ icon: "shopping-bag", text: "Jenis pesanan awal mengikuti pengaturan cabang: makan di tempat atau dibawa pulang" },
-	{ icon: "refresh", text: "Perangkat yang terlepas dapat dipasang ulang dengan kode tanpa keluar dari akun" },
+	{ icon: "check", text: "Hitung lembaran uang saat tutup sesi, total terisi otomatis" },
+	{ icon: "check", text: "Bahan tidak langsung dicatat harian: sisa kemarin, yang dibuka, dan sisa hari ini" },
+	{ icon: "check", text: "Penerimaan non-tunai bisa dicek per metode saat tutup sesi" },
+	{ icon: "check", text: "Panduan di layar untuk bahan harian dan tutup sesi" },
+	{ icon: "check", text: "Logo struk disimpan ke printer lewat tombol tersendiri, terpisah dari Cetak uji" },
+];
+
+export const APK_FIXES: ReleaseNote[] = [
+	{ icon: "check", text: "Satu printer yang dipakai beberapa slot tersambung lebih cepat" },
+	{ icon: "check", text: "Printer yang sudah terpasang di slot lain bisa dipilih lagi" },
+];
+
+export const APK_REMOVALS: ReleaseNote[] = [
+	{ icon: "trash", text: "Menu Stok Barang Jual-Ulang dihapus; menu yang dibeli jadi memakai harga pokok tetap" },
 ];
 
 export const IOS_NOTES: ReleaseNote[] = [

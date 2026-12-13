@@ -28,8 +28,9 @@ BY_CODE = {cause.code: cause for cause in CAUSES}
 HUMAN_ERROR_CODES = tuple(cause.code for cause in CAUSES if cause.human_error)
 
 # Sebab pemakaian manual bahan tidak langsung; satu daftar untuk web dan tablet.
+DAILY_USE_CAUSE = "masak"
 USAGE_CAUSES = (
-    Cause("masak", "Dipakai masak", False),
+    Cause(DAILY_USE_CAUSE, "Dipakai masak", False),
     Cause(OTHER, "Lainnya (tulis di catatan)", False),
 )
 

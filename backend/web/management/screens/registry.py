@@ -45,8 +45,6 @@ from web.management.shift_codes.constants import PERMISSION_MANAGE as SHIFT_CODE
 from web.management.sop.constants import PERMISSION_MANAGE as SOP_MANAGE
 from web.management.users.constants import PERMISSION_MANAGE as USER_MANAGE
 from web.management.stations.routes import MONITOR_GATE as STATIONS_MONITOR
-from web.management.stock_items.constants import PERMISSION_MANAGE as STOCK_ITEMS_MANAGE
-from web.management.stock_items.constants import PERMISSION_VIEW as STOCK_ITEMS_VIEW
 
 
 class Screen(StrEnum):
@@ -80,7 +78,6 @@ class Screen(StrEnum):
     INGREDIENT_RECEIPTS = "ingredient_receipts"
     INGREDIENT_WASTE = "ingredient_waste"
     INGREDIENT_COUNTS = "ingredient_counts"
-    STOCK_ITEMS = "stock_items"
     SESSION_HISTORY = "session_history"
     OVERPAYMENTS = "overpayments"
     EXPENSES = "expenses"
@@ -146,7 +143,6 @@ GATE_OF: dict[Screen, Gate] = {
     Screen.INGREDIENT_RECEIPTS: MOVEMENTS_VIEW,
     Screen.INGREDIENT_WASTE: MOVEMENTS_VIEW,
     Screen.INGREDIENT_COUNTS: COUNTS_VIEW,
-    Screen.STOCK_ITEMS: STOCK_ITEMS_VIEW,
     Screen.SESSION_HISTORY: SESSIONS_VIEW_ALL,
     Screen.OVERPAYMENTS: FULL_ACCESS_ONLY,
     # Without the see-all permission the list holds only the account's own expenses.
@@ -196,7 +192,6 @@ class Ability(StrEnum):
     ADJUST_STOCK = "adjust_stock"
     COUNT_STOCK = "count_stock"
     REQUEST_STOCK_CLOSE = "request_stock_close"
-    MANAGE_STOCK_ITEMS = "manage_stock_items"
     CORRECT_STOCK = "correct_stock"
     MANAGE_INGREDIENTS = "manage_ingredients"
     RECORD_EXPENSES = "record_expenses"
@@ -240,7 +235,6 @@ ABILITY_GATE: dict[Ability, Gate] = {
     Ability.ADJUST_STOCK: STOCK_ADJUST,
     Ability.COUNT_STOCK: STOCK_COUNT,
     Ability.REQUEST_STOCK_CLOSE: STOCK_REQUEST,
-    Ability.MANAGE_STOCK_ITEMS: STOCK_ITEMS_MANAGE,
     Ability.CORRECT_STOCK: STOCK_CORRECT,
     Ability.MANAGE_INGREDIENTS: INGREDIENTS_MANAGE,
     Ability.RECORD_EXPENSES: expense_rules.PERMISSION_RECORD,

@@ -18,8 +18,11 @@ import id.kongstudio.cafe.resources.printer_hint
 import id.kongstudio.cafe.resources.printer_keep_alive
 import id.kongstudio.cafe.resources.printer_keep_alive_hint
 import id.kongstudio.cafe.resources.printer_logo_check
+import id.kongstudio.cafe.resources.printer_logo_full
 import id.kongstudio.cafe.resources.printer_logo_no
 import id.kongstudio.cafe.resources.printer_logo_off
+import id.kongstudio.cafe.resources.printer_logo_restore
+import id.kongstudio.cafe.resources.printer_logo_store
 import id.kongstudio.cafe.resources.printer_logo_stored
 import id.kongstudio.cafe.resources.printer_logo_yes
 import id.kongstudio.cafe.resources.printer_no_slots
@@ -119,6 +122,7 @@ internal fun PrinterScreen(viewModel: PrinterViewModel, modifier: Modifier = Mod
                     onForget = { viewModel.forget(slot) },
                     onPaper = { viewModel.setPaper(slot, it) },
                     onConfirmLogo = viewModel::confirmLogo,
+                    onStoreLogo = { viewModel.storeLogo(name) },
                 )
             }
         }
@@ -157,6 +161,7 @@ private fun PrinterCard(
     onForget: () -> Unit,
     onPaper: (PaperSize) -> Unit,
     onConfirmLogo: (Boolean) -> Unit,
+    onStoreLogo: () -> Unit,
 ) {
     val spacing = AppTheme.spacing
     val colors = AppTheme.colors
@@ -195,13 +200,24 @@ private fun PrinterCard(
                 )
                 if (slot == PrinterSlot.Receipt && notice != PrinterNotice.LogoCheck) {
                     val stored = !printer.logoOff && printer.logoVersion == ReceiptLogo.Version
-                    if (printer.logoOff || stored) {
-                        AppText(
-                            text = stringResource(if (printer.logoOff) Res.string.printer_logo_off else Res.string.printer_logo_stored),
-                            role = TextRole.Caption,
-                            color = colors.contentMuted,
-                        )
-                    }
+                    AppText(
+                        text = stringResource(
+                            when {
+                                printer.logoOff -> Res.string.printer_logo_off
+                                stored -> Res.string.printer_logo_stored
+                                else -> Res.string.printer_logo_full
+                            },
+                        ),
+                        role = TextRole.Caption,
+                        color = colors.contentMuted,
+                    )
+                    // Menulis logo ke memori printer dipisah dari Cetak uji, supaya uji cetak tidak pernah mengirim logo yang sedang dimatikan.
+                    SecondaryButton(
+                        text = stringResource(if (stored) Res.string.printer_logo_restore else Res.string.printer_logo_store),
+                        onClick = onStoreLogo,
+                        enabled = !anyBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
             // Satu pertanyaan setelah kertas uji berlogo keluar, karena printer tidak bisa melaporkan hasil cetaknya.

@@ -78,7 +78,7 @@
 						aria-current={on ? 'step' : undefined}
 						class="grid w-full grid-cols-[2rem_minmax(0,1fr)] items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors motion-reduce:transition-none {on ? (brand ? 'bg-white/15' : 'bg-brand-soft') : brand ? 'hover:bg-white/10' : 'hover:bg-brand-page'}"
 					>
-						<span class="flex size-8 items-center justify-center rounded-full text-sm font-bold transition-colors motion-reduce:transition-none {on ? (brand ? 'bg-brand-accent text-brand-deep' : 'bg-brand text-white') : brand ? 'bg-white/15' : 'bg-brand-tint text-brand-deep'}">{index + 1}</span>
+						<span class="flex size-8 items-center justify-center rounded-full text-sm font-bold transition-colors motion-reduce:transition-none {on ? (brand ? 'bg-brand-accent text-brand-on' : 'bg-brand text-white') : brand ? 'bg-white/15' : 'bg-brand-tint text-brand-deep'}">{index + 1}</span>
 						<span class="min-w-0 font-semibold">{step}</span>
 					</button>
 				</li>

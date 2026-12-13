@@ -200,6 +200,8 @@ def close_session(
         actual_shopping=body.actual_shopping,
         actual_revenue=body.actual_revenue,
         note=body.note,
+        method_actuals={row.label: row.amount for row in body.method_actuals},
+        cash_count=body.cash_count,
     )
     with _domain_errors():
         result = session_control.close_session(db, user, session_id, closing)

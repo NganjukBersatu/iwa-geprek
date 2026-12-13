@@ -1,5 +1,7 @@
 package id.kongstudio.cafe.feature.sessions
 
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.add
 import id.kongstudio.cafe.feature.admin.AdminJson
 import id.kongstudio.cafe.feature.admin.putText
 import id.kongstudio.cafe.feature.admin.toMoney
@@ -50,6 +52,12 @@ internal class SessionRecap(
     val stationOpenOrders: Int,
 )
 
+/** [recorded] total metode ini menurut sistem. */
+internal class NonCashMethod(val label: String, val recorded: Long)
+
+@Serializable
+private class CloseMethodDto(val label: String, val cash: Boolean = false, val amount: JsonElement? = null)
+
 /** Uang yang dihitung saat tutup: satu angka untuk sesi biasa, tiga bagian untuk sesi beruang belanja. */
 internal sealed interface CountedCash {
     class Single(val actualCash: Long) : CountedCash
@@ -99,7 +107,27 @@ internal class SessionControlRepository(
         parse = { AdminJson.decodeFromString(RecapDto.serializer(), it.bodyAsText()).toModel() },
     )
 
-    suspend fun close(sessionId: String, counted: CountedCash, note: String): DeviceResult<Unit> = deviceCall(
+    /** Penerimaan non-tunai per metode di sesi ini, untuk dicek saat tutup. */
+    suspend fun nonCashMethods(sessionId: String): DeviceResult<List<NonCashMethod>> = deviceCall(
+        client = client,
+        baseUrl = baseUrl,
+        method = HttpMethod.Get,
+        path = "$SessionsPath/$sessionId/methods",
+        bearer = token,
+        parse = { response ->
+            AdminJson.decodeFromString(ListSerializer(CloseMethodDto.serializer()), response.bodyAsText())
+                .filterNot { it.cash }
+                .map { NonCashMethod(it.label, it.amount.toMoney()) }
+        },
+    )
+
+    suspend fun close(
+        sessionId: String,
+        counted: CountedCash,
+        note: String,
+        actuals: Map<String, Long>,
+        counts: Map<String, List<CountedNote>>,
+    ): DeviceResult<Unit> = deviceCall(
         client = client,
         baseUrl = baseUrl,
         method = HttpMethod.Post,
@@ -117,6 +145,34 @@ internal class SessionControlRepository(
                         }
                     }
                     putText("note", note)
+                    if (counts.values.any { it.isNotEmpty() }) {
+                        putJsonArray("cash_count") {
+                            counts.forEach { (part, notes) ->
+                                notes.forEach { counted ->
+                                    add(
+                                        buildJsonObject {
+                                            put("part", part)
+                                            put("value", counted.value)
+                                            put("coin", counted.coin)
+                                            put("quantity", counted.quantity)
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (actuals.isNotEmpty()) {
+                        putJsonArray("method_actuals") {
+                            actuals.forEach { (label, amount) ->
+                                add(
+                                    buildJsonObject {
+                                        put("label", label)
+                                        put("amount", amount)
+                                    },
+                                )
+                            }
+                        }
+                    }
                 },
             )
         },

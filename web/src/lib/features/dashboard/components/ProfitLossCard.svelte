@@ -20,33 +20,28 @@
 	const report = $derived(dashboard.profitLoss);
 	const inventory = $derived(dashboard.inventory);
 
-	function percent(value: string | null, suffix = ''): string {
-		return value === null ? '—' : `${formatNumber(value, 1)}%${suffix}`;
+	function percent(value: string | null): string {
+		return value === null ? '—' : `${formatNumber(value, 1)}%`;
 	}
 </script>
 
 {#if report}
-	{@const loss = Number(report.net_profit) < 0}
+	{@const loss = Number(report.gross_profit) < 0}
 	<Card>
-		<CardHeader
-			class="mb-4"
-			title={dashboardCardText.profitAndLoss}
-			description={format(dashboardCardText.netProfitFormula, { period: dashboard.periodLabel })}
-		>
+		<CardHeader class="mb-4" title={dashboardCardText.grossMargin} description={format(dashboardCardText.grossFormula, { period: dashboard.periodLabel })}>
 			{#snippet actions()}
 				<Button label={detail ? dashboardCardText.closeDetails : dashboardCardText.details} onclick={() => (detail = !detail)} />
 			{/snippet}
 		</CardHeader>
 
-		<div class="grid grid-cols-1 gap-3 tablet:grid-cols-2 laptop:grid-cols-4">
+		<div class="grid grid-cols-1 gap-3 tablet:grid-cols-3">
 			<MetricTile tone="brand" label={termText.revenue} value={formatRupiah(report.revenue)} note="{report.transaction_count} transaksi" />
-			<MetricTile label={dashboardCardText.costOfGoodsSold} value={formatRupiah(report.cost_of_goods_sold)} note="laba kotor {percent(report.gross_margin_percent)}" />
-			<MetricTile tone="warning" label={dashboardCardText.operatingCost} value={formatRupiah(report.operating_expenses)} note="yang tercatat di Pengeluaran, selain belanja bahan" />
+			<MetricTile label={dashboardCardText.costOfGoodsSold} value={formatRupiah(report.cost_of_goods_sold)} note={dashboardCardText.soldCostNote} />
 			<MetricTile
 				tone={loss ? 'danger' : 'success'}
-				label={dashboardCardText.netProfit}
-				value={formatRupiah(report.net_profit)}
-				note={report.net_margin_percent === null ? '—' : format(dashboardCardText.ofRevenue, { percent: percent(report.net_margin_percent) })}
+				label={dashboardCardText.grossProfit}
+				value={formatRupiah(report.gross_profit)}
+				note={report.gross_margin_percent === null ? '—' : format(dashboardCardText.marginOfRevenue, { percent: percent(report.gross_margin_percent) })}
 				negative={loss}
 			/>
 		</div>
@@ -68,27 +63,13 @@
 
 		{#if detail}
 			<div class="mt-4 grid gap-4 laptop:grid-cols-[1fr_20rem]">
-				<div class="flex flex-col gap-3">
-					<FigureList
-						figures={[
-							{ label: dashboardCardText.revenueValid, value: formatRupiah(report.revenue) },
-							{ label: dashboardCardText.minusCostOfGoods, value: formatRupiah(report.cost_of_goods_sold) },
-							{ label: dashboardCardText.grossProfitLine, value: formatRupiah(report.gross_profit), emphasis: 'total' },
-							{ label: dashboardCardText.minusWaste, value: formatRupiah(report.waste) },
-							{ label: dashboardCardText.minusRnd, value: formatRupiah(report.rnd) },
-							{ label: dashboardCardText.minusCountDifference, value: formatRupiah(report.count_difference) },
-							{
-								label: dashboardCardText.minusOperating,
-								value: formatRupiah(report.operating_expenses),
-								note: dashboardCardText.operatingNote
-							},
-							{ label: dashboardCardText.netProfitLine, value: formatRupiah(report.net_profit), emphasis: loss ? 'bad' : 'good' }
-						]}
-					/>
-					<p class="text-xs text-slate-500">
-						<RichText template={dashboardCardText.cashFlowComparison} values={{ label: dashboardCardText.cashFlow, purchases: formatRupiah(report.ingredient_purchases), amount: formatRupiah(report.cash_flow) }} />
-					</p>
-				</div>
+				<FigureList
+					figures={[
+						{ label: dashboardCardText.revenueValid, value: formatRupiah(report.revenue) },
+						{ label: dashboardCardText.minusCostOfGoods, value: formatRupiah(report.cost_of_goods_sold) },
+						{ label: dashboardCardText.grossProfitLine, value: formatRupiah(report.gross_profit), emphasis: loss ? 'bad' : 'good' }
+					]}
+				/>
 
 				{#if dashboard.can('view_inventory_value')}
 				<div class="rounded-lg border border-slate-200 bg-slate-50 p-4">

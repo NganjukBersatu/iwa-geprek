@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 from app.auth import service
 from app.auth.attempts import refusal
 from app.auth.mappers import session_out, user_out, token_out
-from app.auth.schemas import AuthUserOut, BrowserSessionOut, LoginIn, TokenOut
-from app.core.auth import CHANNEL_BEARER, CHANNEL_COOKIE, clear_session_cookie, current_user, end_session, session_cookie
+from app.auth.schemas import AuthUserOut, BrowserLoginIn, BrowserSessionOut, LoginIn, TokenOut
+from app.core.auth import CHANNEL_BEARER, CHANNEL_COOKIE, CHANNEL_REMEMBERED, clear_session_cookie, current_user, end_session, session_cookie
 from app.core.database import get_db
 from app.core.errors import DomainError
 from app.core.http import public_base_url
@@ -29,9 +29,10 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/session", response_model=BrowserSessionOut)
-def browser_login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
+def browser_login(body: BrowserLoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
+    channel = CHANNEL_REMEMBERED if body.remember else CHANNEL_COOKIE
     try:
-        user, token, lifetime = service.login(db, body.username, body.password, CHANNEL_COOKIE, _device(request))
+        user, token, lifetime = service.login(db, body.username, body.password, channel, _device(request))
     except DomainError as error:
         raise refusal(error) from error
     session_cookie(response, token, lifetime)

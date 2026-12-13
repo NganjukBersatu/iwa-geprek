@@ -1,5 +1,8 @@
 package id.kongstudio.cafe.feature.ingredientstock
 
+import id.kongstudio.cafe.resources.movement_value
+import id.kongstudio.cafe.resources.movement_value_estimated
+import id.kongstudio.cafe.core.format.formatRupiah
 import id.kongstudio.cafe.feature.periods.BranchPeriodsViewModel
 import id.kongstudio.cafe.feature.periods.periodDateRange
 import androidx.compose.runtime.Composable
@@ -61,12 +64,12 @@ import id.kongstudio.cafe.resources.stock_problem_cause
 import id.kongstudio.cafe.resources.stock_problem_ingredient
 import id.kongstudio.cafe.resources.stock_problem_kind
 import id.kongstudio.cafe.resources.stock_problem_note
-import id.kongstudio.cafe.resources.stock_problem_use_note
 import id.kongstudio.cafe.resources.stock_problem_qty
 import id.kongstudio.cafe.resources.stock_receipt_add
 import id.kongstudio.cafe.resources.stock_save
 import id.kongstudio.cafe.resources.stock_use_add
-import id.kongstudio.cafe.resources.stock_use_negative
+import id.kongstudio.cafe.resources.stock_daily_opened
+import id.kongstudio.cafe.resources.stock_daily_left_today
 import id.kongstudio.cafe.resources.stock_waste_add
 import id.kongstudio.cafe.ui.component.apptext.AppText
 import id.kongstudio.cafe.ui.component.apptext.TextRole
@@ -122,10 +125,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Tiga layar pencatatan: barang masuk, rusak dan RnD yang berbagi satu daftar, dan pemakaian manual bahan tidak langsung. */
 internal enum class EntryMode { Receipts, WasteAndTrial, Uses }
 
-private enum class EntryProblem { Kind, Ingredient, Quantity, Cause, Note, UseNote }
-
-// Kode sebab Lainnya di server; wajib disertai catatan.
-private const val OtherCause = "lainnya"
+private enum class EntryProblem { Kind, Ingredient, Quantity, Cause, Note }
 
 /** Penyaring Jenis kosong berarti Rusak dan RnD sekaligus. */
 internal fun movementKindsOf(mode: EntryMode, filter: String): Set<MovementKind> = when {
@@ -148,6 +148,8 @@ internal fun IngredientEntryScreen(
     access: UserAccess,
     periods: BranchPeriodsViewModel,
     modifier: Modifier = Modifier,
+    startGuide: Boolean = false,
+    onGuideTaken: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     val today = BusinessDay.today()
@@ -158,6 +160,14 @@ internal fun IngredientEntryScreen(
     // Tombol tambah hanya untuk yang berhak menulis; yang hanya boleh membaca melihat riwayatnya saja.
     val canWrite = if (mode == EntryMode.Receipts) access.allows(Permission.StockReceive) else access.allows(Permission.StockAdjust)
     val actionError = state.actionFailure?.let { failureText(it) }
+    var guided by remember { mutableStateOf(false) }
+    LaunchedEffect(startGuide) {
+        if (startGuide && mode == EntryMode.Uses && canWrite) {
+            guided = true
+            adding = true
+        }
+        if (startGuide) onGuideTaken()
+    }
     val title = stringResource(
         when (mode) {
             EntryMode.Receipts -> Res.string.nav_ingredient_receipts
@@ -244,7 +254,7 @@ internal fun IngredientEntryScreen(
         val kindLabel = movementKindLabel(movement)?.takeIf { mode == EntryMode.WasteAndTrial && state.filter.isEmpty() }?.let { stringResource(it) }
         ListRow(
             title = movement.ingredientName,
-            caption = listOfNotNull(kindLabel, movement.causeLabel, movement.note).joinToString(" · ").ifEmpty { null },
+            caption = listOfNotNull(kindLabel, movement.causeLabel, movement.totalPrice?.let { if (movement.priceEstimated) "≈ ${formatRupiah(it)}" else formatRupiah(it) }, movement.note).joinToString(" · ").ifEmpty { null },
             footnote = stringResource(Res.string.stock_movement_by, movement.userName.orEmpty(), stampLabel(movement.createdAt)).trim(' ', '·'),
             trailing = { SignedQuantityText(qty = movement.qty, unit = movement.unit) },
             opensDetail = true,
@@ -255,7 +265,20 @@ internal fun IngredientEntryScreen(
         )
     }
 
-    if (adding) {
+    if (adding && mode == EntryMode.Uses) {
+        DailyUseSheet(
+            repository = repository,
+            submitting = state.acting,
+            error = actionError,
+            onSubmit = { entry -> viewModel.act(onSuccess = { adding = false }) { repository.dailyUse(entry) } },
+            onDismiss = {
+                viewModel.clearActionFailure()
+                adding = false
+                guided = false
+            },
+            autoGuide = guided,
+        )
+    } else if (adding) {
         EntryForm(
             mode = mode,
             initialKind = movementKindsOf(mode, state.filter).singleOrNull(),
@@ -276,7 +299,8 @@ internal fun IngredientEntryScreen(
                         MovementKind.Receipt -> repository.receive(entry.ingredient.id, entry.qty, entry.note, entry.proof)
                         MovementKind.Waste -> repository.waste(entry.ingredient.id, entry.qty, entry.cause, entry.note, entry.proof)
                         MovementKind.Trial -> repository.trial(entry.ingredient.id, entry.qty, entry.note)
-                        MovementKind.Use -> repository.use(entry.ingredient.id, entry.qty, entry.cause, entry.note, entry.clientId)
+                        // Pemakaian harian disimpan lewat lembarnya sendiri.
+                        MovementKind.Use -> error("use")
                     }.also { result -> if (result is DeviceResult.Ok) saved = result.value }
                 }
             },
@@ -320,6 +344,9 @@ private fun MovementPage(
             rows = listOf(
                 stringResource(Res.string.movement_kind) to movementKindLabel(movement)?.let { stringResource(it) },
                 stringResource(Res.string.movement_quantity) to StockQuantity.signed(movement.qty, movement.unit),
+                stringResource(Res.string.stock_daily_opened) to movement.openedQty?.let { StockQuantity.withUnit(it, movement.unit) },
+                stringResource(Res.string.stock_daily_left_today) to movement.remainingQty?.let { StockQuantity.withUnit(it, movement.unit) },
+                stringResource(if (movement.priceEstimated) Res.string.movement_value_estimated else Res.string.movement_value) to movement.totalPrice?.let { formatRupiah(it) },
                 stringResource(Res.string.movement_cause) to movement.causeLabel,
                 stringResource(Res.string.common_note) to movement.note,
                 stringResource(Res.string.movement_user) to movement.userName,
@@ -366,7 +393,8 @@ private fun MovementPage(
                     tone = ButtonTone.Danger,
                     modifier = Modifier.weight(1f),
                 )
-                PrimaryButton(
+                // Jumlah isian harian dihitung; membetulkannya dengan mengisi ulang di hari yang sama.
+                if (movement.openedQty == null) PrimaryButton(
                     text = stringResource(Res.string.common_edit),
                     onClick = {
                         viewModel.clearActionFailure()
@@ -423,8 +451,6 @@ private class EntryInput(
     val causeLabel: String?,
     val note: String,
     val proof: ByteArray?,
-    /** Kunci acak satu isian; hanya pemakaian manual yang memakainya. */
-    val clientId: String,
 )
 
 private fun proofTitleOf(kind: CardKind) = if (kind == CardKind.In) Res.string.stock_proof_receipt else Res.string.stock_proof_waste
@@ -449,8 +475,6 @@ private fun EntryForm(
             },
         )
     }
-    // Satu kunci untuk form ini, supaya simpan ulang setelah jawaban hilang tidak mencatat dua kali.
-    val clientId = remember { newClientId() }
     var picked by remember { mutableStateOf<StockIngredient?>(null) }
     var picking by remember { mutableStateOf(false) }
     var qtyText by remember { mutableStateOf("") }
@@ -465,7 +489,7 @@ private fun EntryForm(
 
     LaunchedEffect(mode) {
         if (mode != EntryMode.Receipts) {
-            when (val result = if (mode == EntryMode.Uses) repository.useCauses() else repository.causes()) {
+            when (val result = repository.causes()) {
                 is DeviceResult.Ok -> {
                     causes = result.value
                     causesFailure = null
@@ -495,8 +519,7 @@ private fun EntryForm(
             chosenKind == null -> EntryProblem.Kind
             chosen == null -> EntryProblem.Ingredient
             qty == null -> EntryProblem.Quantity
-            (chosenKind == MovementKind.Waste || chosenKind == MovementKind.Use) && cause == null -> EntryProblem.Cause
-            chosenKind == MovementKind.Use && cause == OtherCause && note.isBlank() -> EntryProblem.UseNote
+            chosenKind == MovementKind.Waste && cause == null -> EntryProblem.Cause
             chosenKind == MovementKind.Trial && note.isBlank() -> EntryProblem.Note
             else -> null
         }
@@ -506,11 +529,10 @@ private fun EntryForm(
             ingredient = chosen,
             qty = qty,
             packages = typed.takeIf { perPackage },
-            cause = if (chosenKind == MovementKind.Waste || chosenKind == MovementKind.Use) cause.orEmpty() else "",
-            causeLabel = causes.firstOrNull { it.code == cause }?.label.takeIf { chosenKind == MovementKind.Waste || chosenKind == MovementKind.Use },
+            cause = if (chosenKind == MovementKind.Waste) cause.orEmpty() else "",
+            causeLabel = causes.firstOrNull { it.code == cause }?.label.takeIf { chosenKind == MovementKind.Waste },
             note = note,
-            proof = photo?.bytes.takeIf { chosenKind != MovementKind.Trial && chosenKind != MovementKind.Use },
-            clientId = clientId,
+            proof = photo?.bytes.takeIf { chosenKind != MovementKind.Trial },
         )
     }
 
@@ -531,7 +553,6 @@ private fun EntryForm(
                 EntryProblem.Quantity -> Res.string.stock_problem_qty
                 EntryProblem.Cause -> Res.string.stock_problem_cause
                 EntryProblem.Note -> Res.string.stock_problem_note
-                EntryProblem.UseNote -> Res.string.stock_problem_use_note
             },
         )
     }
@@ -610,7 +631,7 @@ private fun EntryForm(
                 )
             }
         }
-        if ((kind == MovementKind.Waste || kind == MovementKind.Use) && causes.isNotEmpty()) {
+        if (kind == MovementKind.Waste && causes.isNotEmpty()) {
             DropdownField(
                 label = stringResource(Res.string.stock_field_cause),
                 options = listOf(DropdownOption(null, stringResource(Res.string.stock_pick_cause))) + causes.map { DropdownOption(it.code, it.label) },
@@ -625,10 +646,10 @@ private fun EntryForm(
             value = note,
             onValueChange = {
                 note = it
-                if (problem == EntryProblem.Note || problem == EntryProblem.UseNote) problem = null
+                if (problem == EntryProblem.Note) problem = null
             },
             label = stringResource(if (kind == MovementKind.Trial) Res.string.stock_field_note_required else Res.string.stock_field_note),
-            isError = problem == EntryProblem.Note || problem == EntryProblem.UseNote,
+            isError = problem == EntryProblem.Note,
         )
         val proofKind = when (kind) {
             MovementKind.Receipt -> CardKind.In
@@ -651,7 +672,6 @@ private fun EntryForm(
                 if (problem == EntryProblem.Ingredient) problem = null
             },
             onDismiss = { picking = false },
-            indirectOnly = mode == EntryMode.Uses,
         )
     }
 
@@ -666,7 +686,6 @@ private fun EntryForm(
                 entry.causeLabel,
                 entry.note.trim().ifEmpty { null },
                 stringResource(Res.string.stock_confirm_with_photo).takeIf { entry.proof != null },
-                stringResource(Res.string.stock_use_negative).takeIf { entry.kind == MovementKind.Use && (entry.ingredient.stock.toDoubleOrNull() ?: 0.0) < (entry.qty.toDoubleOrNull() ?: 0.0) },
             ).joinToString("\n"),
             confirmLabel = stringResource(Res.string.stock_save),
             enabled = !submitting,

@@ -8,6 +8,7 @@
 	import { authText } from '$lib/text/auth';
 	import { unsavedChanges } from '$lib/components/form/unsaved-changes.svelte';
 	import ToastView from '$lib/components/feedback/ToastView.svelte';
+	import GuideTour from '$lib/features/guide/components/GuideTour.svelte';
 	import WhatsNewDialog from '$lib/features/release/components/WhatsNewDialog.svelte';
 	import ScreenGate from '$lib/components/gate/ScreenGate.svelte';
 	import ConnectionBar from '$lib/components/motion/ConnectionBar.svelte';
@@ -166,5 +167,6 @@
 	</ConfirmDialog>
 	<UnsavedChangesDialog open={pendingLeave !== null} ondiscard={discardAndLeave} onstay={() => (pendingLeave = null)} />
 	<WhatsNewDialog />
+	<GuideTour />
 {/if}
 <NavProgress />

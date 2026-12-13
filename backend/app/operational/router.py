@@ -13,7 +13,6 @@ from app.operational.overpayments import routes as overpayments
 from app.operational.printers import routes as printers
 from app.operational.promotions import routes as promotions
 from app.operational.recipes import routes as recipes
-from app.operational.resale_stock import routes as resale_stock
 from app.operational.periods import routes as periods
 from app.operational.releases import routes as releases
 from app.operational.sessions import routes as sessions
@@ -40,7 +39,6 @@ router.include_router(releases.router)
 router.include_router(cancellations.router)
 router.include_router(order_notes.router)
 router.include_router(stock.router)
-router.include_router(resale_stock.router)
 router.include_router(printers.router)
 router.include_router(user_choices.router)
 router.include_router(periods.router)

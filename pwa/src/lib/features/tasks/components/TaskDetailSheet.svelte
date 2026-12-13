@@ -52,6 +52,8 @@
 	const canChangeFiles = $derived(task.canEdit || task.canFix);
 	let confirmDelete = $state(false);
 	let deleting = $state(false);
+	// Tombol selesai tetap aktif; menekannya tanpa bukti menampilkan alasannya, bukan diam.
+	let completeAttempted = $state(false);
 
 	const performer = $derived(task.assigneeName);
 	const photos = $derived(task.attachments.filter((item) => !item.isVideo).length);
@@ -111,13 +113,18 @@
 		{#if submitError}<InlineMessage text={submitError} />{/if}
 
 		{#if task.canComplete}
+			{#if completeAttempted && proof.length === 0}<InlineMessage text={t('media_photo_required')} />{/if}
 			<PrimaryButton
 				text={t('tasks_complete_submit')}
 				onclick={() => {
+					if (proof.length === 0) {
+						completeAttempted = true;
+						return;
+					}
 					deleting = false;
 					onComplete(note, proof);
 				}}
-				enabled={proof.length > 0 && !submitting}
+				enabled={!submitting}
 				loading={submitting && !deleting}
 			/>
 		{/if}

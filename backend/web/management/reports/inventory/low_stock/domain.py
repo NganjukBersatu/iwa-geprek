@@ -15,7 +15,6 @@ class LowStockLevel(str, Enum):
 
 class LowStockKind(str, Enum):
     INGREDIENT = "ingredient"
-    RESALE = "resale"
 
 
 LOW_STOCK_ORDER = {LowStockLevel.OUT: 0, LowStockLevel.LOW: 1, LowStockLevel.SOON: 2}

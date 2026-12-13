@@ -22,7 +22,6 @@ class CostBasis(StrEnum):
 
     FIXED = "fixed"
     RECIPE = "recipe"
-    RESALE = "resale"
     NONE = "none"
 
 

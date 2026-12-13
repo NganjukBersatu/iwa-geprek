@@ -5,7 +5,7 @@
 	import Card from '$lib/components/card/Card.svelte';
 	import FigureList from '$lib/components/card/FigureList.svelte';
 	import { formatDate } from '$lib/date/range';
-	import { EMPTY_VALUE, formatNumber } from '$lib/format/currency';
+	import { EMPTY_VALUE, formatNumber, formatRupiah } from '$lib/format/currency';
 	import { formatDateTime } from '$lib/format/datetime';
 	import { STOCK_TABLES } from '$lib/live/tables';
 	import { PAGES } from '$lib/nav/pages';
@@ -66,7 +66,11 @@
 						title={ingredientReceiptText.receipt}
 						figures={[
 							{ label: termText.ingredient, value: movement.ingredient_name },
-							{ label: termText.quantity, value: `${formatNumber(movement.qty)} ${movement.unit}` }
+							{ label: termText.quantity, value: `${formatNumber(movement.qty)} ${movement.unit}` },
+							{ label: format(ingredientReceiptText.unitPriceWithUnit, { unit: movement.unit }), value: movement.unit_price == null ? EMPTY_VALUE : format(ingredientReceiptText.unitPriceValue, { price: formatNumber(movement.unit_price) }) },
+							{ label: ingredientReceiptText.totalPrice, value: movement.total_price == null ? EMPTY_VALUE : formatRupiah(Number(movement.total_price)) },
+							{ label: ingredientReceiptText.supplier, value: movement.supplier_name ?? EMPTY_VALUE },
+							{ label: ingredientReceiptText.purchaseDate, value: movement.purchase_date ? formatDate(movement.purchase_date) : EMPTY_VALUE }
 						]}
 					/>
 					<FigureList

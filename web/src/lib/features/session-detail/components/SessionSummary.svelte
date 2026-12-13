@@ -4,9 +4,10 @@
 	import Card from '$lib/components/card/Card.svelte';
 	import FigureList from '$lib/components/card/FigureList.svelte';
 	import { formatRupiah } from '$lib/format/currency';
-	import { drawerFigures, outsideFigures } from '../../session-history/reconciliation';
+	import { countFigures, drawerFigures, outsideFigures } from '../../session-history/reconciliation';
 	import { sessionDetailText } from '$lib/text/session-detail';
 	import { format } from '$lib/text/format';
+	import { sessionHistoryText } from '$lib/text/session-history';
 
 	let { row }: { row: SessionHistoryRow } = $props();
 
@@ -36,4 +37,14 @@
 	<div class="p-4 tablet:p-5">
 		<FigureList title={sessionDetailText.outsideDrawer} figures={outsideFigures(row)} />
 	</div>
+	{#if !row.running}
+		<div class="border-t border-slate-100 p-4 tablet:p-5">
+			{#if row.cash_count?.length}
+				<FigureList title={sessionHistoryText.countTitle} figures={countFigures(row)} />
+			{:else}
+				<p class="text-xs font-semibold text-slate-800">{sessionHistoryText.countTitle}</p>
+				<p class="mt-1 text-xs text-slate-500">{sessionHistoryText.countNone}</p>
+			{/if}
+		</div>
+	{/if}
 </Card>

@@ -14,7 +14,7 @@ class LoginSession(Base):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     user_id: Mapped[str] = mapped_column(String, ForeignKey("users.id", ondelete="CASCADE"))
-    # "cookie" for a browser, "bearer" for the tablet and other callers that send the token themselves.
+    # "cookie" or "remembered" for a browser, "bearer" for the tablet and other callers that send the token themselves.
     channel: Mapped[str] = mapped_column(String(16))
     device_label: Mapped[str | None] = mapped_column(String(160), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

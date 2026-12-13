@@ -28,3 +28,6 @@ desktop.ini
 
 # Paket Node di akar repo, misalnya SDK railway untuk railway config plan.
 node_modules/
+
+# Arsip APK lama, hanya di komputer lokal dan tidak ikut repo.
+archive/

@@ -1,6 +1,6 @@
 """Opening, reviewing and closing a cashier's till session; every figure comes from app.core.finance.session_totals."""
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import WIB, local_date, now, today
 from app.core.errors import DomainError
-from app.core.finance.session_totals import SessionTotals, expected_cash, totals_of
+from app.core.finance.session_rows import DenominationCount
+from app.core.finance.session_totals import SessionTotals, expected_cash, set_method_actuals, totals_of
 from app.core.money import ZERO, decimal_of
 from app.core.orders.open_bills_visibility import INCLUDE_OPTION
 from app.models.cash_session import CashSession, CashSessionStatus
@@ -32,6 +33,7 @@ ALREADY_CLOSED = "Sesi ini sudah ditutup."
 NEEDS_THREE_PARTS = "Isi ketiga bagian uang: uang modal, uang belanja, dan uang omzet."
 NEEDS_ACTUAL_CASH = "Isi uang aktual di laci."
 NEEDS_INTERVENTION_NOTE = "Isi alasan menutup sesi kasir lain."
+COUNT_MISMATCH = "Jumlah uang pecahan tidak sama dengan total yang diisi. Hitung ulang, lalu tutup sesi lagi."
 OPEN_BILLS_BLOCK_CLOSING = "Masih ada {count} bill yang belum dibayar. Bayar atau batalkan dulu sebelum sesi ditutup."
 CONFLICT = 409
 
@@ -57,6 +59,27 @@ class Closing:
     actual_shopping: Decimal | None
     actual_revenue: Decimal | None
     note: str | None
+    # Cek non-tunai per metode; boleh kosong.
+    method_actuals: dict[str, Decimal] = field(default_factory=dict)
+    cash_count: list[DenominationCount] = field(default_factory=list)
+
+
+def _checked_count(closing: Closing, three_parts: bool) -> list[dict] | None:
+    """Rincian pecahan harus berjumlah sama persis dengan uang yang diisikan."""
+    if not closing.cash_count:
+        return None
+    amounts = (
+        {"float": closing.actual_float, "shopping": closing.actual_shopping, "revenue": closing.actual_revenue}
+        if three_parts
+        else {"cash": closing.actual_cash}
+    )
+    sums: dict[str, int] = {}
+    for row in closing.cash_count:
+        sums[row.part] = sums.get(row.part, 0) + row.value * row.quantity
+    if any(amounts.get(part) != total for part, total in sums.items()):
+        raise DomainError(COUNT_MISMATCH)
+    ordered = sorted(closing.cash_count, key=lambda row: (row.part, -row.value, row.coin))
+    return [row.model_dump() for row in ordered]
 
 
 def active_of(db: Session, user_id: str) -> CashSession | None:
@@ -195,6 +218,9 @@ def close_session(db: Session, user: User, session_id: str, closing: Closing) ->
             raise DomainError(NEEDS_ACTUAL_CASH)
         session.actual_cash = closing.actual_cash
     session.note = (closing.note or "").strip() or None
+    session.cash_count = _checked_count(closing, current.three_parts)
+    if closing.method_actuals:
+        set_method_actuals(db, session.id, closing.method_actuals)
     session.difference = session.actual_cash - current.expected_cash
     session.closed_at = now()
     session.status = CashSessionStatus.CLOSED

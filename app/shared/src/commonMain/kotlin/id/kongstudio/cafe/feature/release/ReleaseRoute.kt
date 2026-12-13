@@ -1,5 +1,6 @@
 package id.kongstudio.cafe.feature.release
 
+import id.kongstudio.cafe.resources.release_removed_title
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,7 +35,12 @@ internal fun ReleaseRoute(api: AdminApi, userToken: String, onUnauthorized: () -
                 icon = AppIcons.ShieldCheck,
                 items = ApkReleaseFixes.map { (text, icon) -> NoticeSheetItem(title = stringResource(text), caption = null, icon = icon) },
             ),
-        ),
+            NoticeSheetSection(
+                title = stringResource(Res.string.release_removed_title, version),
+                icon = AppIcons.Trash,
+                items = ApkReleaseRemovals.map { (text, icon) -> NoticeSheetItem(title = stringResource(text), caption = null, icon = icon) },
+            ),
+        ).filter { it.items.isNotEmpty() },
         closeLabel = stringResource(Res.string.notices_close),
         onClose = viewModel::close,
     )

@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.core.finance.session_rows import SessionHistoryRowOut
+from app.core.finance.session_rows import MethodActualIn, SessionHistoryRowOut
 from app.core.orders.order_schemas import SessionOrderOut
 
 
@@ -15,6 +15,8 @@ class SessionCorrectionIn(BaseModel):
     # Only for a closed session that was not opened with the three money parts.
     actual_cash: Decimal | None = Field(None, ge=0)
     note: str | None = Field(None, max_length=500)
+    # Mengganti seluruh cek non-tunai; hanya untuk sesi yang sudah ditutup.
+    method_actuals: list[MethodActualIn] | None = Field(None, max_length=20)
 
 
 class SessionInterventionIn(BaseModel):

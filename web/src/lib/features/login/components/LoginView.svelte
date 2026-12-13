@@ -5,6 +5,7 @@
 	import storefront from '$lib/assets/photo/storefront.webp';
 	import Button from '$lib/components/button/Button.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
+	import CheckRow from '$lib/components/form/CheckRow.svelte';
 	import TextField from '$lib/components/form/TextField.svelte';
 	import { authText } from '$lib/text/auth';
 	import type { LoginField, LoginState } from '../login.svelte';
@@ -77,6 +78,8 @@
 
 			<TextField bind:this={usernameField} label={text.username.label} autocomplete="username" placeholder={text.username.placeholder} required large error={login.usernameError} onblur={() => login.touch('username')} bind:value={login.username} />
 			<TextField bind:this={passwordField} label={text.password.label} type="password" autocomplete="current-password" placeholder={text.password.placeholder} required large error={login.passwordError} onblur={() => login.touch('password')} bind:value={login.password} />
+
+			<CheckRow label={text.remember} hint={text.rememberHint} checked={login.remember} disabled={login.submitting} onchange={() => (login.remember = !login.remember)} />
 
 			<div aria-live="polite" class="empty:hidden">
 				{#if login.message}

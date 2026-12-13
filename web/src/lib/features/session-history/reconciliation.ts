@@ -18,10 +18,29 @@ export function drawerFigures(row: SessionHistoryRow): Figure[] {
 	];
 }
 
+/** Uang pecahan yang dihitung kasir saat tutup, urut dari yang terbesar. */
+export function countFigures(row: SessionHistoryRow): Figure[] {
+	return (row.cash_count ?? []).map((item) => ({
+		label: format(item.coin ? sessionHistoryText.countCoin : sessionHistoryText.countNote, {
+			part: sessionHistoryText.countParts[item.part],
+			face: formatRupiah(String(item.value)),
+			quantity: formatNumber(item.quantity, 0)
+		}),
+		value: formatRupiah(String(item.value * item.quantity))
+	}));
+}
+
+function checkValue(actual: string | null, recorded: string): string {
+	if (actual === null) return sessionHistoryText.notChecked;
+	const gap = Number(actual) - Number(recorded);
+	return gap === 0 ? format(sessionHistoryText.checkMatches, { amount: formatRupiah(actual) }) : format(sessionHistoryText.checkDiffers, { amount: formatRupiah(actual), gap: formatSigned(gap) });
+}
+
 /** What happened outside the drawer in the same session. */
 export function outsideFigures(row: SessionHistoryRow): Figure[] {
 	return [
 		{ label: sessionHistoryText.nonCashRevenue, value: formatRupiah(row.non_cash_revenue) },
+		...(row.method_checks ?? []).map((check) => ({ label: format(sessionHistoryText.methodReceived, { method: check.label }), value: checkValue(check.actual, check.recorded) })),
 		{ label: sessionHistoryText.otherFundsExpense, value: formatRupiah(row.other_fund_expenses) },
 		{ label: sessionHistoryText.spendingUsage, value: formatRupiah(row.shopping_fund_used) },
 		{ label: termText.transaction, value: format(sessionHistoryText.validAndVoided, { valid: formatNumber(row.transactions, 0), voided: formatNumber(row.voided_transactions, 0) }) }

@@ -13,7 +13,6 @@ from app.models.ingredient import Ingredient
 from app.models.menu_item import MenuItem
 from app.models.order import Order
 from app.models.order_item import OrderItem
-from app.models.stock import StockItem
 
 
 def _order(sort: str | None):
@@ -68,8 +67,3 @@ def sold_on(db: Session, outlet_id: str, menu_id: str, day: date) -> int:
     )
     return int(total or 0)
 
-
-def is_resale(db: Session, outlet_id: str, menu_id: str) -> bool:
-    """Menu yang dijual sebagai barang berstok di cabang ini."""
-    found = select(StockItem.menu_item_id).where(StockItem.menu_item_id == menu_id, StockItem.outlet_id == outlet_id, StockItem.is_tracked.is_(True))
-    return db.scalar(found.limit(1)) is not None

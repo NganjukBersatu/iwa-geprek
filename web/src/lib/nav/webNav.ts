@@ -4,6 +4,7 @@ import brandLogo from '$lib/assets/logo/brand-logo.png';
 import type { NavEntry, NavLeaf, SidebarBrand, SidebarProfile } from '$lib/components/sidebar/types';
 import { PAGES, type Page } from './pages';
 import { termText } from '$lib/text/terms';
+import { guideText } from '$lib/text/guide';
 
 const leaf = (page: Page): NavLeaf => ({ href: page.path, label: page.label, screen: page.screen });
 
@@ -70,8 +71,7 @@ export const webNav: NavEntry[] = [
 			leaf(PAGES.indirectIngredients),
 			leaf(PAGES.ingredientReceipts),
 			leaf(PAGES.ingredientWaste),
-			leaf(PAGES.ingredientCounts),
-			leaf(PAGES.stockItems)
+			leaf(PAGES.ingredientCounts)
 		]
 	},
 	{
@@ -103,6 +103,7 @@ export const webNav: NavEntry[] = [
 			leaf(PAGES.tasks)
 		]
 	},
+	{ href: resolve('/admin/guide'), label: guideText.title, icon: 'ti-help-circle' },
 	{
 		key: 'pengaturan',
 		label: 'Pengaturan',

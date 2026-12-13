@@ -38,8 +38,8 @@
 	// Entries the account may not open are left out, and a group left with none goes with them.
 	const shown = $derived(
 		entries.flatMap((entry): NavEntry[] => {
-			if (!isGroup(entry)) return access.opens(entry.screen) ? [entry] : [];
-			const items = entry.items.filter((leaf) => access.opens(leaf.screen) && (!leaf.area || access.allows(leaf.area)));
+			if (!isGroup(entry)) return !entry.screen || access.opens(entry.screen) ? [entry] : [];
+			const items = entry.items.filter((leaf) => (!leaf.screen || access.opens(leaf.screen)) && (!leaf.area || access.allows(leaf.area)));
 			return items.length > 0 ? [{ ...entry, items }] : [];
 		})
 	);

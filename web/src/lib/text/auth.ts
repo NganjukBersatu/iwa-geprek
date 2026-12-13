@@ -8,6 +8,8 @@ export const authText = {
 		logoAlt: `Logo ${brand.name}`,
 		username: { label: 'Nama pengguna', placeholder: 'Masukkan nama pengguna', required: 'Nama pengguna belum diisi. Masukkan nama pengguna Anda.' },
 		password: { label: 'Kata sandi', placeholder: 'Masukkan kata sandi', required: 'Kata sandi belum diisi. Masukkan kata sandi Anda.' },
+		remember: 'Ingat saya',
+		rememberHint: 'Tetap masuk selama 30 hari. Jangan dicentang di perangkat bersama.',
 		submit: 'Masuk',
 		submitting: 'Memproses...',
 		forgotPassword: 'Lupa kata sandi? Hubungi pemilik untuk mengatur ulang.',

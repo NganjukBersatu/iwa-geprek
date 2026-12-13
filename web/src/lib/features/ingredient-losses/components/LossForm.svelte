@@ -7,7 +7,7 @@
 	import { formatNumber } from '$lib/format/currency';
 	import CancelButton from '$lib/components/button/CancelButton.svelte';
 	import SaveButton from '$lib/components/button/SaveButton.svelte';
-	import type { IngredientMovement, IngredientMovementUpdate, IngredientTrial, IngredientUse, IngredientWaste, WasteCause } from '$lib/api/types';
+	import type { IngredientMovement, IngredientMovementUpdate, IngredientTrial, IngredientWaste, WasteCause } from '$lib/api/types';
 	import BranchField from '$lib/components/form/BranchField.svelte';
 	import FormPage from '$lib/components/form/FormPage.svelte';
 	import FormSection from '$lib/components/form/FormSection.svelte';
@@ -43,7 +43,7 @@
 		error: string;
 		/** What the server refused, by field name, shown under the field itself. */
 		fieldErrors?: Record<string, string>;
-		onsave: (body: IngredientWaste | IngredientTrial | IngredientUse | IngredientMovementUpdate, proof: File | null, outletId: string) => void;
+		onsave: (body: IngredientWaste | IngredientTrial | IngredientMovementUpdate, proof: File | null, outletId: string) => void;
 		onclose: () => void;
 	} = $props();
 
@@ -55,9 +55,9 @@
 	const hasCause = isWaste || isUse;
 	const listPage = isUse ? PAGES.indirectUsage : PAGES.ingredientWaste;
 	const recordPath = isUse ? usagePath : lossPath;
-	// Satu kunci untuk form ini, supaya simpan ulang setelah jawaban hilang tidak mencatat dua kali.
-	const clientId = crypto.randomUUID();
-	const createTitle = isUse ? ingredientLossText.recordUse : isWaste ? ingredientLossText.recordDamaged : ingredientLossText.recordRnd;
+	// Jumlah isian harian dihitung server, jadi yang bisa diubah di sini hanya catatan dan foto.
+	const counted = current?.opened_qty != null;
+	const createTitle = isWaste ? ingredientLossText.recordDamaged : ingredientLossText.recordRnd;
 	const trail = [
 		{ label: listPage.label, href: listPage.path },
 		...(current ? [{ label: current.ingredient_name, href: recordPath(current.id) }, { label: actionText.edit }] : [{ label: createTitle }])
@@ -85,11 +85,7 @@
 
 	function send(amount: number): void {
 		if (current) {
-			onsave({ qty: String(amount), note: note.trim() || null }, proof, current.outlet_id);
-			return;
-		}
-		if (isUse) {
-			onsave({ ingredient_id: ingredient, qty: String(amount), cause, note: note.trim() || null, client_id: clientId }, proof, outletId);
+			onsave({ ...(counted ? {} : { qty: String(amount) }), note: note.trim() || null }, proof, current.outlet_id);
 			return;
 		}
 		if (isWaste) {
@@ -115,7 +111,7 @@
 		if (!current && !outletId) found.outlet_id = ingredientLossText.branchRequired;
 		if (!current && outletId && !ingredient) found.ingredient_id = ingredientLossText.ingredientRequired;
 		if (amount === null || amount <= 0) found.qty = ingredientLossText.quantityInvalid;
-		if (!current && hasCause && !cause) found.cause = isUse ? ingredientLossText.useCauseRequired : ingredientLossText.causeRequired;
+		if (!current && hasCause && !cause) found.cause = ingredientLossText.causeRequired;
 		if (hasCause && cause === OTHER && !note.trim()) found.note = ingredientLossText.otherNeedsNote;
 		if (!hasCause && !note.trim()) found.note = ingredientLossText.triedMenuRequired;
 		if (!errors.check(found) || amount === null) {
@@ -153,7 +149,7 @@
 
 <FormPage
 	title={current ? format(controlText.editName, { name: current.ingredient_name }) : createTitle}
-	description={isUse ? ingredientLossText.useFormDescription : isWaste ? ingredientLossText.damagedFormDescription : ingredientLossText.rndFormDescription}
+	description={isUse ? ingredientLossText.countedByForm : isWaste ? ingredientLossText.damagedFormDescription : ingredientLossText.rndFormDescription}
 	stacked
 	{trail}
 	{busy}
@@ -166,14 +162,14 @@
 				<BranchField bind:value={outletId} error={errors.get('outlet_id')} />
 				{#if outletId}
 					<div class="flex flex-col gap-1" tabindex="-1" aria-invalid={errors.get('ingredient_id') ? true : undefined}>
-						<IngredientPicker bind:value={ingredient} {outletId} indirect={isUse ? true : undefined} />
+						<IngredientPicker bind:value={ingredient} {outletId} />
 						{#if errors.get('ingredient_id')}<p class="text-xs text-danger-700" role="alert">{errors.get('ingredient_id')}</p>{/if}
 					</div>
 				{/if}
 			</div>
 		{/if}
 		<div class="grid gap-2 tablet:grid-cols-2">
-			<TextField label={current?.unit ? format(controlText.quantityWithUnitBrackets, { unit: current.unit }) : termText.quantity} inputmode="decimal" bind:value={qty} required hint={ingredientLossText.quantityHint} error={errors.get('qty')} />
+			{#if !counted}<TextField label={current?.unit ? format(controlText.quantityWithUnitBrackets, { unit: current.unit }) : termText.quantity} inputmode="decimal" bind:value={qty} required hint={ingredientLossText.quantityHint} error={errors.get('qty')} />{/if}
 			{#if hasCause && !current}
 				<SelectField label={ingredientLossText.cause} bind:value={cause} options={causeChoices} empty={ingredientLossText.chooseCause} required error={errors.get('cause')} />
 			{/if}

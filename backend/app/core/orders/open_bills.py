@@ -86,7 +86,7 @@ def add_lines(db: Session, user: User, order_id: str, outlet_id: str | None, exp
     order = _locked(db, user, order_id, outlet_id)
     _check_version(order, expected_version)
     lines_before = stations.lines_before_edit(db, order)
-    line_rules.write(db, user, order, new_lines, line_rules.Kept(), None, check_sellable=True)
+    line_rules.write(db, user, order, new_lines, line_rules.Kept(), check_sellable=True)
     db.flush()
     items = db.scalars(select(OrderItem).where(OrderItem.order_id == order.id)).all()
     order.total = sum((item.subtotal for item in items), ZERO)

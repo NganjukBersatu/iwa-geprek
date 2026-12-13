@@ -50,6 +50,23 @@ class TabletStockUseIn(BaseModel):
     client_id: str = Field(min_length=8, max_length=64, description="Kunci acak dari tablet; kirim ulang dengan kunci sama mengembalikan catatan pertama")
 
 
+class TabletStockDailyUseIn(BaseModel):
+    """Hitungan hari ini untuk bahan tidak langsung; jumlah terpakai dihitung server."""
+
+    ingredient_id: str = Field(min_length=1)
+    opened: Decimal = Field(ge=0, max_digits=16, decimal_places=3)
+    remaining: Decimal = Field(ge=0, max_digits=16, decimal_places=3)
+    previous: Decimal | None = Field(None, ge=0, max_digits=16, decimal_places=3, description="Hanya dibaca bila belum ada isian sebelumnya")
+    note: str | None = Field(None, max_length=MAX_NOTE_LENGTH)
+
+
+class TabletStockDailyUseStateOut(BaseModel):
+    previous: Decimal | None = Field(description="Sisa pada isian terakhir sebelum hari ini; kosong bila belum pernah")
+    opened: Decimal | None = Field(description="Isian hari ini bila sudah ada")
+    remaining: Decimal | None
+    note: str | None
+
+
 class TabletStockTrialIn(BaseModel):
     ingredient_id: str = Field(min_length=1)
     qty: Decimal = QUANTITY
@@ -74,6 +91,10 @@ class TabletStockMovementOut(BaseModel):
     note: str | None
     user_name: str | None
     created_at: datetime
+    opened_qty: Decimal | None = Field(None, description="Hanya pada isian pemakaian harian")
+    remaining_qty: Decimal | None = None
+    total_price: Decimal | None = Field(None, description="Nilai rupiah catatan keluar")
+    price_estimated: bool = False
     proof_url: str | None = Field(None, description="Foto nota atau bukti; kosong bila belum dilampirkan")
     from_sale: bool = Field(description="Written by a sale; it cannot be corrected or removed")
     from_count: bool = Field(description="Written by closing a count; it can be corrected but not removed")

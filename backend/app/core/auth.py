@@ -33,14 +33,13 @@ MAX_OUTLETS_TO_INFER_SINGLE = 2
 LAST_USED_STEP = timedelta(minutes=1)
 
 
-SECONDS_PER_MINUTE = 60
-
-
 JWT_TYPE = "at+jwt"
 # 256 random bits; the token carries it, the database keeps only its hash, so a leaked table cannot be replayed.
 SESSION_ID_BYTES = 32
 CHANNEL_COOKIE = "cookie"
 CHANNEL_BEARER = "bearer"
+# Peramban yang memilih "Ingat saya": umurnya lebih panjang dan tidak kena batas menganggur.
+CHANNEL_REMEMBERED = "remembered"
 DEVICE_LABEL_LENGTH = 160
 # Ended sessions are kept this long as a record of who signed in from where, then removed at that person's next sign-in.
 ENDED_SESSION_DAYS = 30
@@ -51,7 +50,8 @@ OWN_SITE = frozenset({"same-origin", "none"})
 def start_session(db: Session, user: User, channel: str, device_label: str | None) -> tuple[str, int]:
     """Commits a new sign-in and returns its token and lifetime in seconds; permissions stay out of the token, so a changed role applies at once."""
     started = now()
-    lifetime = timedelta(minutes=settings.jwt_expire_minutes)
+    remembered = channel == CHANNEL_REMEMBERED
+    lifetime = timedelta(days=settings.remember_session_days) if remembered else timedelta(minutes=settings.jwt_expire_minutes)
     db.execute(
         delete(LoginSession).where(
             LoginSession.user_id == user.id,
@@ -80,7 +80,7 @@ def start_session(db: Session, user: User, channel: str, device_label: str | Non
         "exp": session.expires_at,
     }
     token = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm, headers={"typ": JWT_TYPE})
-    return token, settings.jwt_expire_minutes * SECONDS_PER_MINUTE
+    return token, int(lifetime.total_seconds())
 
 
 def end_session(db: Session, session_id: str) -> None:
@@ -150,7 +150,7 @@ def _mark_seen(db: Session, session: LoginSession) -> None:
 
 
 def _idle_too_long(session: LoginSession) -> bool:
-    """Only a browser is held to the idle limit; a tablet stays signed in for the whole shift."""
+    """Only a browser that did not ask to be remembered is held to the idle limit; a tablet stays signed in for the whole shift."""
     limit = timedelta(minutes=settings.session_idle_minutes)
     return session.channel == CHANNEL_COOKIE and as_aware(session.last_seen_at) + limit <= now()
 
