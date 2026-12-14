@@ -19,6 +19,6 @@ class LoginSession(Base):
     device_label: Mapped[str | None] = mapped_column(String(160), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    # Written at most once a minute; a browser sign-in idle for session_idle_minutes after this is refused.
+    # Written at most once a minute; only a record of when the sign-in was last used, it never ends the sign-in.
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

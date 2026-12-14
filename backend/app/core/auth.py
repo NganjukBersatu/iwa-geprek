@@ -38,7 +38,7 @@ JWT_TYPE = "at+jwt"
 SESSION_ID_BYTES = 32
 CHANNEL_COOKIE = "cookie"
 CHANNEL_BEARER = "bearer"
-# Peramban yang memilih "Ingat saya": umurnya lebih panjang dan tidak kena batas menganggur.
+# Peramban yang memilih "Ingat saya": berlaku 30 hari, bukan 1 hari.
 CHANNEL_REMEMBERED = "remembered"
 DEVICE_LABEL_LENGTH = 160
 # Ended sessions are kept this long as a record of who signed in from where, then removed at that person's next sign-in.
@@ -137,7 +137,7 @@ def session_subject(token: str) -> str | None:
 
 
 def _mark_seen(db: Session, session: LoginSession) -> None:
-    """Commits "last seen" at most once a minute, the precision the idle limit needs, without telling any screen."""
+    """Commits "last seen" at most once a minute, without telling any screen; a sign-in only ends at its expiry or when revoked."""
     seen = now()
     result = db.execute(
         update(LoginSession)
@@ -147,12 +147,6 @@ def _mark_seen(db: Session, session: LoginSession) -> None:
     )
     if result.rowcount:
         db.commit()
-
-
-def _idle_too_long(session: LoginSession) -> bool:
-    """Only a browser that did not ask to be remembered is held to the idle limit; a tablet stays signed in for the whole shift."""
-    limit = timedelta(minutes=settings.session_idle_minutes)
-    return session.channel == CHANNEL_COOKIE and as_aware(session.last_seen_at) + limit <= now()
 
 
 def _unauthorized() -> HTTPException:
@@ -194,8 +188,6 @@ def current_user(
         raise _unauthorized()
     session = db.get(LoginSession, hash_token(session_secret))
     if session is None or session.user_id != user_id or session.revoked_at is not None or as_aware(session.expires_at) <= now():
-        raise _unauthorized()
-    if _idle_too_long(session):
         raise _unauthorized()
     # Every later use of the id (sign out, change of password) works with the stored hash, never with the secret.
     request.state.login_session_id = session.id

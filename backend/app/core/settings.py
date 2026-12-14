@@ -16,10 +16,8 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
-    # Absolute life of a sign-in: 12 hours, the most the rules allow without a decision of the owner.
-    jwt_expire_minutes: int = 720
-    # A browser sign-in with no request for this long is refused; a tablet keeps its sign-in for the whole shift.
-    session_idle_minutes: int = 30
+    # Masa masuk tanpa "Ingat saya" (peramban dan perangkat): 1 hari, tanpa batas menganggur (keputusan user, 14 Desember 2026).
+    jwt_expire_minutes: int = 1440
     # Masa masuk peramban yang mencentang "Ingat saya", tanpa batas menganggur (keputusan user, 13 Desember 2026).
     remember_session_days: int = 30
     # Alamat publik layanan v2 ini (misalnya https://api.contoh.com); semua alamat foto dan media dibentuk dari sini.

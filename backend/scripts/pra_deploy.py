@@ -8,6 +8,8 @@ Steps:
   2. `alembic upgrade head` inside one transaction (Postgres DDL is transactional).
   3. Check the result: no row or sum lost or changed (app/core/migration_check.py).
   4. Pass -> commit (except --coba: rollback). Fail -> rollback, database stays as it was, exit code 1.
+  5. After the commit, every index a migration lists in CONCURRENT_INDEXES that is missing or invalid is built concurrently
+     (app/core/concurrent_indexes.py); a failure only warns, and since this runs on every deploy the next deploy builds it.
 
 Set as the `preDeploy` command of the backend service in `.railway/railway.ts`. When this script exits non-zero Railway stops the deploy and the old version keeps serving.
 
@@ -30,18 +32,36 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from alembic.runtime.migration import MigrationContext  # noqa: E402
 from alembic.script import ScriptDirectory  # noqa: E402
-from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy import Engine, create_engine, text  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
 
+from app.core.concurrent_indexes import DEFER_KEY, ConcurrentIndex, ensure  # noqa: E402
 from app.core.migration_check import check, snapshot  # noqa: E402
 from app.core.settings import settings  # noqa: E402
 
 LOCK_TIMEOUT = "30s"
+# Batas pembuatan indeks serentak (aturan 4.12.4).
+INDEX_STATEMENT_TIMEOUT = "20min"
 VERSION_TABLE = "alembic_version_v2"
 
 
 def say(message: str) -> None:
     print(f"[pra-deploy {datetime.now():%H:%M:%S}] {message}", flush=True)
+
+
+def concurrent_indexes(scripts: ScriptDirectory) -> list[ConcurrentIndex]:
+    return [index for revision in scripts.walk_revisions() for index in getattr(revision.module, "CONCURRENT_INDEXES", ())]
+
+
+def build_indexes(engine: Engine, scripts: ScriptDirectory) -> int:
+    """Runs outside any transaction, after the migration is saved; the app stays correct while an index is still missing."""
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+        conn.execute(text(f"SET statement_timeout = '{INDEX_STATEMENT_TIMEOUT}'"))
+        failed = ensure(conn, concurrent_indexes(scripts), say)
+    # Deploy tetap jalan: skema baru sudah tersimpan, dan kode lama tidak boleh dibiarkan melayani skema itu.
+    if failed:
+        say(f"WARNING: {len(failed)} indexes not built ({', '.join(failed)}). The deploy goes on; the next deploy builds them.")
+    return 0
 
 
 def main() -> int:
@@ -52,7 +72,8 @@ def main() -> int:
     say(f"Database: {url.host}:{url.port}/{url.database}")
 
     cfg = Config(str(ROOT / "alembic.ini"))
-    heads = ScriptDirectory.from_config(cfg).get_heads()
+    scripts = ScriptDirectory.from_config(cfg)
+    heads = scripts.get_heads()
     if len(heads) != 1:
         say(f"FAILED: {len(heads)} migration heads ({', '.join(heads)}). Merge them first. Nothing changed.")
         return 1
@@ -82,7 +103,7 @@ def main() -> int:
             if current == head:
                 say("Database is already at head. No migration was run.")
                 trans.rollback()
-                return 0
+                return 0 if rehearsal else build_indexes(engine, scripts)
 
             say("Snapshotting the state before the migration...")
             before = snapshot(conn)
@@ -91,6 +112,7 @@ def main() -> int:
             say("Running migrations (inside a transaction, not saved yet)...")
             started = time.monotonic()
             cfg.attributes["connection"] = conn
+            cfg.attributes[DEFER_KEY] = True
             command.upgrade(cfg, "head")
             say(f"Migrations finished in {time.monotonic() - started:.1f} seconds. Checking the result...")
 
@@ -111,13 +133,13 @@ def main() -> int:
 
             trans.commit()
             say(f"PASSED. Changes SAVED. Database is now at revision {head}.")
-            return 0
         except BaseException:
             if trans.is_active:
                 trans.rollback()
             say("FAILED: error during migration. ROLLED BACK, database unchanged.")
             traceback.print_exc()
             return 1
+    return build_indexes(engine, scripts)
 
 
 if __name__ == "__main__":

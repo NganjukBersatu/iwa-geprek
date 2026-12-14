@@ -93,6 +93,7 @@ Warna merek berasal dari jawaban Copier dan hanya ditulis di lapisan merek (`web
 - **Pola lapisan yang sudah dipakai:** route tipis → service → repository, dengan error lewat `DomainError` dan teks di `messages.py`. Kode baru meniru pola ini; struktur lama yang menyimpang dilaporkan, bukan ditiru.
 - **Batas query:** mengikuti 500 ms di bagian 4.1; penegaknya `query_budget`.
 - **Versi klien:** PWA lama ditolak lewat `MIN_VERSION_PWA`; aplikasi Android tidak diperiksa.
+- **Masa masuk** (keputusan user, 14 Desember 2026; menggantikan batas 10.5 butir 9 untuk proyek ini): tanpa "Ingat saya" berlaku 1 hari (`JWT_EXPIRE_MINUTES=1440`, juga untuk tablet), dengan "Ingat saya" berlaku 30 hari (`REMEMBER_SESSION_DAYS`). Tidak ada batas menganggur atau lapisan lain; jangan ditambahkan lagi.
 
 ## Daftar istilah baku (keputusan user, 6 November 2026)
 

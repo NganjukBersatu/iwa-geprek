@@ -14,6 +14,8 @@ from collections.abc import Sequence
 
 from alembic import op
 
+from app.core.concurrent_indexes import ConcurrentIndex, build, drop
+
 revision: str = 'g7b9d1f3a56c'
 down_revision: str | Sequence[str] | None = 'f6a8c0e2d45b'
 branch_labels: str | Sequence[str] | None = None
@@ -22,8 +24,11 @@ depends_on: str | Sequence[str] | None = None
 TIMEOUTS = ("SET LOCAL lock_timeout = '1s'", "SET LOCAL statement_timeout = '180s'")
 TABLE = 'ingredient_cards'
 CONSTRAINT = 'check_ingredient_cards_supplier_name_length'
-INDEX = 'index_ingredient_cards_on_outlet_id_and_supplier_name'
-DAILY_INDEX = 'unique_ingredient_cards_ingredient_id_usage_date'
+# Dibuat tanpa mengunci tabel; pra_deploy membuatnya setelah migrasi yang sudah diperiksa di-commit.
+CONCURRENT_INDEXES = (
+    ConcurrentIndex('index_ingredient_cards_on_outlet_id_and_supplier_name', f'ON {TABLE} (outlet_id, supplier_name) WHERE supplier_name IS NOT NULL'),
+    ConcurrentIndex('unique_ingredient_cards_ingredient_id_usage_date', f'ON {TABLE} (ingredient_id, usage_date) WHERE usage_date IS NOT NULL', unique=True),
+)
 ACTUALS = 'cash_session_method_actuals'
 
 # Dibuat NOT VALID lalu divalidasi terpisah, dan dilewati bila sudah ada supaya migrasi bisa diulang.
@@ -149,18 +154,11 @@ def upgrade() -> None:
     op.execute(ORDER_DAY_CASCADE)
     for statement in DROP_RESALE:
         op.execute(statement)
-    with op.get_context().autocommit_block():
-        # Sisa pembuatan serentak yang gagal tidak valid, jadi dibuang dulu.
-        op.execute(f'DROP INDEX CONCURRENTLY IF EXISTS {INDEX}')
-        op.execute(f'CREATE INDEX CONCURRENTLY {INDEX} ON {TABLE} (outlet_id, supplier_name) WHERE supplier_name IS NOT NULL')
-        op.execute(f'DROP INDEX CONCURRENTLY IF EXISTS {DAILY_INDEX}')
-        op.execute(f'CREATE UNIQUE INDEX CONCURRENTLY {DAILY_INDEX} ON {TABLE} (ingredient_id, usage_date) WHERE usage_date IS NOT NULL')
+    build(CONCURRENT_INDEXES)
 
 
 def downgrade() -> None:
-    with op.get_context().autocommit_block():
-        op.execute(f'DROP INDEX CONCURRENTLY IF EXISTS {INDEX}')
-        op.execute(f'DROP INDEX CONCURRENTLY IF EXISTS {DAILY_INDEX}')
+    drop(CONCURRENT_INDEXES)
     for statement in TIMEOUTS:
         op.execute(statement)
     op.execute(f'DROP TABLE IF EXISTS {ACTUALS}')
