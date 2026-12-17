@@ -63,7 +63,7 @@ async def statement_too_long(request: Request, error: DBAPIError) -> JSONRespons
     """A statement the database cancelled for passing the time limit answers clearly and is logged with the route; any other database error stays a server error."""
     if not query_budget.was_cancelled(error):
         raise error
-    query_budget.log.error("cancelled past %d ms: %s %s", query_budget.QUERY_LIMIT_MILLISECONDS, request.method, request.url.path)
+    query_budget.log.error("cancelled past %d ms: %s %s: %s", query_budget.QUERY_LIMIT_MILLISECONDS, request.method, request.url.path, query_budget.cancelled_statement(error))
     return JSONResponse(status_code=503, content=error_content(503, messages.QUERY_TOO_LONG, "QUERY_TOO_LONG"))
 
 

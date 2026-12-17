@@ -8,8 +8,8 @@ from datetime import timedelta
 from fastapi import Depends, HTTPException, Query, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
-from sqlalchemy import delete, or_, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy import delete, or_, select, text, update
+from sqlalchemy.orm import InstrumentedAttribute, Session
 
 from app.core import live, messages, money_trail
 from app.core.clock import as_aware, now
@@ -138,15 +138,18 @@ def session_subject(token: str) -> str | None:
 
 def _mark_seen(db: Session, session: LoginSession) -> None:
     """Commits "last seen" at most once a minute, without telling any screen; a sign-in only ends at its expiry or when revoked."""
+    if as_aware(session.last_seen_at) < now() - LAST_USED_STEP:
+        _stamp(db, LoginSession, LoginSession.last_seen_at, session.id)
+
+
+def _stamp(db: Session, model: type[LoginSession] | type[Device], column: InstrumentedAttribute, row_id: str) -> None:
+    """Commits a "last used" time that never holds up a request: a row another request is already stamping is skipped, and the commit does not wait for the disk."""
     seen = now()
-    result = db.execute(
-        update(LoginSession)
-        .where(LoginSession.id == session.id, LoginSession.last_seen_at < seen - LAST_USED_STEP)
-        .values(last_seen_at=seen)
-        .execution_options(**live.SILENT)
-    )
-    if result.rowcount:
-        db.commit()
+    stale = or_(column.is_(None), column < seen - LAST_USED_STEP)
+    free = select(model.id).where(model.id == row_id, stale).with_for_update(skip_locked=True)
+    db.execute(text("SET LOCAL synchronous_commit = off"))
+    db.execute(update(model).where(model.id.in_(free)).values({column: seen}).execution_options(synchronize_session=False, **live.SILENT))
+    db.commit()
 
 
 def _unauthorized() -> HTTPException:
@@ -214,19 +217,16 @@ def current_device(
     device = db.scalar(select(Device).where(Device.token_hash == hash_token(credentials.credentials), Device.status == REGISTERED))
     if device is None:
         raise unknown
-    mark_used(db, device.id)
+    mark_used(db, device)
     # Dibaca DeviceLayoutMarker menjadi header X-Device-Layout, tanpa query tambahan.
     device_layout.mark(request, device.layout)
     return device
 
 
-def mark_used(db: Session, device_id: str) -> None:
+def mark_used(db: Session, device: Device) -> None:
     """Commits "last used" at most once a minute, the precision it is shown in, without telling any screen."""
-    seen = now()
-    stale = or_(Device.last_used_at.is_(None), Device.last_used_at < seen - LAST_USED_STEP)
-    result = db.execute(update(Device).where(Device.id == device_id, stale).values(last_used_at=seen).execution_options(**live.SILENT))
-    if result.rowcount:
-        db.commit()
+    if device.last_used_at is None or as_aware(device.last_used_at) < now() - LAST_USED_STEP:
+        _stamp(db, Device, Device.last_used_at, device.id)
 
 
 @dataclass(frozen=True)

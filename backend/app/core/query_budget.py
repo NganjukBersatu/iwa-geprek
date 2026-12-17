@@ -46,7 +46,17 @@ def _finish(_connection: Any, _cursor: Any, statement: str, _parameters: Any, co
     elapsed = (time.perf_counter() - context.query_started) * MILLISECONDS_PER_SECOND
     request_timing.statement_ran(elapsed)
     if elapsed >= SLOW_QUERY_MILLISECONDS:
-        log.warning("slow query, %.0f ms (limit %d): %s", elapsed, QUERY_LIMIT_MILLISECONDS, " ".join(statement.split())[:STATEMENT_LOG_CHARACTERS])
+        log.warning("slow query, %.0f ms (limit %d): %s", elapsed, QUERY_LIMIT_MILLISECONDS, _short(statement))
+
+
+def _short(statement: str) -> str:
+    return " ".join(statement.split())[:STATEMENT_LOG_CHARACTERS]
+
+
+def cancelled_statement(error: DBAPIError) -> str:
+    """The cancelled statement without its values, and what it was waiting for when the database says so."""
+    waiting = getattr(getattr(error.orig, "diag", None), "context", None)
+    return _short(error.statement or "") + (f" [{_short(waiting)}]" if waiting else "")
 
 
 def was_cancelled(error: BaseException) -> bool:

@@ -17,7 +17,7 @@ from app.core.finance import session_control
 from app.core.finance.payment_methods import missing_requirements
 from app.core.money import ZERO
 from app.core.orders import lines as line_rules
-from app.core.orders import notes, overpayment, promo, stages, stations
+from app.core.orders import notes, overpayment, promo, receipt_numbers, stages, stations
 from app.models.cash_session import CashSession, CashSessionStatus
 from app.models.order import Order
 from app.models.payment_method import PaymentMethod
@@ -192,6 +192,9 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
     # A visit is a customer finishing an order, not merely being seen by the camera.
     if order.customer_id and not sale.open_bill:
         customers.count_visit(db, order.customer_id, order.outlet_id)
+    if not order.receipt_number:
+        # Tablet gagal mengambil nomor sebelum bayar; pesanan tetap harus bernomor.
+        order.receipt_number = receipt_numbers.following(db, order.outlet_id, session.business_day)
     stations.prepare_tasks(db, order)
 
     try:

@@ -108,7 +108,7 @@ def open_session(
     user: User = Depends(require_permission(session_control.PERMISSION_OPEN)),
 ):
     """Only from a cashier tablet paired to a branch; the session belongs to that branch."""
-    mark_used(db, device.id)
+    mark_used(db, device)
     with _domain_errors():
         session = session_control.open_session(db, user, device.outlet_id, body.opening_cash)
     shaped = _session_out(session)

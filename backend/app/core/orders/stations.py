@@ -128,6 +128,8 @@ class Board:
 
 
 def prepare_tasks(db: Session, order: Order) -> None:
+    # Pesanan ditulis di luar penangkap di bawah, supaya kegagalan menyimpannya tidak disangka kegagalan stasiun.
+    db.flush()
     # Penjualan tidak boleh gagal karena stasiun; pesanan yang tertinggal tanpa tugas ditemukan Laporan Masalah.
     try:
         with db.begin_nested():

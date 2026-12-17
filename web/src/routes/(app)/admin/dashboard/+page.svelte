@@ -138,7 +138,7 @@
 						ranked
 						emptyText={pageText.noTransactionsInPeriod}
 						rows={summary.sales.top_items.map((menu) => ({
-							key: menu.menu_item_id ?? menu.name,
+							key: menu.name,
 							label: menu.name,
 							meta: `${menu.qty}x`,
 							value: formatRupiah(menu.total)
@@ -152,7 +152,7 @@
 						ranked
 						emptyText={pageText.noTransactionsInPeriod}
 						rows={summary.sales.bottom_items.map((menu) => ({
-							key: menu.menu_item_id ?? menu.name,
+							key: menu.name,
 							label: menu.name,
 							meta: `${menu.qty}x`,
 							value: formatRupiah(menu.total)
