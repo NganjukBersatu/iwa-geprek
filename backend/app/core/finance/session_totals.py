@@ -26,8 +26,8 @@ class SessionTotals:
 
     @property
     def expenses(self) -> Decimal:
-        """The shopping fund is kept apart and never counts as an expense of the till."""
-        return self.drawer_expenses + self.other_fund_expenses
+        """Everything spent in the session, whatever the fund; the drawer check reads the separate parts instead."""
+        return self.drawer_expenses + self.other_fund_expenses + self.shopping_fund_used
 
     @property
     def expected_revenue(self) -> Decimal:
@@ -39,7 +39,6 @@ EMPTY = SessionTotals(ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, 0, 0)
 
 # A voided order was refunded, so it never counts as revenue.
 VALID_ORDER = Order.voided_at.is_(None)
-TILL_SOURCES = (FundSource.DRAWER_CASH, FundSource.OTHER_FUNDS)
 
 
 def revenue_column(session_id: ColumnElement[str]) -> ScalarSelect:
@@ -49,7 +48,7 @@ def revenue_column(session_id: ColumnElement[str]) -> ScalarSelect:
 
 def expenses_column(session_id: ColumnElement[str]) -> ScalarSelect:
     """The same spending as SessionTotals.expenses, as a column a list can be ordered by."""
-    return select(func.coalesce(func.sum(Expense.amount), 0)).where(Expense.cash_session_id == session_id, Expense.fund_source.in_(TILL_SOURCES)).scalar_subquery()
+    return select(func.coalesce(func.sum(Expense.amount), 0)).where(Expense.cash_session_id == session_id).scalar_subquery()
 
 
 def expected_cash(session: CashSession, totals: SessionTotals) -> Decimal:

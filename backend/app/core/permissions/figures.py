@@ -3,9 +3,9 @@ from app.core.permissions.model import Group, Permission, Section
 GROUP = Group("figures", "Angka", (
     Section("Dashboard", (
         Permission("laporan.ringkasan", "Lihat ringkasan penjualan", "Kartu Pelanggan, Menu Terlaris, dan Pengeluaran Terbesar di Dashboard."),
-        Permission("laporan.tren", "Lihat pemasukan, pengeluaran, dan tren", "Kartu Pemasukan, Pengeluaran, Keuntungan, grafik tren, dan ringkasan per periode di Dashboard."),
-        Permission("laporan.laba_rugi", "Lihat laba rugi", "Kartu laba rugi di Dashboard, termasuk harga pokok penjualan."),
-        Permission("laporan.nilai_persediaan", "Lihat nilai persediaan", "Nilai stok bahan di dalam kartu Laba Rugi di Dashboard."),
+        Permission("laporan.tren", "Lihat pemasukan, pengeluaran, dan tren", "Kartu Pemasukan, Pengeluaran, Pemasukan − Pengeluaran, grafik tren, dan ringkasan per periode di Dashboard."),
+        Permission("laporan.laba_rugi", "Lihat Laba Kotor", "Kartu Margin Laba Kotor di Dashboard, termasuk harga pokok penjualan."),
+        Permission("laporan.nilai_persediaan", "Lihat nilai persediaan", "Nilai stok bahan di dalam kartu Margin Laba Kotor di Dashboard."),
         Permission("laporan.kasir", "Lihat kinerja kasir", "Kartu penjualan per kasir di Dashboard."),
         Permission("laporan.pelanggan", "Lihat rincian pelanggan", "Rincian pelanggan yang terbuka dari kartu Pelanggan di Dashboard."),
         Permission("laporan.perbandingan", "Lihat perbandingan periode", "Selisih angka Dashboard terhadap periode sebelumnya."),

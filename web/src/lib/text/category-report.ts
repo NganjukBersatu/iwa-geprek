@@ -7,7 +7,7 @@ export const categoryReportText = {
 	newCategory: 'Baru',
 	previousPeriodRevenue: 'Periode sebelumnya: {amount}',
 	partialCost: 'sebagian',
-	partialCostHint: 'Sebagian menu belum punya harga pokok, jadi keuntungannya belum lengkap.',
+	partialCostHint: 'Sebagian menu belum punya harga pokok, jadi laba kotornya belum lengkap.',
 	addedToCatalog: 'Masuk katalog',
 	lastSold: 'Terakhir terjual',
 	neverSold: 'Belum pernah',

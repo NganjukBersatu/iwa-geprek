@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.business_days import expenses_in, orders_in, valid_orders_in
 from app.core.money import decimal_of
+from app.core.orders.net_lines import net_lines, net_sum
 from app.models.expense import Expense, FundSource
 from app.models.order import Order
 from app.models.order_item import OrderItem
@@ -52,18 +53,22 @@ def master_by_code(db: Session) -> dict[str, str]:
 
 def top_items(db: Session, start: date, end: date, outlet_id: str | None) -> list[tuple]:
     """Grouped by the snapshot name, since a deleted menu item leaves its id empty."""
+    conditions = valid_orders_in(start, end, outlet_id)
+    net = net_lines(db, conditions)
     return list(
         db.execute(
-            select(
-                func.max(OrderItem.menu_item_id),
-                OrderItem.menu_item_name,
-                func.sum(OrderItem.qty),
-                func.sum(OrderItem.subtotal),
+            net.join(
+                select(
+                    func.max(OrderItem.menu_item_id),
+                    OrderItem.menu_item_name,
+                    func.sum(OrderItem.qty),
+                    net_sum(net.subtotal),
+                )
+                .join(Order, Order.id == OrderItem.order_id)
             )
-            .join(Order, Order.id == OrderItem.order_id)
-            .where(*valid_orders_in(start, end, outlet_id))
+            .where(*conditions)
             .group_by(OrderItem.menu_item_name)
-            .order_by(func.sum(OrderItem.qty).desc())
+            .order_by(func.sum(OrderItem.qty).desc(), OrderItem.menu_item_name)
             .limit(TOP_ITEMS_LIMIT)
         ).all()
     )
@@ -71,29 +76,33 @@ def top_items(db: Session, start: date, end: date, outlet_id: str | None) -> lis
 
 def bottom_items(db: Session, start: date, end: date, outlet_id: str | None) -> list[tuple]:
     """Least-selling items sold at all in the range, grouped by the snapshot name like `top_items`."""
+    conditions = valid_orders_in(start, end, outlet_id)
+    net = net_lines(db, conditions)
     return list(
         db.execute(
-            select(
-                func.max(OrderItem.menu_item_id),
-                OrderItem.menu_item_name,
-                func.sum(OrderItem.qty),
-                func.sum(OrderItem.subtotal),
+            net.join(
+                select(
+                    func.max(OrderItem.menu_item_id),
+                    OrderItem.menu_item_name,
+                    func.sum(OrderItem.qty),
+                    net_sum(net.subtotal),
+                )
+                .join(Order, Order.id == OrderItem.order_id)
             )
-            .join(Order, Order.id == OrderItem.order_id)
-            .where(*valid_orders_in(start, end, outlet_id))
+            .where(*conditions)
             .group_by(OrderItem.menu_item_name)
-            .order_by(func.sum(OrderItem.qty).asc())
+            .order_by(func.sum(OrderItem.qty).asc(), OrderItem.menu_item_name)
             .limit(TOP_ITEMS_LIMIT)
         ).all()
     )
 
 
 def expense_totals(db: Session, start: date, end: date, outlet_id: str | None) -> tuple[Decimal, Decimal, int]:
-    """Drawer-cash total, other-funds total, and count; an empty branch id means every branch here."""
+    """Drawer-cash total, total of every other source (shopping fund included, as in the daily overview), and count; an empty branch id means every branch here."""
     drawer, other, count = db.execute(
         select(
             func.sum(case((Expense.fund_source == FundSource.DRAWER_CASH, Expense.amount))),
-            func.sum(case((Expense.fund_source == FundSource.OTHER_FUNDS, Expense.amount))),
+            func.sum(case((Expense.fund_source != FundSource.DRAWER_CASH, Expense.amount))),
             func.count(),
         ).where(*expenses_in(start, end, outlet_id))
     ).one()

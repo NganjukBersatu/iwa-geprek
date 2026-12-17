@@ -9,23 +9,27 @@ from app.models.menu_item import MenuItem
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.core.branches import branch_filter
+from app.core.orders.net_lines import net_lines, net_sum
 
 
 def sales_by_category_and_menu(db: Session, conditions: tuple) -> list:
-    """(category name, menu id, menu name, qty, subtotal, known cost, lines, costed lines); the category comes from today's catalogue since lines do not keep it."""
+    """(category name, menu id, menu name, qty, net revenue, known cost, lines, costed lines); the category comes from today's catalogue since lines do not keep it."""
+    net = net_lines(db, conditions)
     return db.execute(
-        select(
-            Category.name,
-            OrderItem.menu_item_id,
-            func.max(OrderItem.menu_item_name),
-            func.coalesce(func.sum(OrderItem.qty), 0),
-            func.coalesce(func.sum(OrderItem.subtotal), 0),
-            func.coalesce(func.sum(OrderItem.qty * OrderItem.unit_cost), 0),
-            func.count(OrderItem.id),
-            func.count(OrderItem.unit_cost),
+        net.join(
+            select(
+                Category.name,
+                OrderItem.menu_item_id,
+                func.max(OrderItem.menu_item_name),
+                func.coalesce(func.sum(OrderItem.qty), 0),
+                net_sum(net.subtotal),
+                func.coalesce(func.sum(OrderItem.qty * OrderItem.unit_cost), 0),
+                func.count(OrderItem.id),
+                func.count(OrderItem.unit_cost),
+            )
+            .select_from(OrderItem)
+            .join(Order, Order.id == OrderItem.order_id)
         )
-        .select_from(OrderItem)
-        .join(Order, Order.id == OrderItem.order_id)
         .outerjoin(MenuItem, MenuItem.id == OrderItem.menu_item_id)
         .outerjoin(Category, Category.id == MenuItem.category_id)
         .where(*conditions)
@@ -36,11 +40,14 @@ def sales_by_category_and_menu(db: Session, conditions: tuple) -> list:
 def revenue_by_category(db: Session, conditions: tuple) -> list:
     """(nama kategori, menu masih ada, omzet) untuk periode pembanding, dalam satu query."""
     deleted = OrderItem.menu_item_id.is_(None)
+    net = net_lines(db, conditions)
     return list(
         db.execute(
-            select(Category.name, deleted, func.coalesce(func.sum(OrderItem.subtotal), 0))
-            .select_from(OrderItem)
-            .join(Order, Order.id == OrderItem.order_id)
+            net.join(
+                select(Category.name, deleted, net_sum(net.subtotal))
+                .select_from(OrderItem)
+                .join(Order, Order.id == OrderItem.order_id)
+            )
             .outerjoin(MenuItem, MenuItem.id == OrderItem.menu_item_id)
             .outerjoin(Category, Category.id == MenuItem.category_id)
             .where(*conditions)

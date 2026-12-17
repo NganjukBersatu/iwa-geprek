@@ -1,0 +1,13 @@
+"""Every sentence shown to the admin scheduling one person over a date range, in one place."""
+
+NO_DAYS = "Pilih minimal satu hari untuk dijadwalkan"
+DATE_REPEATED = "Tanggal yang sama dikirim lebih dari sekali"
+OTHER_BRANCH = "Karyawan ini ditempatkan di cabang lain."
+NO_BRANCH = "'{username}' belum ditempatkan di cabang mana pun."
+CODE_NOT_IN_BRANCH = "Kode shift tidak ditemukan di cabang karyawan ini"
+ROLE_NOT_FOUND = "Peran tidak ditemukan"
+UNCONFIRMED = "Ada hari yang baru saja terisi jadwal lain. Simpan sekali lagi untuk melihat hari mana saja."
+DAY_OFF = "Libur"
+NO_CODE = "Tanpa kode"
+HAS_ATTENDANCE = "sudah ada catatan kehadiran"
+HELD_BY_OTHER_BRANCH = "dijadwalkan oleh cabang lain"

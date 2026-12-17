@@ -4,7 +4,7 @@ export const depositText = {
 	deposited: 'Sudah disetor',
 	dayStatus: 'Status hari',
 	allocated: 'Dialokasikan',
-	dueDescription: 'Uang tunai yang harus diserahkan dari hari ini adalah keuntungan tunainya.',
+	dueDescription: 'Uang tunai yang harus diserahkan dari hari ini adalah pemasukan tunai dikurangi pengeluaran tunai.',
 	noDepositToday: 'Belum ada setoran untuk hari ini.',
 	stillHeld: 'Masih dipegang',
 	depositRemaining: 'Setor sisa hari ini',

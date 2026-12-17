@@ -4,6 +4,7 @@ import { updateRequired } from '../platform/update-required.svelte';
 import { demoMode } from '../platform/demo-mode.svelte';
 import { failureOfError, failureOfStatus, unreadableAnswer, type AppFailure } from '../failure/failure';
 import { ServerClock } from '../time/server-clock';
+import { withOwnFileAddress } from './file-address';
 
 const BASE_URL = '/api';
 const REQUEST_TIMEOUT_MILLIS = 30_000;
@@ -83,7 +84,7 @@ async function send<T>(method: string, path: string, body: unknown, parse: (text
 	return rejected(failure);
 }
 
-const parseJson = <T>(text: string): T => JSON.parse(text) as T;
+const parseJson = <T>(text: string): T => JSON.parse(text, withOwnFileAddress) as T;
 const parseNothing = (): null => null;
 
 /** Pemanggil API atas nama yang sedang masuk (cookie dikirim browser sendiri): membaca lewat [read], mengubah lewat [write]. */

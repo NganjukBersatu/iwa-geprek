@@ -102,6 +102,17 @@ export function formatMonthYear(iso: string): string {
 	return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 }
 
+/** Every day of the range in order, at most `limit` of them. */
+export function datesIn(range: DateRange, limit: number): string[] {
+	const days: string[] = [];
+	for (let day = range.from; day <= range.to && days.length < limit; day = shiftDays(day, 1)) days.push(day);
+	return days;
+}
+
+export function weekdayName(iso: string): string {
+	return new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+}
+
 export function dayLabel(iso: string): { weekday: string; day: number; sunday: boolean } {
 	const date = new Date(`${iso}T00:00:00Z`);
 	return {

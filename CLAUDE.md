@@ -101,7 +101,8 @@ Satu istilah untuk satu hal di semua teks yang dilihat pengguna (aturan 6.21.1).
 
 | Dipakai | Tidak dipakai |
 |---|---|
-| Keuntungan | Profit |
+| Laba Kotor (omzet − HPP) | Keuntungan, Profit |
+| Pemasukan − Pengeluaran (hanya yang dicatat, bukan laba) | Keuntungan, Profit, Arus Kas Bersih |
 | Ringkasan (nama tampilan dan tab) | Overview |
 | Sesuai / Selisih (pemeriksaan non-tunai) | Balance |
 | Jenis kelamin | Gender |

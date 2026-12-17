@@ -22,7 +22,7 @@
 		series={[
 			{ name: termText.income, values: rows.map((row) => Number(row.income_total)), color: chartPalette.income },
 			{ name: termText.expense, values: rows.map((row) => Number(row.expense_total)), color: chartPalette.expense },
-			{ name: termText.profit, values: rows.map((row) => Number(row.profit_total)), color: chartPalette.profit, kind: 'line' }
+			{ name: termText.incomeMinusExpense, values: rows.map((row) => Number(row.profit_total)), color: chartPalette.profit, kind: 'line' }
 		]}
 		tooltipFormat={formatRupiah}
 		class="h-60 tablet:h-72 laptop:h-80"

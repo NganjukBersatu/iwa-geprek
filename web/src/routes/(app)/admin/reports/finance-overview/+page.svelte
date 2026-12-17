@@ -119,7 +119,7 @@
 					{#snippet delta()}<SummaryBadge accent="accent">{formatPercentPlain(data.total.expense_percent)}</SummaryBadge>{/snippet}
 				</SummaryCard>
 				<SummaryCard
-					label={termText.profit}
+					label={termText.incomeMinusExpense}
 					caption={format(pageText.cashAndNonCash, { cash: formatRupiah(data.total.cash_profit), nonCash: formatRupiah(data.total.non_cash_profit) })}
 					value={formatRupiah(data.total.profit_total)}
 					icon="chart-line"

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.business_days import valid_orders_in
 from app.core.money import decimal_of
+from app.core.orders.net_lines import net_lines, net_sum
 from app.models.order import Order
 from app.models.order_item import OrderItem
 
@@ -34,19 +35,23 @@ def sales_by_outlet(db: Session, start: date, end: date) -> dict[str, tuple[int,
 
 
 def line_profit_by_outlet(db: Session, start: date, end: date) -> dict[str, Decimal | None]:
-    """Line revenue minus cost per branch; None when any line has no recorded cost."""
+    """Net line revenue minus cost per branch; None when any line has no recorded cost."""
+    conditions = valid_orders_in(start, end, None)
+    net = net_lines(db, conditions)
     has_cost = OrderItem.unit_cost.is_not(None)
     return {
         outlet_id: (decimal_of(revenue) - decimal_of(cost) if uncosted == 0 else None)
         for outlet_id, revenue, cost, uncosted in db.execute(
-            select(
-                Order.outlet_id,
-                func.sum(OrderItem.subtotal),
-                func.sum(case((has_cost, OrderItem.unit_cost * OrderItem.qty), else_=0)),
-                func.sum(case((has_cost, 0), else_=1)),
+            net.join(
+                select(
+                    Order.outlet_id,
+                    net_sum(net.subtotal),
+                    func.sum(case((has_cost, OrderItem.unit_cost * OrderItem.qty), else_=0)),
+                    func.sum(case((has_cost, 0), else_=1)),
+                )
+                .join(Order, Order.id == OrderItem.order_id)
             )
-            .join(Order, Order.id == OrderItem.order_id)
-            .where(*valid_orders_in(start, end, None))
+            .where(*conditions)
             .group_by(Order.outlet_id)
         ).all()
     }

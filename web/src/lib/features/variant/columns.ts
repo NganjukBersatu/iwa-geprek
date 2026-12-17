@@ -10,7 +10,7 @@ export function variantColumns(byMenu: boolean): Column<VariantRow>[] {
 		{ key: 'porsi', label: variantReportText.servings, value: (row) => formatNumber(row.portions, 0), class: () => 'font-semibold', sort: 'portions' },
 		{ key: 'persen', label: variantReportText.servingsPercent, align: 'left', value: (row) => formatPercentPlain(row.portions_percent) },
 		{ key: 'omzet', label: variantReportText.lineRevenue, value: (row) => formatRupiah(row.revenue), sort: 'revenue' },
-		{ key: 'margin', label: variantReportText.margin, value: (row) => formatRupiahOrDash(row.margin), sort: 'margin' }
+		{ key: 'margin', label: variantReportText.grossProfit, value: (row) => formatRupiahOrDash(row.margin), sort: 'margin' }
 	];
 }
 
@@ -20,5 +20,5 @@ export const extraColumns: Column<ExtraRow>[] = [
 	{ key: 'transaksi', label: termText.transaction, value: (row) => formatNumber(row.transactions, 0), sort: 'transactions' },
 	{ key: 'pendapatan', label: variantReportText.revenue, value: (row) => formatRupiahOrDash(row.revenue), sort: 'revenue' },
 	{ key: 'persen', label: variantReportText.revenuePercent, align: 'left', value: (row) => formatPercentPlain(row.revenue_percent) },
-	{ key: 'laba', label: variantReportText.profit, value: (row) => formatRupiahOrDash(row.profit), sort: 'profit' }
+	{ key: 'laba', label: variantReportText.grossProfit, value: (row) => formatRupiahOrDash(row.profit), sort: 'profit' }
 ];

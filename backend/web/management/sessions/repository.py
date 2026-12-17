@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.finance.session_totals import expenses_column, revenue_column
+from app.core.orders.net_lines import CENTS, net_lines
 from app.core.sorting import SqlSorting
 from app.models.cash_session import CashSession, CashSessionStatus
 from app.models.expense import Expense
@@ -51,12 +52,16 @@ def find(db: Session, session_id: str) -> CashSession | None:
 
 
 def sold_lines(db: Session, session_id: str) -> list[tuple]:
-    """One row per item sold in the session's orders that were not voided."""
+    """One row per item sold in the session's orders that were not voided, at its net revenue, so the rows add up to the session's income."""
+    conditions = (Order.cash_session_id == session_id, Order.voided_at.is_(None))
+    net = net_lines(db, conditions)
     return list(
         db.execute(
-            select(Order.created_at, OrderItem.menu_item_name, OrderItem.subtotal, OrderItem.qty, Order.id)
-            .join(OrderItem, OrderItem.order_id == Order.id)
-            .where(Order.cash_session_id == session_id, Order.voided_at.is_(None))
+            net.join(
+                select(Order.created_at, OrderItem.menu_item_name, func.round(net.subtotal, CENTS), OrderItem.qty, Order.id)
+                .join(OrderItem, OrderItem.order_id == Order.id)
+            )
+            .where(*conditions)
         ).all()
     )
 

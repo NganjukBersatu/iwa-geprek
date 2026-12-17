@@ -5,8 +5,8 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from app.core.business_days import valid_orders_in
-
-from web.management.reports.common import last_days, percent_tenth
+from app.core.money import decimal_of
+from web.management.reports.common import CENT, last_days, percent_tenth
 from web.management.reports.menu import messages
 from web.management.reports.menu.constants import PATTERN_DEFAULT_DAYS
 from web.management.reports.menu.costing import known_cost
@@ -35,10 +35,10 @@ def variants(db: Session, start: date | None, end: date | None, by_menu: bool, o
                 menu=row.menu_item_name if by_menu else None,
                 portions=int(row.portions),
                 transactions=int(row.transactions),
-                revenue=Decimal(str(row.revenue)),
+                revenue=decimal_of(row.revenue).quantize(CENT),
                 portions_percent=percent_tenth(Decimal(int(row.portions)), Decimal(group_portions[group])),
                 cost=cost,
-                margin=(Decimal(str(row.costed_revenue)) - cost) if cost is not None else None,
+                margin=(decimal_of(row.costed_revenue) - cost).quantize(CENT) if cost is not None else None,
             )
         )
     result.sort(key=lambda variant: (variant.group.lower(), -variant.portions, variant.option.lower(), variant.menu or ""))

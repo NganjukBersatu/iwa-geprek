@@ -13,7 +13,7 @@ const NOT_CLOSED = 'belum tutup shift';
 export const sessionValue = (kind: SessionKind, row: SessionRow): number => (kind === 'income' ? row.income : kind === 'expense' ? row.expense : row.income - row.expense);
 
 const VALUE_SORT: Record<SessionKind, string> = { income: 'revenue', expense: 'expenses', profit: 'profit' };
-const VALUE_LABEL: Record<SessionKind, string> = { income: termText.income, expense: termText.expense, profit: termText.profit };
+const VALUE_LABEL: Record<SessionKind, string> = { income: termText.income, expense: termText.expense, profit: termText.incomeMinusExpense };
 
 const range = (row: SessionRow) => `${formatTime(row.start)} - ${row.end ? formatTime(row.end) : 'berjalan'}`;
 

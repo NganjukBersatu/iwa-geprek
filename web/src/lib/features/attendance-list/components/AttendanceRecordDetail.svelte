@@ -85,15 +85,15 @@
 				</div>
 				<div class="flex flex-col gap-3 p-4 tablet:p-5">
 					<span class="text-sm font-semibold text-slate-800">{attendanceListText.attendanceProof}</span>
-					<div class="grid gap-4 tablet:grid-cols-2">
+					<div class="flex flex-col divide-y divide-slate-100">
 						{#each proofs(record) as item (item.side)}
-							<figure class="flex flex-col gap-2">
+							<figure class="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
 								{#if item.proof.photo_url}
-									<a href={item.proof.photo_url} target="_blank" rel="noopener" aria-label={format(attendanceListText.openPhotoNamed, { caption: item.caption })}>
+									<a href={item.proof.photo_url} target="_blank" rel="noopener" class="w-full max-w-md" aria-label={format(attendanceListText.openPhotoNamed, { caption: item.caption })}>
 										<img src={item.proof.photo_url} alt={format(attendanceListText.photoOfPerson, { caption: item.caption, name: record.name || record.username })} class="aspect-4/3 w-full rounded-lg border border-slate-200 object-cover" />
 									</a>
 								{:else}
-									<div class="flex h-28 w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500">
+									<div class="flex h-28 w-full max-w-md flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500">
 										<i class="ti ti-camera-off text-xl" aria-hidden="true"></i>
 										{attendanceListText.noPhotoShown}
 									</div>

@@ -23,7 +23,7 @@ SHAPE = TypeAdapter(SalesBreakdownOut)
 
 @router.get("/sales-breakdown", response_model=SalesBreakdownOut)
 def sales_breakdown(
-    start: Day | None = Query(None, description="Defaults to today"),
+    start: Day | None = Query(None, description="Both empty means the last 30 days"),
     end: Day | None = Query(None, description="Defaults to start"),
     type_sort: Sort = None,
     outlet_sort: Sort = None,

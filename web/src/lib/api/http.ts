@@ -7,6 +7,7 @@ import { branchChecked, selectedBranch } from '$lib/stores/branch';
 import { demoMode } from '$lib/stores/demo-mode.svelte';
 import { errorText } from '$lib/text/errors';
 import { ServerClock } from '$lib/time/server-clock';
+import { withOwnFileAddress } from './file-address';
 
 const BASE_URL = '/api';
 const OFFLINE_STATUS = 0;
@@ -152,7 +153,7 @@ export async function request<T>(path: string, init?: RequestInit, scoped = true
 	let data: unknown;
 	if (text) {
 		try {
-			data = JSON.parse(text);
+			data = JSON.parse(text, withOwnFileAddress);
 		} catch {
 			if (response.status !== 401 && response.status !== 403) {
 				throw new ApiError(response.status, errorText.codes[UNREADABLE_CODE] ?? errorText.unknown, {

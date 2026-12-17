@@ -59,7 +59,7 @@ export const menuDetailText = {
 		clearNote: 'Harga pokok tetap dan harga pokok per cabang dihapus. Menu ini tidak bisa dijual sampai resepnya diisi. Penjualan yang sudah tercatat tetap memakai harga pokok saat itu.',
 		editTitle: 'Ubah harga pokok {name}',
 		newTitle: 'Harga pokok tetap {name}',
-		dialogDescription: 'Dipakai untuk menghitung keuntungan menu ini tanpa resep. Jumlah dalam rupiah per satu porsi.',
+		dialogDescription: 'Dipakai untuk menghitung laba kotor menu ini tanpa resep. Jumlah dalam rupiah per satu porsi.',
 		baseLabel: 'Harga pokok dasar (Rp)',
 		baseHint: 'Berlaku di semua cabang yang tidak punya harga pokok sendiri.',
 		baseRequired: 'Isi harga pokok dasar. Angka 0 boleh bila menu memang tanpa biaya.',

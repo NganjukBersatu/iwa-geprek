@@ -17,7 +17,7 @@ export const categoryColumns: Column<CategorySales>[] = [
 	{ key: 'kategori', label: termText.category, value: (row) => row.category, sort: 'category' },
 	{ key: 'qty', label: categoryReportText.quantity, value: (row) => formatNumber(row.qty, 0), sort: 'qty' },
 	{ key: 'omzet', label: termText.revenue, value: (row) => formatRupiah(row.revenue), class: () => 'font-semibold', sort: 'revenue' },
-	{ key: 'laba', label: termText.profit, value: (row) => formatRupiahOrDash(row.profit), sort: 'profit' },
+	{ key: 'laba', label: termText.grossProfit, value: (row) => formatRupiahOrDash(row.profit), sort: 'profit' },
 	{ key: 'perubahan', label: categoryReportText.change, value: changeText, sort: 'change' },
 	{ key: 'persen', label: '%', value: (row) => formatPercentPlain(row.revenue_percent), class: () => 'text-slate-500' }
 ];
@@ -26,7 +26,7 @@ export const menuColumns: Column<MenuSales>[] = [
 	{ key: 'menu', label: termText.menu, value: (row) => row.name, sort: 'name' },
 	{ key: 'qty', label: categoryReportText.quantity, value: (row) => formatNumber(row.qty, 0), sort: 'qty' },
 	{ key: 'omzet', label: termText.revenue, value: (row) => formatRupiah(row.revenue), class: () => 'font-semibold', sort: 'revenue' },
-	{ key: 'laba', label: termText.profit, value: (row) => formatRupiahOrDash(row.profit), sort: 'profit' }
+	{ key: 'laba', label: termText.grossProfit, value: (row) => formatRupiahOrDash(row.profit), sort: 'profit' }
 ];
 
 export const unsoldColumns: Column<UnsoldMenu>[] = [

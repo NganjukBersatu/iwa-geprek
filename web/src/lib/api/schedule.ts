@@ -1,9 +1,10 @@
 import { bulkApi } from './bulk';
 import { del, inBranch, patch, post, request, toQuery, type SortParam } from './http';
-import type { Assignment, AssignmentCreate, AssignmentUpdate, DayOff, DayOffCreate, PoolUser, ShiftCode } from './types';
+import type { Assignment, AssignmentCreate, AssignmentUpdate, DayOff, DayOffCreate, OccupiedDay, PoolUser, RangeResult, RangeSave, ScheduleRange, ShiftCode } from './types';
 
 const ASSIGNMENTS = '/web/management/schedule/assignments';
 const DAYS_OFF = '/web/management/schedule/days-off';
+const RANGES = '/web/management/schedule/ranges';
 
 export type RangeParams = { start?: string; end?: string; user_id?: string; outlet_id?: string };
 
@@ -21,6 +22,11 @@ export const scheduleApi = {
 		list: (params: RangeParams): Promise<DayOff[]> => request(`${DAYS_OFF}?${toQuery(params)}`),
 		create: (body: DayOffCreate): Promise<DayOff> => post(DAYS_OFF, body),
 		remove: (id: string): Promise<void> => del(`${DAYS_OFF}/${id}`)
+	},
+	ranges: {
+		/** The days that already hold something else; nothing is saved. */
+		check: (body: ScheduleRange): Promise<OccupiedDay[]> => post(`${RANGES}/check`, body),
+		save: (body: RangeSave): Promise<RangeResult> => post(RANGES, body)
 	},
 	pool: (params: Pick<RangeParams, 'outlet_id'> = {}): Promise<PoolUser[]> => request(`/web/management/schedule/users?${toQuery(params)}`),
 	codes: (): Promise<ShiftCode[]> => request('/web/management/shift-codes')

@@ -14,7 +14,7 @@ import { toast } from "$lib/components/feedback/toast.svelte";
 import { Filters } from "$lib/components/filter/filters.svelte";
 import { ListSort, sortKeys } from "$lib/components/table/list-sort.svelte";
 import {
-  shiftDays,
+  datesIn,
   WEEK_PRESETS,
   DATE_PRESETS,
   type DateRange,
@@ -22,14 +22,13 @@ import {
 import { ManageState } from "../manage/manage.svelte";
 import { branchList } from "$lib/stores/branch";
 import { assignmentColumns } from "./columns";
+import { MAX_SCHEDULE_DAYS } from "./params";
 import { termText } from '$lib/text/terms';
 import { scheduleText } from '$lib/text/schedule';
 import { format } from '$lib/text/format';
 
 export type ScheduleQuery = { branch: string | null; range: DateRange | null };
 export type ScheduleView = "board" | "grid";
-
-const MAX_DAYS = 62;
 
 export class ScheduleState extends ManageState<Assignment> {
   readonly filters = new Filters([
@@ -40,7 +39,7 @@ export class ScheduleState extends ManageState<Assignment> {
       label: termText.range,
       presets: [...WEEK_PRESETS, ...DATE_PRESETS],
       reach: "future",
-      maxDays: MAX_DAYS,
+      maxDays: MAX_SCHEDULE_DAYS,
       empty: "week",
     },
   ]);
@@ -89,15 +88,7 @@ export class ScheduleState extends ManageState<Assignment> {
 
   readonly dates = $derived.by((): string[] => {
     const range = this.range;
-    if (!range) return [];
-    const days: string[] = [];
-    for (
-      let day = range.from;
-      day <= range.to && days.length < MAX_DAYS;
-      day = shiftDays(day, 1)
-    )
-      days.push(day);
-    return days;
+    return range ? datesIn(range, MAX_SCHEDULE_DAYS) : [];
   });
 
   readonly codeById = $derived(

@@ -13,7 +13,7 @@ export const productPeakText = {
 	showRow: 'Tampilkan baris ini',
 	hideRow: 'Sembunyikan baris ini',
 	concentrationNote: 'Sumbangan sebesar ini berarti omzet bertumpu pada satu produk.',
-	periodScope: 'Cakupan periode',
+	periodScope: 'Cakupan laporan',
 	bestSelling: 'Terlaris',
 	byTime: 'Urut waktu',
 	month: 'Bulan',
@@ -31,5 +31,5 @@ export const productPeakText = {
 	hourPerMinute: 'Jam {hour}, per menit',
 	itemsSoldPer: 'Item terjual per {unit}',
 	itemsAndRevenue: '{items} item · {revenue}',
-	productTableNote: 'Jumlah Transaksi adalah banyaknya struk berbeda yang memuat produk itu pada {unit} tersebut, bukan jumlah itemnya. Semua persentase dihitung terhadap seluruh periode dan tidak berubah saat mencari produk tertentu. Transaksi yang dibatalkan tidak ikut.'
+	productTableNote: 'Jumlah Transaksi adalah banyaknya struk berbeda yang memuat produk itu pada {unit} tersebut, bukan jumlah itemnya. Semua persentase dihitung terhadap seluruh periode, atau terhadap jam yang dipilih di Rincian jam, dan tidak berubah saat mencari produk tertentu. Transaksi yang dibatalkan tidak ikut.'
 } as const;

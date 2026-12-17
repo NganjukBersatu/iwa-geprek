@@ -33,7 +33,7 @@
 		},
 		{
 			id: 'profit',
-			label: termText.profit,
+			label: termText.incomeMinusExpense,
 			head: 'bg-brand-ink text-brand-on',
 			fields: { cash: 'cash_profit', nonCash: 'non_cash_profit', total: 'profit_total', percent: 'profit_percent' }
 		}

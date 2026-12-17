@@ -6609,6 +6609,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/schedule/ranges/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Range
+         * @description Changes nothing: the days that already hold another schedule or day off, shown before they are replaced.
+         */
+        post: operations["check_range_web_management_schedule_ranges_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/ranges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Range */
+        post: operations["save_range_web_management_schedule_ranges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/schedule/users": {
         parameters: {
             query?: never;
@@ -8167,7 +8204,10 @@ export interface components {
         };
         /** Body_attach_proof_v2_operational_stock_movements__card_id__proof_post */
         Body_attach_proof_v2_operational_stock_movements__card_id__proof_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_clock_in_v2_attendance_clock_in_post */
@@ -8190,7 +8230,10 @@ export interface components {
             location_mode: string;
             /** Location Note */
             location_note?: string | null;
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
             /** Idempotency Key */
             idempotency_key?: string | null;
@@ -8217,7 +8260,10 @@ export interface components {
             location_mode: string;
             /** Location Note */
             location_note?: string | null;
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
             /** Idempotency Key */
             idempotency_key?: string | null;
@@ -8298,12 +8344,18 @@ export interface components {
         };
         /** Body_read_receipt_v2_operational_expenses_receipts_read_post */
         Body_read_receipt_v2_operational_expenses_receipts_read_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_read_receipt_web_management_expenses_receipts_read_post */
         Body_read_receipt_web_management_expenses_receipts_read_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_record_receipt_v2_operational_expenses_receipts_post */
@@ -8328,52 +8380,82 @@ export interface components {
         };
         /** Body_replace_image_web_management_payment_methods__method_id__image_post */
         Body_replace_image_web_management_payment_methods__method_id__image_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_image_web_management_promotions_announcements__announcement_id__image_post */
         Body_replace_image_web_management_promotions_announcements__announcement_id__image_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_v2_operational_menu__menu_id__photo_post */
         Body_replace_photo_v2_operational_menu__menu_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_v2_profile_photo_put */
         Body_replace_photo_v2_profile_photo_put: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_web_management_deposits__deposit_id__photo_post */
         Body_replace_photo_web_management_deposits__deposit_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_web_management_ingredients__ingredient_id__photo_post */
         Body_replace_photo_web_management_ingredients__ingredient_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_web_management_menu__menu_id__photo_post */
         Body_replace_photo_web_management_menu__menu_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_proof_web_management_ingredient_movements__card_id__proof_post */
         Body_replace_proof_web_management_ingredient_movements__card_id__proof_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_receipt_v2_operational_expenses__expense_id__receipt_post */
         Body_replace_receipt_v2_operational_expenses__expense_id__receipt_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_receipt_web_management_expenses__expense_id__receipt_post */
         Body_replace_receipt_web_management_expenses__expense_id__receipt_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_submit_request_v2_leave_requests_post */
@@ -8398,7 +8480,10 @@ export interface components {
         };
         /** Body_upload_media_web_management_sop_media_post */
         Body_upload_media_web_management_sop_media_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** BranchCreateIn */
@@ -12831,6 +12916,24 @@ export interface components {
              */
             show_at: string;
         };
+        /** OccupiedDayOut */
+        OccupiedDayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Current
+             * @description The codes the day holds now
+             */
+            current: string[];
+            /**
+             * Kept Reason
+             * @description Set when the day is never replaced, and says why
+             */
+            kept_reason: string | null;
+        };
         /**
          * OpenBillOut
          * @description A bill not paid yet: who rang it up, and whether the asking cashier owns its session.
@@ -13957,6 +14060,63 @@ export interface components {
          * @enum {string}
          */
         Range: "cycle" | "previous" | "all";
+        /** RangeDayIn */
+        RangeDayIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Shift Code Id
+             * @description A work code, or a code marked as a day off
+             */
+            shift_code_id: string;
+        };
+        /** RangeIn */
+        RangeIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Role Id
+             * @description The role label of the working days; it grants no permission
+             */
+            role_id?: string | null;
+            /**
+             * Days
+             * @description Every day to schedule; a date left out is not touched
+             */
+            days: components["schemas"]["RangeDayIn"][];
+        };
+        /** RangeResultOut */
+        RangeResultOut: {
+            /** Saved */
+            saved: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Kept */
+            kept: components["schemas"]["OccupiedDayOut"][];
+        };
+        /** RangeSaveIn */
+        RangeSaveIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Role Id
+             * @description The role label of the working days; it grants no permission
+             */
+            role_id?: string | null;
+            /**
+             * Days
+             * @description Every day to schedule; a date left out is not touched
+             */
+            days: components["schemas"]["RangeDayIn"][];
+            /**
+             * Replace Dates
+             * @description The occupied dates the admin confirmed to replace
+             */
+            replace_dates?: string[];
+        };
         /** RatingGroupOut */
         RatingGroupOut: {
             /** Key */
@@ -33173,6 +33333,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_range_web_management_schedule_ranges_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccupiedDayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_range_web_management_schedule_ranges_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RangeSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RangeResultOut"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -50,7 +50,7 @@
 				from: Number(item.cost ?? 0),
 				to: Number(item.revenue),
 				note: item.margin_percent === null ? '' : formatPercentPlain(item.margin_percent),
-				detail: `Omzet ${formatRupiahOrDash(item.revenue)}<br/>Modal ${formatRupiahOrDash(item.cost)}<br/>Laba <b>${formatRupiahOrDash(item.margin)}</b>${item.margin_percent === null ? '' : ` (${formatPercentOrDash(item.margin_percent)})`}`
+				detail: `Omzet ${formatRupiahOrDash(item.revenue)}<br/>Modal ${formatRupiahOrDash(item.cost)}<br/>${marginText.grossProfit} <b>${formatRupiahOrDash(item.margin)}</b>${item.margin_percent === null ? '' : ` (${formatPercentOrDash(item.margin_percent)})`}`
 			}))}
 			fromName="Modal"
 			toName="Omzet"

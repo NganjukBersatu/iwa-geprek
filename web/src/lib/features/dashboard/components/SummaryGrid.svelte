@@ -23,6 +23,8 @@
 		expense: 'order-5 laptop:order-6 monitor-kecil:order-9',
 		profit: 'order-6 tablet:order-7 laptop:order-6 monitor-kecil:order-9'
 	};
+	// Judul, angka, keterangan, dan kaki semua ubin memakai baris yang sama, supaya tetap sejajar walaupun satu judul lebih panjang.
+	const ALIGNED_TILE = 'tablet:row-span-4 tablet:grid tablet:grid-rows-subgrid';
 	const TOP_TILE = 'laptop:col-span-2 monitor-kecil:col-span-1';
 	const BOTTOM_TILE = 'laptop:col-span-3 monitor-kecil:col-span-1';
 	// Ubin hanya membuka daftar di baliknya bagi akun yang boleh melihat daftar itu.
@@ -37,7 +39,7 @@
 	{#if dashboard.can('view_trend')}
 		<SummaryCard
 			label={termText.income}
-			class={fiveTiles ? TOP_TILE : ''}
+			class="{ALIGNED_TILE} {fiveTiles ? TOP_TILE : ''}"
 			caption={dashboardCardText.incomeCaption}
 			value={formatRupiah(dashboard.totalIncome)}
 			icon="wallet"
@@ -51,7 +53,7 @@
 
 		<SummaryCard
 			label={termText.expense}
-			class={fiveTiles ? TOP_TILE : ''}
+			class="{ALIGNED_TILE} {fiveTiles ? TOP_TILE : ''}"
 			caption={dashboardCardText.expenseCaption}
 			value={formatRupiah(dashboard.totalExpense)}
 			icon="shopping-cart"
@@ -64,9 +66,9 @@
 		</SummaryCard>
 
 		<SummaryCard
-			label={termText.profit}
-			class={fiveTiles ? TOP_TILE : ''}
-			caption={dashboardCardText.incomeMinusExpense}
+			label={termText.incomeMinusExpense}
+			class="{ALIGNED_TILE} {fiveTiles ? TOP_TILE : ''}"
+			caption={dashboardCardText.recordedExpenseOnly}
 			value={formatRupiah(dashboard.totalProfit)}
 			icon="chart-line"
 			accent="plain"
@@ -79,7 +81,7 @@
 
 		<SummaryCard
 			label={dashboardCardText.averagePerReceipt}
-			class={fiveTiles ? BOTTOM_TILE : ''}
+			class="{ALIGNED_TILE} {fiveTiles ? BOTTOM_TILE : ''}"
 			caption={averageCaption}
 			value={formatRupiah(dashboard.averageTransaction)}
 			icon="receipt-2"
@@ -96,7 +98,7 @@
 		<!-- shortcut: angka dan panel pelanggan disembunyikan karena nama ketikan kasir belum menjadi data pelanggan, buka lagi setelah alur pelanggan kasir dibenahi. -->
 		<SummaryCard
 			label={dashboardCardText.visitors}
-			class={fiveTiles ? BOTTOM_TILE : ''}
+			class="{ALIGNED_TILE} {fiveTiles ? BOTTOM_TILE : ''}"
 			caption={dashboardCardText.visitorsCaption}
 			value={format(dashboardCardText.receiptsCount, { count: dashboard.visitors })}
 			icon="users"

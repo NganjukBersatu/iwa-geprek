@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.core.orders import order_types
 from app.models.outlet import Outlet
-from web.management.reports.common import divide, from_today, percent
+from web.management.reports.common import divide, last_days, percent
+from web.management.reports.menu.constants import PATTERN_DEFAULT_DAYS
 from web.management.reports.sales.breakdown import repository
 from web.management.reports.sales.breakdown.domain import BreakdownRow, SalesBreakdown
 
@@ -49,8 +50,8 @@ def _rows(
 
 
 def sales_breakdown(db: Session, start: date | None, end: date | None, outlet_id: str | None) -> SalesBreakdown:
-    """By order type for the chosen scope; by branch only when no branch is chosen."""
-    start, end = from_today(start, end)
+    """By order type for the chosen scope; by branch only when no branch is chosen. The default range is the busy-sales report's, since both share one page."""
+    start, end = last_days(start, end, PATTERN_DEFAULT_DAYS)
     by_type = _rows(_fold_unknown_types(repository.sales_by_order_type(db, start, end, outlet_id)), TYPE_LABELS, {})
     if outlet_id is not None:
         return SalesBreakdown(start=start, end=end, order_types=by_type, outlets=[])

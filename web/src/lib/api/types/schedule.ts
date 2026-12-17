@@ -7,3 +7,7 @@ export type DayOff = Schemas['DayOffOut'];
 export type DayOffCreate = Schemas['DayOffCreateIn'];
 export type PoolUser = Schemas['PoolUserOut'];
 export type ShiftCode = Schemas['ShiftCodeOut'];
+export type ScheduleRange = Schemas['RangeIn'];
+export type RangeSave = Schemas['RangeSaveIn'];
+export type RangeResult = Schemas['RangeResultOut'];
+export type OccupiedDay = Schemas['OccupiedDayOut'];

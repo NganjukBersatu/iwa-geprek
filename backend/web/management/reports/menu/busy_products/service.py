@@ -71,10 +71,10 @@ def busy_products(
     per_page: int,
     outlet_id: str | None,
 ) -> BusyProducts:
-    """Each product per slot; the summary and every percentage cover the whole range, the search only narrows the breakdown."""
+    """Each product per slot; the summary and every percentage cover the chosen range, or only the chosen hour of it as in busy-sales; the search only narrows the breakdown."""
     start, end = last_days(start, end, PATTERN_DEFAULT_DAYS)
     unit = effective_unit(unit, hour)
-    conditions = valid_orders_in(start, end, outlet_id)
+    conditions = (*valid_orders_in(start, end, outlet_id), *repository.sold_at(hour))
 
     axis = slots(start, end, unit, hour=hour)
     position = {slot.key: index for index, slot in enumerate(axis)}
@@ -82,15 +82,14 @@ def busy_products(
 
     total_transactions = count_orders_with_lines(db, conditions)
     empty_orders, empty_revenue = orders_without_lines(db, conditions)
-    all_qty, all_revenue = repository.line_totals(db, conditions)
-    total_qty = int(all_qty or 0)
-    total_revenue = decimal_of(all_revenue)
 
     with_minute = unit == UNIT_MINUTE
-    whole = _tally(repository.product_lines(db, conditions, None, hour, with_minute), unit, position, size)
-    found = _tally(repository.product_lines(db, conditions, search, hour, with_minute), unit, position, size) if search and search.strip() else whole
+    whole = _tally(repository.product_lines(db, conditions, None, with_minute), unit, position, size)
+    found = _tally(repository.product_lines(db, conditions, search, with_minute), unit, position, size) if search and search.strip() else whole
     cells, per_product = found.cells, found.per_product
     slot_qty, slot_revenue = whole.slot_qty, whole.slot_revenue
+    total_qty = sum(slot_qty)
+    total_revenue = sum(slot_revenue, ZERO)
 
     product_key = "revenue" if sort == SORT_REVENUE else "qty"
     ranked = sorted(per_product.items(), key=lambda item: item[1][product_key], reverse=True)

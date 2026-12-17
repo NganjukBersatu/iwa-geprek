@@ -200,7 +200,7 @@
 			busy={props.busy}
 			error={props.error}
 			fieldErrors={props.fieldErrors}
-			onsave={(value) => props.onsave(value as AssignmentEdit)}
+			onsave={props.onsave}
 			onclose={props.onclose}
 		/>
 	{/snippet}
