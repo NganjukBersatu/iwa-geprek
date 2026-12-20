@@ -12,7 +12,7 @@ export const dashboardCardText = {
 	costOfGoodsSold: 'HPP terjual',
 	higherThanActual: 'lebih tinggi dari sebenarnya',
 	idleMoney: 'Uang yang mengendap di rak',
-	inventoryValueNote: 'nilai persediaan bahan saat ini (saldo × harga satuan)',
+	inventoryValueNote: 'nilai persediaan bahan saat ini (stok × harga satuan)',
 	allIngredientsMoving: 'Semua bahan bergerak dalam 30 hari terakhir.',
 	inventoryValueLoadFailed: 'Nilai persediaan gagal dimuat.',
 	incomePerSession: 'Laporan Pemasukan per Sesi Kasir',

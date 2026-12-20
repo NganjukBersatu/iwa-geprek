@@ -98,7 +98,7 @@
 </script>
 
 <!-- Tabel lebar menggulir di wadahnya sendiri, dan teks hanya dipatah per kata, supaya kolom tidak pernah terlipat per huruf. -->
-<div class="hidden overflow-x-auto tablet:block" aria-busy={loading}>
+<div class="relative hidden overflow-x-auto tablet:block" aria-busy={loading}>
 	<table class="w-full border-collapse text-right text-xs wrap-break-word">
 		<thead>
 			<tr class="bg-brand text-brand-on">

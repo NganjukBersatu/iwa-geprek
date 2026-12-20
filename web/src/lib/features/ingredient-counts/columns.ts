@@ -10,7 +10,7 @@ import { format } from '$lib/text/format';
 /** Pergerakan stok satu periode; dipakai lembar opname dan halaman periode yang sudah ditutup supaya tampilannya sama. */
 export const movementColumns: Column<StockRow>[] = [
 	{ key: 'bahan', label: termText.ingredient, align: 'left', value: (row) => row.name, sort: 'name' },
-	{ key: 'satuan', label: ingredientCountText.unitShort, align: 'left', value: (row) => row.unit, sort: 'unit' },
+	{ key: 'satuan', label: termText.unit, align: 'left', value: (row) => row.unit, sort: 'unit' },
 	{ key: 'awal', label: ingredientCountText.openingStock, value: (row) => formatNumberOrDash(row.opening_stock), sort: 'opening' },
 	{ key: 'belanja', label: termText.purchase, value: (row) => formatNumberOrDash(row.purchased), sort: 'purchased' },
 	{ key: 'pengeluaran', label: termText.usedStock, value: (row) => formatNumberOrDash(row.used), sort: 'used' },

@@ -26,7 +26,7 @@ export const pageText = {
 	expensesDescription: 'Semua belanja cabang: dari laci kasir, uang belanja, maupun dana lain.',
 	recordExpense: 'Catat pengeluaran',
 	ingredientsTitle: 'Daftar Bahan',
-	ingredientsDescription: 'Bahan baku tiap cabang: harga, saldo, batas minimum, dan foto.',
+	ingredientsDescription: 'Bahan baku tiap cabang: harga, stok, batas minimum, dan foto.',
 	catalog: 'Katalog',
 	stockCountTitle: 'Stok Opname',
 	stockCountDescription: 'Cocokkan stok sistem dengan hitungan fisik per periode. Setelah ditutup, periode baru dimulai dari stok 0.',

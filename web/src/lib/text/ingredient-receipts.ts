@@ -19,7 +19,7 @@ export const ingredientReceiptText = {
 	unitPriceValue: 'Rp {price}',
 	priceInvalid: 'Isi harga dengan angka, paling banyak dua angka di belakang koma. Contoh: 19,2.',
 	purchaseDate: 'Tanggal beli',
-	removeNote: 'Saldo bahan menyesuaikan. Pengeluaran yang pernah dicatat untuk bahan ini tidak ikut terhapus.',
+	removeNote: 'Stok bahan menyesuaikan. Pengeluaran yang pernah dicatat untuk bahan ini tidak ikut terhapus.',
 	recordReceipt: 'Catat barang masuk',
 	branchRequired: 'Pilih cabang tempat barang masuk.',
 	ingredientRequired: 'Pilih bahan yang datang.',

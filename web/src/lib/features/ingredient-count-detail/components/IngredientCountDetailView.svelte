@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { controlText } from '$lib/text/controls';
+	import { formatRange } from '$lib/date/range';
 	import { onMount } from 'svelte';
 	import { access } from '$lib/auth/access.svelte';
 	import Button from '$lib/components/button/Button.svelte';
@@ -36,7 +37,7 @@
 	const detail = $derived(count.detail);
 	let page = $state(1);
 	const shown = $derived(pageOf(count.visibleRows, page));
-	const period = $derived(detail ? `${detail.start} – ${detail.end}` : '');
+	const period = $derived(detail ? formatRange({ from: detail.start, to: detail.end }) : '');
 
 
 	onMount(() => {

@@ -20,7 +20,7 @@ GROUP = Group("figures", "Angka", (
         Permission("laporan.promo", "Lihat Laporan Promo", "Pemakaian dan dampak promo."),
         Permission("laporan.batal", "Lihat Transaksi Batal", "Transaksi yang dibatalkan beserta alasannya."),
         Permission("laporan.pengunjung", "Lihat Pengunjung", "Jumlah dan jenis pengunjung."),
-        Permission("laporan.stok_bahan", "Lihat Stok Bahan", "Saldo dan pergerakan stok bahan."),
+        Permission("laporan.stok_bahan", "Lihat Stok Bahan", "Stok dan pergerakan stok bahan."),
         Permission("laporan.perputaran", "Lihat Perputaran Stok", "Seberapa cepat stok berputar."),
         Permission("laporan.kehadiran", "Lihat Kehadiran Karyawan", "Rekap kehadiran karyawan."),
         Permission("laporan.margin", "Lihat Margin per Menu", "Margin tiap menu terhadap harga pokoknya."),

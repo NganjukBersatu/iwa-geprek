@@ -8,7 +8,7 @@ import { access } from '$lib/auth/access.svelte';
 import { toast } from '$lib/components/feedback/toast.svelte';
 import { formatTime } from '$lib/format/datetime';
 import { Filters } from '$lib/components/filter/filters.svelte';
-import { formatMonthYear, todayIso, type DateRange } from '$lib/date/range';
+import { formatRange, formatMonthYear, todayIso, type DateRange } from '$lib/date/range';
 import { STOCK_TABLES } from '$lib/live/tables';
 import { numberInput, parseNumber } from '$lib/format/number';
 import { collectPages } from '../manage/collect';
@@ -268,7 +268,7 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 	}
 
 	protected label(count: IngredientCount): string {
-		return `${count.start} – ${count.end}`;
+		return formatRange({ from: count.start, to: count.end });
 	}
 
 	/** Difference of one typed count against the book balance; null while nothing is typed. */

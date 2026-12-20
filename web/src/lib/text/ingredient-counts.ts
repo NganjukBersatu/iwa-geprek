@@ -37,7 +37,6 @@ export const ingredientCountText = {
 	closePeriodNote: 'Stok {count} bahan disamakan dengan hitungan fisik. Satu periode hanya bisa ditutup sekali; kalau salah hitung, buka detailnya di riwayat lalu perbaiki atau batalkan.',
 	closePeriodResetNote: 'Seluruh {total} bahan cabang ini kembali 0, termasuk {untouched} bahan yang tidak dihitung.',
 	openSessionsWarning: '{count} sesi kasir masih terbuka sampai tanggal akhir; tutup dulu sebelum menutup periode.',
-	unitShort: 'Sat.',
 	draftSavedAt: 'Draf tersimpan {time}',
 	draftAuto: 'Hitungan tersimpan otomatis sebagai draf.',
 	periodRange: '{name} · {from} sampai {to}',
