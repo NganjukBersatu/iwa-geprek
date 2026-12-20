@@ -37,7 +37,8 @@ class MisplacedOpeningOut(BaseModel):
     name: str
     unit: str | None
     days: list[date] = Field(description="Days it was filled for, in order; each one should have been the start of the running period")
-    entered: Decimal = Field(description="The figure of the last filling; it becomes the opening stock of the running period")
+    entered: Decimal = Field(description="The figure of the last filling, as of the day it was filled for")
+    opening: Decimal = Field(description="Opening stock to be recorded at the start of the period; the current stock stays the same")
 
 
 class MisplacedOpeningsOut(BaseModel):
@@ -99,7 +100,7 @@ class CountDraftOut(BaseModel):
 
 
 class RunningCountOut(BaseModel):
-    """Satu bagian waktu yang belum ditutup di satu cabang, dipotong menurut periode cabang."""
+    """Satu bagian waktu di riwayat opname satu cabang: periode berjalan, atau yang sudah ditampung penutupan."""
 
     outlet_id: str
     outlet_name: str

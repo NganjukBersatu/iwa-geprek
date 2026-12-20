@@ -28,7 +28,6 @@
 	import TrendCard from '$lib/features/dashboard/components/TrendCard.svelte';
 	import { actionText } from '$lib/text/actions';
 	import { access } from '$lib/auth/access.svelte';
-	import { demoMode } from '$lib/stores/demo-mode.svelte';
 	import BranchReadiness from '$lib/features/branch-detail/components/BranchReadiness.svelte';
 	import { pageText } from '$lib/text/pages';
 	import { format } from '$lib/text/format';
@@ -77,8 +76,7 @@
 
 	<FilterChips filters={dashboard.filters} />
 
-	<!-- Demo memperagakan usaha yang sudah berjalan, jadi panduan setup tidak ditampilkan selama demo. -->
-	{#if guideBranch && access.allows('view_setup_guide') && !demoMode.active}
+	{#if guideBranch && access.allows('view_setup_guide')}
 		{#key guideBranch.value}
 			<BranchReadiness branchId={guideBranch.value} guideFor={guideBranch.label} />
 		{/key}

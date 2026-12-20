@@ -3,7 +3,7 @@
 A migration lists them in CONCURRENT_INDEXES and calls build() from upgrade(). Who runs the migration decides how they are made:
   * plain `alembic upgrade` (Alembic owns the transaction): concurrently, in an autocommit block;
   * scripts/pra_deploy.py (sets DEFER_KEY): skipped here, then made concurrently by ensure() after the checked commit;
-  * any other lender of a connection (the demo schema, empty tables): inside the lent transaction, without CONCURRENTLY.
+  * any other lender of a connection (another schema, empty tables): inside the lent transaction, without CONCURRENTLY.
 """
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass

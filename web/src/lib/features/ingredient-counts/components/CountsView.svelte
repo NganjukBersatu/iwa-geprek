@@ -17,10 +17,13 @@
 	import Pager from '$lib/components/pager/Pager.svelte';
 	import { withBranchColumn } from '$lib/components/table/branch-column';
 	import DataTable from '$lib/components/table/DataTable.svelte';
-	import { formatDate, formatDayMonth, formatRange, shiftDays, todayIso } from '$lib/date/range';
+	import { formatDate, formatDayMonth, formatRange } from '$lib/date/range';
 	import { frame } from '$lib/motion/spotlight';
 	import { ingredientCountPath, PAGES } from '$lib/nav/pages';
-	import CloseGuide from './CloseGuide.svelte';
+		import OpnameFlow from './OpnameFlow.svelte';
+	import { tour } from '$lib/features/guide/tour.svelte';
+	import { memoryKey, recall, remember } from '$lib/stores/memory';
+	import { opnameStage } from '$lib/text/guide';
 	import CountDifference from './CountDifference.svelte';
 	import MisplacedOpeningsDialog from './MisplacedOpeningsDialog.svelte';
 	import RequestProgress from '../../ingredient-count-requests/components/RequestProgress.svelte';
@@ -38,8 +41,6 @@
 
 	let sheet = $state<HTMLElement>();
 	let sheetCard = $state<HTMLElement>();
-	// Rentang yang belum berakhir berarti periode masih berjalan; tombolnya dibedakan supaya tidak tertutup lebih awal tanpa sadar.
-	const early = $derived(counts.query.range !== null && counts.query.range.to >= todayIso());
 
 	/** Membawa pengguna ke kolom jumlah fisik: semua isian yang terlihat disorot sesaat dan kursor masuk ke isian pertama. */
 	function pointToCounted(): void {
@@ -71,6 +72,14 @@
 
 	/** Leaving the screen saves what was typed in the last moment. */
 	onMount(() => () => void counts.flush());
+
+	// Panduan berjalan sendiri sekali per akun; sesudahnya lewat tombol Panduan.
+	onMount(() => {
+		const seenKey = memoryKey.guide('stok-opname');
+		if (!counts.canCount || recall(seenKey)) return;
+		remember(seenKey, 'dilihat');
+		tour.start(opnameStage);
+	});
 
 	/** A closed period opens its own page; the running one opens the worksheet, since nothing in it is closed yet. */
 	function open(row: CountHistoryRow): void {
@@ -114,6 +123,10 @@
 
 <div bind:this={sheetCard} class="scroll-mt-4" aria-hidden="true"></div>
 
+{#if counts.canCount}
+	<OpnameFlow {counts} onopen={open} oncount={pointToCounted} />
+{/if}
+
 {#if !counts.query.range}
 	<Notice text={ingredientCountText.choosePeriod} />
 {:else if !counts.branch}
@@ -122,17 +135,6 @@
 		<div class="px-4 py-4 tablet:max-w-sm tablet:px-5"><BranchField bind:value={counts.sheetBranch} onchange={() => counts.changeSheetBranch()} /></div>
 	</Card>
 {:else if counts.sheet}
-	{@const opening = counts.openingStatus}
-	{#if !settled && opening && opening.total > 0 && opening.filled < opening.total}
-		<Banner tone="warning" icon="alert-triangle" title={format(ingredientCountText.missingOpeningTitle, { filled: formatNumber(opening.filled, 0), total: formatNumber(opening.total, 0) })}>
-			{format(ingredientCountText.missingOpeningBody, { start: formatDate(opening.start) })}
-			{#snippet action()}
-				{#if counts.canCount}
-					<Button label={ingredientCountText.fillOpening} icon="table-plus" variant="primary" compact onclick={() => counts.openOpening()} />
-				{/if}
-			{/snippet}
-		</Banner>
-	{/if}
 	<Card flush>
 		<CardHeader
 			divided
@@ -141,7 +143,7 @@
 		>
 			{#snippet actions()}
 				{#if counts.canCount}
-					<Button label={ingredientCountText.guide} icon="help-circle" compact onclick={() => counts.showGuide(true)} />
+					<Button label={ingredientCountText.guide} icon="help-circle" compact onclick={() => tour.start(opnameStage)} />
 				{/if}
 			{/snippet}
 		</CardHeader>
@@ -204,18 +206,15 @@
 					{#if counts.problem}<p class="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700" role="alert">{counts.problem}</p>{/if}
 					<div class="flex flex-wrap items-center gap-3">
 						<Button
-							label={counts.query.range ? format(early ? ingredientCountText.closeEarlyRange : ingredientCountText.closeRange, { range: rangeLabel }) : ingredientCountText.closePeriod}
+							label={counts.query.range ? format(ingredientCountText.closeRange, { range: rangeLabel }) : ingredientCountText.closePeriod}
 							icon="lock"
-							variant={early ? 'secondary' : 'primary'}
+							variant="primary"
 							disabled={counts.busy}
 							onclick={() => {
 								if (!counts.askClose()) pointToCounted();
 							}}
 						/>
 						<span class="text-xs text-slate-500">{format(ingredientCountText.ingredientsCount, { count: formatNumber(counts.filled, 0) })}</span>
-						{#if early}
-							<span class="text-xs text-slate-500">{ingredientCountText.stillRunningNote}</span>
-						{/if}
 						{#if counts.openSessions !== null && counts.openSessions > 0}
 							<span class="flex items-center gap-1 text-xs font-semibold text-warning-700" role="status">
 								<i class="ti ti-alert-triangle" aria-hidden="true"></i>{format(ingredientCountText.openSessionsWarning, { count: formatNumber(counts.openSessions, 0) })}
@@ -240,10 +239,6 @@
 				<span class="block">{historyPeriod(row)}</span>
 				{#if row.state === 'running'}
 					<span class="block text-xs font-normal text-slate-500">{format(ingredientCountText.notClosedDays, { days: formatNumber(row.days ?? 0, 0) })}</span>
-				{:else if row.state === 'to_close'}
-					<span class="block text-xs font-normal text-slate-500">{ingredientCountText.toCloseNote}</span>
-				{:else if row.state === 'opening'}
-					<span class="block text-xs font-normal text-slate-500">{ingredientCountText.openingNote}</span>
 				{:else if row.note}
 					<span class="block max-w-xs truncate text-xs font-normal text-slate-500">{row.note}</span>
 				{/if}
@@ -306,11 +301,9 @@
 		withBranch
 		onbranch={(outletId) => void counts.loadIngredients(outletId)}
 		submit={(rows, outletId) => counts.createOpening(rows, outletId)}
+		check={(rows, outletId) => counts.openingWarning(rows, outletId)}
+		confirmLabel={ingredientCountText.openingSaveAnyway}
 		submitLabel="Simpan stok awal"
 		onclose={() => counts.closeDialogs()}
 	/>
-{/if}
-
-{#if counts.canCount && counts.query.range && counts.sheet}
-	<CloseGuide open={counts.guideOpen} start={counts.query.range.from} end={counts.query.range.to} nextStart={shiftDays(counts.query.range.to, 1)} onclose={() => counts.showGuide(false)} />
 {/if}

@@ -7,15 +7,12 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from starlette.concurrency import run_in_threadpool
 from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core import cache, live, logs, messages, query_budget, stock_balances
 from app.core.cache_store import RedisStore
 from app.core.database import Base
-from app.core.demo import switch as demo_switch
-from app.core.demo.marker import DemoMarker
 from app.core.devices.layout_marker import DeviceLayoutMarker
 from app.core.client_version import ClientVersionGate
 from app.core import brand
@@ -40,8 +37,6 @@ if not settings.public_url:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Demo yang terputus di tengah penyiapan atau tertinggal migrasi dihapus sebelum melayani permintaan, karena tabelnya bisa tidak lengkap.
-    await run_in_threadpool(demo_switch.clear_stale)
     loop = asyncio.get_running_loop()
     live.hub.bind(loop)
     live.close_on_shutdown_signal(loop)
@@ -85,9 +80,8 @@ app.add_middleware(RequestTiming)
 # Di dalam CORS, supaya penolakan versi lama tetap membawa izin CORS untuk PWA.
 app.add_middleware(ClientVersionGate)
 app.add_middleware(SecurityHeaders)
-app.add_middleware(DemoMarker)
 app.add_middleware(DeviceLayoutMarker)
 app.add_middleware(RequestId)
 
 if settings.cors_origins:
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"], expose_headers=["Content-Disposition", "X-Demo-Mode", "X-Device-Layout"])
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"], expose_headers=["Content-Disposition", "X-Device-Layout"])

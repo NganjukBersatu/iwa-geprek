@@ -37,7 +37,6 @@ const BRAND_LAYER = new Set(
 // Berkas teks milik klien (_skip_if_exists di copier.yml template): isinya data klien sendiri, jadi boleh menyebut mereknya.
 const CLIENT_OWNED = new Set(
 	[
-		'backend/scripts/demo_catalog.json',
 		'app/core/src/commonMain/composeResources/values/strings_release.xml',
 		'web/src/lib/text/admin-release.ts',
 		'web/src/lib/text/release-notes.ts'

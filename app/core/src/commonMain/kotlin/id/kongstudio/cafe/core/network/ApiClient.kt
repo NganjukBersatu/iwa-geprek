@@ -15,17 +15,15 @@ private const val ClientHeader = "X-App-Client"
 private const val VersionHeader = "X-App-Version"
 private const val ClientName = "apk"
 private const val UpgradeRequired = 426
-private const val DemoHeader = "X-Demo-Mode"
 private const val DeviceLayoutHeader = "X-Device-Layout"
 private const val DeviceStateHeader = "X-Device-State"
 private const val DeviceUnpaired = "unpaired"
 private const val BearerPrefix = "Bearer "
 
-/** Setiap permintaan menyebut nama dan [appVersion] aplikasi; jawaban 426 diteruskan ke [onUpgradeRequired], ada tidaknya header mode demo ke [onDemoMode], pilihan tampilan perangkat (hanya pada jawaban untuk perangkat operasional) ke [onDeviceLayout], dan jawaban yang menyatakan token perangkat tidak berlaku lagi ke [onDeviceUnpaired] beserta token yang ditolak. */
+/** Setiap permintaan menyebut nama dan [appVersion] aplikasi; jawaban 426 diteruskan ke [onUpgradeRequired], pilihan tampilan perangkat (hanya pada jawaban untuk perangkat operasional) ke [onDeviceLayout], dan jawaban yang menyatakan token perangkat tidak berlaku lagi ke [onDeviceUnpaired] beserta token yang ditolak. */
 fun createApiClient(
     appVersion: String,
     onUpgradeRequired: () -> Unit,
-    onDemoMode: (Boolean) -> Unit,
     onDeviceLayout: (String) -> Unit,
     onDeviceUnpaired: (rejectedToken: String?) -> Unit,
 ): HttpClient = HttpClient {
@@ -44,7 +42,6 @@ fun createApiClient(
     HttpResponseValidator {
         validateResponse { response ->
             if (response.status.value == UpgradeRequired) onUpgradeRequired()
-            onDemoMode(response.headers[DemoHeader] == "1")
             response.headers[DeviceLayoutHeader]?.let(onDeviceLayout)
             if (response.headers[DeviceStateHeader] == DeviceUnpaired) {
                 onDeviceUnpaired(response.call.request.headers[HttpHeaders.Authorization]?.removePrefix(BearerPrefix))

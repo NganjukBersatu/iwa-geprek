@@ -1,12 +1,14 @@
 """HTTP surface of the ingredient ledger; every rule lives in the service."""
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import TypeAdapter
 from sqlalchemy.orm import Session
 
 from app.core import bulk, cache, uploads
+from app.core.clock import today
 from app.core.auth import readable_outlet_id, require_gate, require_permission, writable_outlet_id
 from app.core.database import get_db
 from app.core.date_range import Day
@@ -49,6 +51,8 @@ from web.management.reports.common import month_to_date
 router = APIRouter(prefix="/ingredient-movements", tags=["web-ingredient-movements"])
 
 PAGE = TypeAdapter(MovementPageOut)
+# Lebih tua dari data mana pun.
+HISTORY_START = date(2000, 1, 1)
 
 
 @contextmanager
@@ -74,6 +78,7 @@ def list_movements(
     end: Day | None = Query(None),
     search: str | None = Query(None, max_length=MAX_SEARCH_LENGTH, description="Part of the ingredient name or the note"),
     sort: Sort = None,
+    ingredient_id: str | None = Query(None, max_length=64, description="Riwayat satu bahan; tanpa rentang berarti seluruh waktu"),
     page: int = Query(1, ge=1),
     size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     outlet_id: str | None = Depends(readable_outlet_id),
@@ -81,12 +86,12 @@ def list_movements(
     _: User = Depends(require_permission(PERMISSION_VIEW)),
 ):
     with _domain_errors():
-        first, last = month_to_date(start, end)
+        first, last = (HISTORY_START, today()) if ingredient_id and start is None and end is None else month_to_date(start, end)
     term = (search or "").strip() or None
     base_url = public_base_url()
 
     def build() -> MovementPageOut:
-        rows, total, human, natural = repository.page_of(db, first, last, outlet_id, kind, term, sort, page, size)
+        rows, total, human, natural = repository.page_of(db, first, last, outlet_id, kind, term, sort, page, size, ingredient_id)
         return MovementPageOut(
             start=first,
             end=last,
@@ -102,7 +107,7 @@ def list_movements(
         # Free text has no end of values, so it is never a key.
         if term:
             return build()
-        return cache.read("web.ingredient-movements", (kind, first, last, outlet_id, sort, page, size, base_url), build, PAGE, cache.LIST_SECONDS)
+        return cache.read("web.ingredient-movements", (kind, first, last, outlet_id, sort, page, size, base_url, ingredient_id), build, PAGE, cache.LIST_SECONDS)
 
 
 @router.get("/causes", response_model=list[CauseOut])

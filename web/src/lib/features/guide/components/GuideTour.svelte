@@ -27,16 +27,21 @@
 	const last = $derived(tour.index === (tour.stage?.items.length ?? 0) - 1);
 	const spot = $derived(engaged ? null : rect);
 
-	function find(wanted: string | undefined): HTMLElement | null {
+	function find(wanted: string | undefined, selector?: string): HTMLElement | null {
 		const main = document.querySelector('main');
 		if (!main) return null;
+		if (selector) {
+			const marked = [...main.querySelectorAll<HTMLElement>(selector)].find((element) => element.offsetParent !== null);
+			const actions = marked?.querySelectorAll<HTMLElement>('button, a[href]');
+			return actions?.length === 1 ? (actions[0] ?? null) : (marked ?? null);
+		}
 		const candidates = [...main.querySelectorAll<HTMLElement>(wanted ? 'button, a[href], [role=tab]' : 'h1')];
 		return candidates.find((element) => element.offsetParent !== null && (!wanted || (element.textContent ?? '').trim().startsWith(wanted))) ?? null;
 	}
 
 	function locate(): void {
 		blocked = document.querySelector('[data-scope="dialog"][data-part="content"]') !== null;
-		const found = find(step?.target);
+		const found = find(step?.target, step?.selector);
 		if (found && found !== target) found.scrollIntoView({ block: 'center', behavior: 'instant' });
 		target = found;
 		rect = found?.getBoundingClientRect() ?? null;
@@ -56,7 +61,10 @@
 		const observer = new MutationObserver(locate);
 		observer.observe(document.body, { childList: true, subtree: true });
 		const pressed = (event: MouseEvent): void => {
-			if (event.target instanceof Node && target?.contains(event.target)) engaged = true;
+			if (!(event.target instanceof Element) || !target?.contains(event.target)) return;
+			engaged = true;
+			// Ditunda supaya aksi tombolnya berjalan lebih dulu, baru tur maju.
+			if (step.advance && event.target.closest('button, a[href]')) setTimeout(() => tour.next());
 		};
 		const keys = (event: KeyboardEvent): void => {
 			if (event.key === 'Escape' && !blocked) tour.stop();

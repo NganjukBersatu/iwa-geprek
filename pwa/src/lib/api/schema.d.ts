@@ -92,51 +92,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v2/demo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Status */
-        get: operations["read_status_v2_demo_get"];
-        put?: never;
-        /**
-         * Start
-         * @description Starts preparing in the background and answers at once; the page asks GET /v2/demo until the stage is ready.
-         */
-        post: operations["start_v2_demo_post"];
-        /**
-         * Leave
-         * @description Removes every demo row at once; every app reads the real data again on its next request.
-         */
-        delete: operations["leave_v2_demo_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v2/demo/session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Enter
-         * @description Signs the browser in as the demo owner; the database already answers from the demo schema once the switch is on.
-         */
-        post: operations["enter_v2_demo_session_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v2/attendance/state": {
         parameters: {
             query?: never;
@@ -5997,7 +5952,7 @@ export interface paths {
         };
         /**
          * Running Counts
-         * @description Waktu yang belum ditutup per cabang dipotong menurut periode cabang, ditambah bagian yang sudah masuk stok awal sebuah penutupan; tidak di-cache karena berubah begitu periode ditutup.
+         * @description Periode berjalan per cabang, ditambah bagian yang sudah masuk stok awal sebuah penutupan; tidak di-cache karena berubah begitu periode ditutup.
          */
         get: operations["running_counts_web_management_ingredient_counts_running_get"];
         put?: never;
@@ -6604,6 +6559,43 @@ export interface paths {
         post?: never;
         /** Delete Day Off */
         delete: operations["delete_day_off_web_management_schedule_days_off__day_off_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/ranges/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Range
+         * @description Changes nothing: the days that already hold another schedule or day off, shown before they are replaced.
+         */
+        post: operations["check_range_web_management_schedule_ranges_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/ranges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Range */
+        post: operations["save_range_web_management_schedule_ranges_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -10093,22 +10085,6 @@ export interface components {
             /** Note */
             note?: string | null;
         };
-        /** DemoStatusOut */
-        DemoStatusOut: {
-            /** Available */
-            available: boolean;
-            /** Active */
-            active: boolean;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "idle" | "preparing" | "loading" | "linking" | "ready" | "failed";
-            /** Percent */
-            percent: number;
-            /** Error Code */
-            error_code: string | null;
-        };
         /** DenominationCount */
         DenominationCount: {
             /**
@@ -12831,6 +12807,24 @@ export interface components {
              */
             show_at: string;
         };
+        /** OccupiedDayOut */
+        OccupiedDayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Current
+             * @description The codes the day holds now
+             */
+            current: string[];
+            /**
+             * Kept Reason
+             * @description Set when the day is never replaced, and says why
+             */
+            kept_reason: string | null;
+        };
         /**
          * OpenBillOut
          * @description A bill not paid yet: who rang it up, and whether the asking cashier owns its session.
@@ -12909,7 +12903,7 @@ export interface components {
          * OpenState
          * @enum {string}
          */
-        OpenState: "opening" | "to_close" | "running" | "absorbed";
+        OpenState: "running" | "absorbed";
         /**
          * OpeningStatusOut
          * @description Stok awal periode berjalan: berapa bahan aktif yang sudah diisi dari seluruhnya.
@@ -13957,6 +13951,63 @@ export interface components {
          * @enum {string}
          */
         Range: "cycle" | "previous" | "all";
+        /** RangeDayIn */
+        RangeDayIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Shift Code Id
+             * @description A work code, or a code marked as a day off
+             */
+            shift_code_id: string;
+        };
+        /** RangeIn */
+        RangeIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Role Id
+             * @description The role label of the working days; it grants no permission
+             */
+            role_id?: string | null;
+            /**
+             * Days
+             * @description Every day to schedule; a date left out is not touched
+             */
+            days: components["schemas"]["RangeDayIn"][];
+        };
+        /** RangeResultOut */
+        RangeResultOut: {
+            /** Saved */
+            saved: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Kept */
+            kept: components["schemas"]["OccupiedDayOut"][];
+        };
+        /** RangeSaveIn */
+        RangeSaveIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Role Id
+             * @description The role label of the working days; it grants no permission
+             */
+            role_id?: string | null;
+            /**
+             * Days
+             * @description Every day to schedule; a date left out is not touched
+             */
+            days: components["schemas"]["RangeDayIn"][];
+            /**
+             * Replace Dates
+             * @description The occupied dates the admin confirmed to replace
+             */
+            replace_dates?: string[];
+        };
         /** RatingGroupOut */
         RatingGroupOut: {
             /** Key */
@@ -14578,7 +14629,7 @@ export interface components {
         };
         /**
          * RunningCountOut
-         * @description Satu bagian waktu yang belum ditutup di satu cabang, dipotong menurut periode cabang.
+         * @description Satu bagian waktu di riwayat opname satu cabang: periode berjalan, atau yang sudah ditampung penutupan.
          */
         RunningCountOut: {
             /** Outlet Id */
@@ -17748,84 +17799,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuthUserOut"];
-                };
-            };
-        };
-    };
-    read_status_v2_demo_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DemoStatusOut"];
-                };
-            };
-        };
-    };
-    start_v2_demo_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DemoStatusOut"];
-                };
-            };
-        };
-    };
-    leave_v2_demo_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    enter_v2_demo_session_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrowserSessionOut"];
                 };
             };
         };
@@ -31058,6 +31031,8 @@ export interface operations {
                 search?: string | null;
                 /** @description A column key of the list; "-" in front for descending */
                 sort?: string | null;
+                /** @description Riwayat satu bahan; tanpa rentang berarti seluruh waktu */
+                ingredient_id?: string | null;
                 page?: number;
                 size?: number;
                 /** @description Only for accounts without a branch; empty means every branch */
@@ -33185,6 +33160,72 @@ export interface operations {
             };
         };
     };
+    check_range_web_management_schedule_ranges_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccupiedDayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_range_web_management_schedule_ranges_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RangeSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RangeResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     user_pool_web_management_schedule_users_get: {
         parameters: {
             query?: {
@@ -34558,7 +34599,7 @@ export interface operations {
     sales_breakdown_web_management_reports_sales_breakdown_get: {
         parameters: {
             query?: {
-                /** @description Defaults to today */
+                /** @description Both empty means the last 30 days */
                 start?: string | null;
                 /** @description Defaults to start */
                 end?: string | null;

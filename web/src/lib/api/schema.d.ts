@@ -92,51 +92,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v2/demo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Status */
-        get: operations["read_status_v2_demo_get"];
-        put?: never;
-        /**
-         * Start
-         * @description Starts preparing in the background and answers at once; the page asks GET /v2/demo until the stage is ready.
-         */
-        post: operations["start_v2_demo_post"];
-        /**
-         * Leave
-         * @description Removes every demo row at once; every app reads the real data again on its next request.
-         */
-        delete: operations["leave_v2_demo_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v2/demo/session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Enter
-         * @description Signs the browser in as the demo owner; the database already answers from the demo schema once the switch is on.
-         */
-        post: operations["enter_v2_demo_session_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v2/attendance/state": {
         parameters: {
             query?: never;
@@ -5997,7 +5952,7 @@ export interface paths {
         };
         /**
          * Running Counts
-         * @description Waktu yang belum ditutup per cabang dipotong menurut periode cabang, ditambah bagian yang sudah masuk stok awal sebuah penutupan; tidak di-cache karena berubah begitu periode ditutup.
+         * @description Periode berjalan per cabang, ditambah bagian yang sudah masuk stok awal sebuah penutupan; tidak di-cache karena berubah begitu periode ditutup.
          */
         get: operations["running_counts_web_management_ingredient_counts_running_get"];
         put?: never;
@@ -8204,10 +8159,7 @@ export interface components {
         };
         /** Body_attach_proof_v2_operational_stock_movements__card_id__proof_post */
         Body_attach_proof_v2_operational_stock_movements__card_id__proof_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_clock_in_v2_attendance_clock_in_post */
@@ -8230,10 +8182,7 @@ export interface components {
             location_mode: string;
             /** Location Note */
             location_note?: string | null;
-            /**
-             * Photo
-             * Format: binary
-             */
+            /** Photo */
             photo: string;
             /** Idempotency Key */
             idempotency_key?: string | null;
@@ -8260,10 +8209,7 @@ export interface components {
             location_mode: string;
             /** Location Note */
             location_note?: string | null;
-            /**
-             * Photo
-             * Format: binary
-             */
+            /** Photo */
             photo: string;
             /** Idempotency Key */
             idempotency_key?: string | null;
@@ -8344,18 +8290,12 @@ export interface components {
         };
         /** Body_read_receipt_v2_operational_expenses_receipts_read_post */
         Body_read_receipt_v2_operational_expenses_receipts_read_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_read_receipt_web_management_expenses_receipts_read_post */
         Body_read_receipt_web_management_expenses_receipts_read_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_record_receipt_v2_operational_expenses_receipts_post */
@@ -8380,82 +8320,52 @@ export interface components {
         };
         /** Body_replace_image_web_management_payment_methods__method_id__image_post */
         Body_replace_image_web_management_payment_methods__method_id__image_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_image_web_management_promotions_announcements__announcement_id__image_post */
         Body_replace_image_web_management_promotions_announcements__announcement_id__image_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_photo_v2_operational_menu__menu_id__photo_post */
         Body_replace_photo_v2_operational_menu__menu_id__photo_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_photo_v2_profile_photo_put */
         Body_replace_photo_v2_profile_photo_put: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_photo_web_management_deposits__deposit_id__photo_post */
         Body_replace_photo_web_management_deposits__deposit_id__photo_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_photo_web_management_ingredients__ingredient_id__photo_post */
         Body_replace_photo_web_management_ingredients__ingredient_id__photo_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_photo_web_management_menu__menu_id__photo_post */
         Body_replace_photo_web_management_menu__menu_id__photo_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_proof_web_management_ingredient_movements__card_id__proof_post */
         Body_replace_proof_web_management_ingredient_movements__card_id__proof_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_receipt_v2_operational_expenses__expense_id__receipt_post */
         Body_replace_receipt_v2_operational_expenses__expense_id__receipt_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_replace_receipt_web_management_expenses__expense_id__receipt_post */
         Body_replace_receipt_web_management_expenses__expense_id__receipt_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** Body_submit_request_v2_leave_requests_post */
@@ -8480,10 +8390,7 @@ export interface components {
         };
         /** Body_upload_media_web_management_sop_media_post */
         Body_upload_media_web_management_sop_media_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
         };
         /** BranchCreateIn */
@@ -10177,22 +10084,6 @@ export interface components {
             approve: boolean;
             /** Note */
             note?: string | null;
-        };
-        /** DemoStatusOut */
-        DemoStatusOut: {
-            /** Available */
-            available: boolean;
-            /** Active */
-            active: boolean;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "idle" | "preparing" | "loading" | "linking" | "ready" | "failed";
-            /** Percent */
-            percent: number;
-            /** Error Code */
-            error_code: string | null;
         };
         /** DenominationCount */
         DenominationCount: {
@@ -12465,9 +12356,14 @@ export interface components {
             days: string[];
             /**
              * Entered
-             * @description The figure of the last filling; it becomes the opening stock of the running period
+             * @description The figure of the last filling, as of the day it was filled for
              */
             entered: string;
+            /**
+             * Opening
+             * @description Opening stock to be recorded at the start of the period; the current stock stays the same
+             */
+            opening: string;
         };
         /**
          * MisplacedOpeningsOut
@@ -13012,7 +12908,7 @@ export interface components {
          * OpenState
          * @enum {string}
          */
-        OpenState: "opening" | "to_close" | "running" | "absorbed";
+        OpenState: "running" | "absorbed";
         /**
          * OpeningStatusOut
          * @description Stok awal periode berjalan: berapa bahan aktif yang sudah diisi dari seluruhnya.
@@ -14738,7 +14634,7 @@ export interface components {
         };
         /**
          * RunningCountOut
-         * @description Satu bagian waktu yang belum ditutup di satu cabang, dipotong menurut periode cabang.
+         * @description Satu bagian waktu di riwayat opname satu cabang: periode berjalan, atau yang sudah ditampung penutupan.
          */
         RunningCountOut: {
             /** Outlet Id */
@@ -17908,84 +17804,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuthUserOut"];
-                };
-            };
-        };
-    };
-    read_status_v2_demo_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DemoStatusOut"];
-                };
-            };
-        };
-    };
-    start_v2_demo_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DemoStatusOut"];
-                };
-            };
-        };
-    };
-    leave_v2_demo_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    enter_v2_demo_session_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrowserSessionOut"];
                 };
             };
         };
@@ -31218,6 +31036,8 @@ export interface operations {
                 search?: string | null;
                 /** @description A column key of the list; "-" in front for descending */
                 sort?: string | null;
+                /** @description Riwayat satu bahan; tanpa rentang berarti seluruh waktu */
+                ingredient_id?: string | null;
                 page?: number;
                 size?: number;
                 /** @description Only for accounts without a branch; empty means every branch */
@@ -34784,7 +34604,7 @@ export interface operations {
     sales_breakdown_web_management_reports_sales_breakdown_get: {
         parameters: {
             query?: {
-                /** @description Defaults to today */
+                /** @description Both empty means the last 30 days */
                 start?: string | null;
                 /** @description Defaults to start */
                 end?: string | null;

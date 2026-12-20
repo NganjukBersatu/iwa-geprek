@@ -63,9 +63,10 @@
 				<li class="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
 					<span class="flex min-w-0 flex-col">
 						<span class="font-medium text-slate-800">{item.name}</span>
-						<span class="text-xs text-slate-500">{format(ingredientCountText.misplacedRowMeta, { days: days(item.days), start })}</span>
+						<span class="text-xs text-slate-500">{format(ingredientCountText.misplacedRowMeta, { days: days(item.days), entered: formatNumber(item.entered) })}</span>
+						{#if Number(item.opening) < 0}<span class="text-xs text-danger-700">{ingredientCountText.misplacedNegative}</span>{/if}
 					</span>
-					<span class="shrink-0 text-right font-semibold tabular-nums text-slate-800">{formatNumber(item.entered)} {item.unit ?? ''}</span>
+					<span class="shrink-0 text-right font-semibold tabular-nums text-slate-800">{format(ingredientCountText.misplacedOpening, { qty: formatNumber(item.opening) })} {item.unit ?? ''}</span>
 				</li>
 			{/each}
 		</ul>

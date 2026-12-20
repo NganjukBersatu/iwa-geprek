@@ -161,6 +161,8 @@ class Misplaced:
     days: list[date]
     # Angka yang diisi pada pengisian terakhir: stok tepat sebelum hari itu, kartunya sendiri ikut terhitung.
     entered: Decimal
+    # Stok awal periode yang menghasilkan angka itu tanpa mengubah stok sekarang: pergerakan di antaranya sudah dikeluarkan.
+    opening: Decimal
 
 
 def _misplaced_cards(outlet_ids: list[str], start: date):
@@ -170,21 +172,24 @@ def _misplaced_cards(outlet_ids: list[str], start: date):
 def misplaced(db: Session, outlet_id: str, start: date) -> list[Misplaced]:
     """Stok awal yang tercatat di dalam periode berjalan, bukan di batas awalnya; urut nama bahan."""
     rows = db.execute(
-        select(IngredientCard.ingredient_id, IngredientCard.business_day).where(_misplaced_cards([outlet_id], start)).order_by(IngredientCard.ingredient_id, IngredientCard.business_day)
+        select(IngredientCard.ingredient_id, IngredientCard.business_day, IngredientCard.qty).where(_misplaced_cards([outlet_id], start)).order_by(IngredientCard.ingredient_id, IngredientCard.business_day)
     ).all()
     days: dict[str, list[date]] = {}
-    for ingredient_id, day in rows:
+    corrections: dict[str, Decimal] = {}
+    for ingredient_id, day, qty in rows:
         # Kartu dicap sedetik sebelum hari yang diisi, jadi hari bisnisnya sehari sebelum hari itu.
         days.setdefault(ingredient_id, []).append(day + timedelta(days=1))
+        corrections[ingredient_id] = corrections.get(ingredient_id, Decimal(0)) + decimal_of(qty)
     if not days:
         return []
     last_days = {filled[-1] for filled in days.values()}
     befores = {day: stock_balances.balances_before(db, outlet_id, day) for day in last_days}
+    at_start = stock_balances.balances_before(db, outlet_id, start)
     ingredients = db.execute(
         select(Ingredient.id, Ingredient.name, Unit.name).outerjoin(Unit, Unit.id == Ingredient.unit_id).where(Ingredient.id.in_(list(days))).order_by(Ingredient.name, Ingredient.id)
     ).all()
     return [
-        Misplaced(ingredient_id, name, unit, days[ingredient_id], befores[days[ingredient_id][-1]].get(ingredient_id, Decimal(0)))
+        Misplaced(ingredient_id, name, unit, days[ingredient_id], befores[days[ingredient_id][-1]].get(ingredient_id, Decimal(0)), at_start.get(ingredient_id, Decimal(0)) + corrections[ingredient_id])
         for ingredient_id, name, unit in ingredients
     ]
 
@@ -205,7 +210,7 @@ def misplaced_counts(db: Session, outlet_ids: list[str]) -> dict[str, tuple[date
 
 
 def settle_misplaced(db: Session, user: User, outlet_id: str) -> int:
-    """Menjadikan angka yang diisi untuk hari yang salah sebagai stok awal periode berjalan, lalu kartu yang salah hari dihapus; semua bahan dalam satu transaksi.
+    """Memindahkan koreksi dari hari yang salah ke stok awal periode tanpa mengubah stok sekarang; semua bahan dalam satu transaksi.
 
     Mengembalikan jumlah bahan yang dibenahi; panggilan ulang tidak mengubah apa pun."""
     start = running_start(db, outlet_id)
@@ -221,7 +226,7 @@ def settle_misplaced(db: Session, user: User, outlet_id: str) -> int:
         .execution_options(synchronize_session=False)
     )
     for item in found:
-        _set(db, user, outlet_id, item.ingredient_id, item.entered, start)
+        _set(db, user, outlet_id, item.ingredient_id, item.opening, start)
     db.commit()
     return len(found)
 

@@ -102,5 +102,15 @@ export const ingredientText = {
 	loadingList: 'Memuat...',
 	indirect: 'Bahan tidak langsung',
 	indirectHint: 'Tidak berkurang lewat resep; pemakaiannya dicatat manual di Bahan Tidak Langsung.',
-	indirectBadge: 'Tidak langsung'
+	indirectBadge: 'Tidak langsung',
+	historyTitle: 'Riwayat stok',
+	historyDescription: 'Semua stok masuk dan keluar bahan ini, terbaru di atas.',
+	historyEmpty: 'Belum ada pergerakan stok untuk bahan ini.',
+	historyFailed: 'Riwayat stok belum bisa dimuat. Periksa koneksi, lalu coba lagi.',
+	historyRetry: 'Coba lagi',
+	historyKind: 'Jenis',
+	historySale: 'Terjual',
+	historyCount: 'Stok opname',
+	historyOpening: 'Stok awal',
+	historyKinds: { masuk: 'Barang masuk', keluar: 'Pemakaian', rusak: 'Rusak', rnd: 'RnD', penyesuaian: 'Penyesuaian' }
 } as const;

@@ -128,17 +128,14 @@ def running_starts(db: Session, outlet_ids: list[str]) -> dict[str, date]:
 
 
 class OpenState(StrEnum):
-    # Pergerakan sebelum periode yang harus ditutup; ikut menjadi stok awal periode itu.
-    OPENING = "opening"
-    TO_CLOSE = "to_close"
     RUNNING = "running"
-    # Seperti OPENING, tetapi penutupan yang menampungnya sudah terjadi; tampil di antara riwayat yang sudah ditutup.
+    # Waktu sebelum atau di sela penutupan yang sudah ditampung penutupan sesudahnya; tampil di antara riwayat yang sudah ditutup.
     ABSORBED = "absorbed"
 
 
 @dataclass(frozen=True)
 class OpenPiece:
-    """Bagian waktu yang belum ditutup, dipotong menurut periode cabang; end kosong berarti sampai hari ini."""
+    """Satu bagian waktu di riwayat opname; end kosong berarti sampai hari ini."""
 
     start: date
     end: date | None
@@ -147,40 +144,14 @@ class OpenPiece:
     period_end: date
 
 
-def _closing_range(periods: list[branch_periods.Period], last_end: date | None, now: date, first_movement: date | None = None) -> tuple[date, date]:
-    """Periode cabang terakhir yang sudah selesai dan belum ditutup; bila tidak ada, periode berjalan sampai hari ini.
-
-    Cabang yang belum pernah menutup periode mulai dari hari pergerakan stok pertamanya (sama dengan stok awal periode berjalan), bukan dari awal periode kalender.
-    """
-    ended = next((period for period in periods if period.end < now and (last_end is None or period.end > last_end) and (first_movement is None or period.end >= first_movement)), None)
-    if ended is not None:
-        start = ended.start if last_end is None or ended.start > last_end else last_end + timedelta(days=1)
-        return max(start, first_movement) if first_movement else start, ended.end
-    running = next((period for period in periods if period.start <= now <= period.end), None)
-    start = running.start if running else now
-    if last_end is not None and start <= last_end:
-        start = last_end + timedelta(days=1)
-    if first_movement is not None:
-        start = max(start, first_movement)
-    return start, max(start, now)
-
-
-def _last_ends(db: Session, outlet_ids: list[str]) -> dict[str, date]:
-    if not outlet_ids:
-        return {}
-    return dict(db.execute(select(IngredientCount.outlet_id, func.max(IngredientCount.period_end)).where(IngredientCount.outlet_id.in_(outlet_ids)).group_by(IngredientCount.outlet_id)).all())
-
-
 def closing_period(db: Session, outlet_id: str) -> tuple[date, date]:
-    """Periode yang semestinya ditutup sekarang, dengan pergerakan sebelumnya menjadi stok awalnya; satu aturan untuk web dan pengajuan tablet."""
-    outlet = db.get(Outlet, outlet_id)
-    if outlet is None:
+    """Opname boleh kapan saja: mencakup semua yang belum ditutup sampai hari ini; satu aturan untuk web, tablet, dan pengajuan."""
+    if db.get(Outlet, outlet_id) is None:
         raise DomainError(messages.OUTLET_NOT_FOUND, status=NOT_FOUND)
     now = today()
-    periods = branch_periods.listing(db, [outlet], now).get(outlet_id, [])
-    last_end = _last_ends(db, [outlet_id]).get(outlet_id)
-    first_movement = running_starts(db, [outlet_id]).get(outlet_id) if last_end is None else None
-    return _closing_range(periods, last_end, now, first_movement)
+    # Cabang yang sudah menutup sampai hari ini baru punya periode lagi mulai besok.
+    start = running_starts(db, [outlet_id]).get(outlet_id) or now + timedelta(days=1)
+    return start, max(start, now)
 
 
 def _split(start: date, end: date, periods: list[branch_periods.Period], state: OpenState) -> list[OpenPiece]:
@@ -229,31 +200,17 @@ def absorbed_pieces(db: Session, outlets: list[Outlet]) -> dict[str, list[OpenPi
 
 
 def open_pieces(db: Session, outlets: list[Outlet]) -> dict[str, list[OpenPiece]]:
-    """Waktu yang belum ditutup per cabang, terbaru di atas: periode berjalan, periode yang harus ditutup, lalu bagian yang menjadi stok awalnya."""
+    """Waktu yang belum ditutup per cabang: satu periode berjalan sejak penutupan terakhir."""
     now = today()
-    ids = [outlet.id for outlet in outlets]
-    starts = running_starts(db, ids)
-    last_ends = _last_ends(db, ids)
+    starts = running_starts(db, [outlet.id for outlet in outlets])
     listed = branch_periods.listing(db, outlets, now)
     result: dict[str, list[OpenPiece]] = {}
     for outlet in outlets:
-        first = starts.get(outlet.id)
-        if first is None:
+        start = starts.get(outlet.id)
+        if start is None:
             continue
-        periods = listed.get(outlet.id, [])
-        close_start, close_end = _closing_range(periods, last_ends.get(outlet.id), now, first if last_ends.get(outlet.id) is None else None)
-        current = next((period for period in periods if period.start <= now <= period.end), None)
-        pieces: list[OpenPiece] = []
-        if close_end < now:
-            running_start = close_end + timedelta(days=1)
-            pieces.append(OpenPiece(running_start, None, OpenState.RUNNING, current.start if current else running_start, current.end if current else now))
-            closing = next((period for period in periods if period.start <= close_end <= period.end), None)
-            pieces.append(OpenPiece(close_start, close_end, OpenState.TO_CLOSE, closing.start if closing else close_start, closing.end if closing else close_end))
-        else:
-            pieces.append(OpenPiece(close_start, None, OpenState.RUNNING, current.start if current else close_start, current.end if current else now))
-        if first < close_start:
-            pieces.extend(reversed(_split(first, close_start - timedelta(days=1), periods, OpenState.OPENING)))
-        result[outlet.id] = pieces
+        current = next((period for period in listed.get(outlet.id, []) if period.start <= now <= period.end), None)
+        result[outlet.id] = [OpenPiece(start, None, OpenState.RUNNING, current.start if current else start, current.end if current else now)]
     return result
 
 

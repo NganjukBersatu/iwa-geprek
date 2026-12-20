@@ -23,16 +23,13 @@ for _name in MODELS_OUTSIDE_PACKAGE:
     importlib.import_module(_name)
 
 VERSION_TABLE = "alembic_version_v2"
-# Migrasi skema demo menyimpan posisinya di skema itu sendiri (diberikan pemanggil), supaya tidak pernah terbaca dari tabel versi data asli.
-VERSION_TABLE_SCHEMA = context.config.attributes.get("version_table_schema")
 
 config = context.config
 
 # DATABASE_URL is the single source of truth; the url in alembic.ini would go stale.
 config.set_main_option("sqlalchemy.url", settings.database_url)
 
-# Pemanggil di dalam server (penyiapan mode demo) mempertahankan logging aplikasinya; fileConfig akan membungkam semua logger yang sudah ada.
-if config.config_file_name is not None and not config.attributes.get("keep_logging"):
+if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
@@ -46,7 +43,6 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         version_table=VERSION_TABLE,
-        version_table_schema=VERSION_TABLE_SCHEMA,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -57,7 +53,7 @@ def run_migrations_online() -> None:
     # the caller's transaction, which decides commit or rollback after checking the result. Alembic does not commit a transaction it does not own.
     borrowed = config.attributes.get("connection")
     if borrowed is not None:
-        context.configure(connection=borrowed, target_metadata=target_metadata, version_table=VERSION_TABLE, version_table_schema=VERSION_TABLE_SCHEMA)
+        context.configure(connection=borrowed, target_metadata=target_metadata, version_table=VERSION_TABLE)
         with context.begin_transaction():
             context.run_migrations()
         return
@@ -68,7 +64,7 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata, version_table=VERSION_TABLE, version_table_schema=VERSION_TABLE_SCHEMA)
+        context.configure(connection=connection, target_metadata=target_metadata, version_table=VERSION_TABLE)
         with context.begin_transaction():
             context.run_migrations()
 

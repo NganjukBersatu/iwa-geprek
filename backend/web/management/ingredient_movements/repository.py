@@ -31,11 +31,13 @@ SORTING = SqlSorting(
 
 
 def page_of(
-    db: Session, start: date, end: date, outlet_id: str | None, kind: str | None, search: str | None, sort: str | None, page: int, size: int
+    db: Session, start: date, end: date, outlet_id: str | None, kind: str | None, search: str | None, sort: str | None, page: int, size: int, ingredient_id: str | None = None
 ) -> tuple[list[tuple[IngredientCard, str | None, str | None, Decimal | None]], int, int, int]:
     filters = [
         *ingredient_cards_in(start, end, outlet_id),
     ]
+    if ingredient_id:
+        filters.append(IngredientCard.ingredient_id == ingredient_id)
     if kind == USE_KIND:
         filters.append(manual_use_clause())
     elif kind:

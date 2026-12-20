@@ -76,7 +76,7 @@ END $$ LANGUAGE plpgsql
 
 COUNT_CHECK = """
 DO $$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'check_cash_sessions_cash_count_array') THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE connamespace = current_schema()::regnamespace AND conname = 'check_cash_sessions_cash_count_array') THEN
         ALTER TABLE cash_sessions ADD CONSTRAINT check_cash_sessions_cash_count_array CHECK (jsonb_typeof(cash_count) = 'array') NOT VALID;
     END IF;
 END $$

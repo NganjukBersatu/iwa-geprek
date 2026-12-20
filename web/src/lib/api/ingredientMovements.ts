@@ -4,7 +4,7 @@ import type { IngredientMovement, IngredientMovementPage, IngredientMovementUpda
 
 const BASE = '/web/management/ingredient-movements';
 
-export type IngredientMovementParams = SortParam & { kind?: string; start?: string; end?: string; search?: string; page?: number; size?: number };
+export type IngredientMovementParams = SortParam & { kind?: string; ingredient_id?: string; start?: string; end?: string; search?: string; page?: number; size?: number };
 
 export const ingredientMovementsApi = {
 	list: (params: IngredientMovementParams): Promise<IngredientMovementPage> => request(`${BASE}?${toQuery(params)}`),

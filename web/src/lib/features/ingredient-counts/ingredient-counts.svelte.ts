@@ -1,4 +1,6 @@
 import { controlText } from '$lib/text/controls';
+import { format } from '$lib/text/format';
+import { formatNumber } from '$lib/format/currency';
 import { api } from '$lib/api';
 import { userMessage } from '$lib/api/user-message';
 import type { Ingredient, IngredientCount, IngredientCountRequest, IngredientCountRunning, IngredientOpeningStatus, MisplacedOpenings, StockReport } from '$lib/api/types';
@@ -13,14 +15,11 @@ import { collectPages } from '../manage/collect';
 import { ManageState } from '../manage/manage.svelte';
 import { reportPresets } from '../report/filters';
 import { branchList } from '$lib/stores/branch';
-import { memoryKey, recall, remember } from '$lib/stores/memory';
 import { ListSort, sortKeys } from '$lib/components/table/list-sort.svelte';
 import { historyColumns, sheetColumns, type CountHistoryRow } from './columns';
 import { termText } from '$lib/text/terms';
 import { ingredientCountText } from '$lib/text/ingredient-counts';
 
-const GUIDE_ID = 'tutup-periode';
-const GUIDE_SEEN = 'dilihat';
 /** Typing is saved as a draft this long after the last keystroke, so a closed screen or a dead tablet loses at most a moment of it. */
 const DRAFT_DELAY_MILLIS = 700;
 
@@ -63,7 +62,6 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 	ingredients = $state<Ingredient[]>([]);
 	/** Sesi kasir yang masih berjalan sampai tanggal akhir lembar; null selama lembar belum terbuka. */
 	openSessions = $state<number | null>(null);
-	guideOpen = $state(recall(memoryKey.guide(GUIDE_ID)) !== GUIDE_SEEN);
 
 	/** Bahan di lembar yang stok awal periodenya belum diisi, sehingga Stok Akhir dan Selisihnya dihitung dari 0. */
 	get missingOpening(): ReadonlySet<string> {
@@ -323,15 +321,11 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 		await this.refresh();
 	}
 
-	/** Panduan tampil sendiri sekali per akun; setelah disembunyikan, hanya dibuka lewat tombol Panduan. */
-	showGuide(open: boolean): void {
-		this.guideOpen = open;
-		if (!open) remember(memoryKey.guide(GUIDE_ID), GUIDE_SEEN);
-	}
-
 	private async pickClosingPeriod(branchId: string): Promise<void> {
 		try {
-			this.filters.set('rentang', await this.branchPeriod(branchId));
+			const next = await this.branchPeriod(branchId);
+			// Sesudah opname hari ini, periode berikutnya baru mulai besok, jadi belum ada lembar yang bisa dipilih.
+			this.filters.set('rentang', next.from > todayIso() ? null : next);
 		} catch {
 			// Filter tetap seperti sebelumnya; pengguna masih bisa memilih periode lewat Filter.
 		}
@@ -354,6 +348,23 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 		}
 	}
 
+	/** Peringatan supaya stok yang sama tidak tercatat dua kali; kosong berarti aman. */
+	async openingWarning(rows: Record<string, string | number>[], outletId: string): Promise<string> {
+		const { start, missing_ids } = await api.ingredientCounts.openingStatus(outletId);
+		const end = start > todayIso() ? start : todayIso();
+		const report = await api.ingredientCounts.sheet(outletId, { start, end });
+		const chosen = new Set(rows.map((row) => String(row.ingredient_id)));
+		const lines = report.rows.filter((line) => chosen.has(line.ingredient_id));
+		const filled = lines.filter((line) => !missing_ids.includes(line.ingredient_id)).map((line) => line.name);
+		const received = lines.filter((line) => Number(line.purchased) > 0).map((line) => `${line.name} (${formatNumber(line.purchased)} ${line.unit})`);
+		return [
+			filled.length ? format(ingredientCountText.openingAlreadyFilled, { names: filled.join(', ') }) : '',
+			received.length ? format(ingredientCountText.openingHasReceipts, { names: received.join(', ') }) : ''
+		]
+			.filter(Boolean)
+			.join(' ');
+	}
+
 	async createOpening(rows: Record<string, string | number>[], outletId: string) {
 		// Tanggal mulai selalu hari pertama periode berjalan cabang itu; server menolak tanggal lain.
 		const { start } = await api.ingredientCounts.openingStatus(outletId);
@@ -363,16 +374,15 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 		return result;
 	}
 
-	/** Membuka lembar bagian yang belum ditutup; bagian stok awal membuka periode yang harus ditutup karena ikut di sana. */
+	/** Membuka lembar periode yang sedang berjalan. */
 	openRunning(period: CountHistoryRow): Promise<void> {
-		const target = period.state === 'opening' ? (this.historyRows.find((row) => row.outlet_id === period.outlet_id && row.state === 'to_close') ?? period) : period;
 		this.counted = {};
 		this.dirty.clear();
 		this.draftBranch = '';
 		this.draftSavedAt = '';
-		this.sheetBranch = target.outlet_id;
-		this.filters.set('cabang', target.outlet_id);
-		this.filters.set('rentang', { from: target.start, to: target.end ?? todayIso() });
+		this.sheetBranch = period.outlet_id;
+		this.filters.set('cabang', period.outlet_id);
+		this.filters.set('rentang', { from: period.start, to: period.end ?? todayIso() });
 		return this.load(true);
 	}
 

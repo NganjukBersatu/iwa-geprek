@@ -5,21 +5,17 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core import cache, money_trail, query_budget, search
-from app.core.demo import state as demo_state
 from app.core.settings import settings
 
 POOL_SIZE = 3
 POOL_OVERFLOW = 2
 
 
-# Proses seed pembangun snapshot demo hanya melihat skema bangunnya, sehingga tidak pernah menulis ke data asli.
-SEED_CONNECT_ARGS = {"options": f"-c search_path={settings.seed_schema},public"} if settings.seed_schema else {}
-engine = create_engine(settings.database_url, pool_pre_ping=True, pool_size=POOL_SIZE, max_overflow=POOL_OVERFLOW, connect_args=SEED_CONNECT_ARGS)
+engine = create_engine(settings.database_url, pool_pre_ping=True, pool_size=POOL_SIZE, max_overflow=POOL_OVERFLOW)
 query_budget.install(engine)
 search.install(engine)
 cache.install(engine)
 money_trail.install(engine)
-demo_state.install(engine)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 

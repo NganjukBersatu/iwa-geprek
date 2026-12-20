@@ -16,6 +16,7 @@
 	import RecordDetailView from '../../record-detail/components/RecordDetailView.svelte';
 	import { RecordDetailState } from '../../record-detail/record-detail.svelte';
 	import { stockBadge } from '../stock-level';
+	import IngredientHistory from './IngredientHistory.svelte';
 	import IngredientForm from './IngredientForm.svelte';
 	import LinkDialog from './LinkDialog.svelte';
 	import { termText } from '$lib/text/terms';
@@ -167,6 +168,7 @@
 				</Card>
 			</div>
 		</div>
+		{#key ingredient.id}<IngredientHistory id={ingredient.id} balance={ingredient.balance} />{/key}
 	{/snippet}
 	{#snippet form(props)}
 		<IngredientForm

@@ -26,7 +26,7 @@ DEFAULT_FOR_NEW_ROLE: frozenset[str] = frozenset(
     if permission.default_for_new_role
 )
 
-# Izin minimum peran Kasir: dicentang tombol contoh di form peran dan dipakai peran kasir data demo.
+# Izin minimum peran Kasir: dicentang tombol contoh di form peran.
 CASHIER_EXAMPLE: frozenset[str] = frozenset(
     permission.key
     for group in GROUPS

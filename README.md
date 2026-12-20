@@ -130,13 +130,6 @@ Logo, ikon, splash, foto layar masuk, dan logo struk juga milik klien; daftar le
 
 Setelah mengubah versi APK atau PWA, jalankan `npm run generate` di `web/` supaya halaman Unduhan ikut berubah.
 
-## Data demo untuk presentasi
-Data demo tinggal di skema `demo` pada database yang sama dan terpisah penuh dari data asli. Isinya (cabang, menu beserta foto, bahan, resep, pengeluaran, jam sesi kas) diambil dari `backend/scripts/demo_catalog.json` milik klien, lalu dilengkapi penjualan, stok, absensi, jadwal, dan tugas contoh, dan disimpan di `backend/demo/snapshot.json.gz`.
-
-1. Tombol "Coba mode demo" tampil di layar masuk web admin selama `DEMO_ENABLED=true` (bawaan). Satu tekan menyiapkan seluruh data demo dari snapshot.
-2. Setelah `demo_catalog.json` atau migrasi berubah, bangun ulang snapshot dengan `python scripts/demo_snapshot.py`.
-3. Setelah presentasi, set `DEMO_ENABLED=false` supaya tombolnya hilang.
-
 ## Keamanan
 - Jangan pernah menyimpan `.env` atau kredensial di repositori; hanya `backend/.env.example` yang boleh.
 - Kata sandi hanya disimpan sebagai hash bcrypt.

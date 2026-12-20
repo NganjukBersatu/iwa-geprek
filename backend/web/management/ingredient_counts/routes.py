@@ -63,7 +63,7 @@ def running_counts(
     db: Session = Depends(get_db),
     _: User = Depends(require_permission(PERMISSION_VIEW)),
 ):
-    """Waktu yang belum ditutup per cabang dipotong menurut periode cabang, ditambah bagian yang sudah masuk stok awal sebuah penutupan; tidak di-cache karena berubah begitu periode ditutup."""
+    """Periode berjalan per cabang, ditambah bagian yang sudah masuk stok awal sebuah penutupan; tidak di-cache karena berubah begitu periode ditutup."""
     branches = outlets_in_scope(db, outlet_id)
     pieces = counts.open_pieces(db, branches)
     absorbed = counts.absorbed_pieces(db, branches)
@@ -72,8 +72,8 @@ def running_counts(
     rows: list[RunningCountOut] = []
     for branch in branches:
         own = pieces.get(branch.id, [])
-        # Pengajuan tablet menyangkut periode yang ditutup berikutnya: baris Perlu ditutup, atau baris berjalan bila tidak ada.
-        asks = next((piece for piece in own if piece.state == counts.OpenState.TO_CLOSE), own[0] if own else None)
+        # Pengajuan tablet menyangkut periode berjalan, yaitu yang ditutup berikutnya.
+        asks = own[0] if own else None
         rows.extend(
             RunningCountOut(
                 outlet_id=branch.id,
@@ -130,7 +130,7 @@ def opening_status(
 def misplaced_openings(outlet_id: str = Depends(writable_outlet_id), db: Session = Depends(get_db), _: User = Depends(require_permission(PERMISSION_COUNT))):
     """Not cached: it changes as soon as an opening stock is filled or settled."""
     start = openings.running_start(db, outlet_id)
-    items = [MisplacedOpeningOut(ingredient_id=item.ingredient_id, name=item.name, unit=item.unit, days=item.days, entered=item.entered) for item in openings.misplaced(db, outlet_id, start)]
+    items = [MisplacedOpeningOut(ingredient_id=item.ingredient_id, name=item.name, unit=item.unit, days=item.days, entered=item.entered, opening=item.opening) for item in openings.misplaced(db, outlet_id, start)]
     return MisplacedOpeningsOut(start=start, items=items)
 
 

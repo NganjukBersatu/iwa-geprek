@@ -41,7 +41,6 @@ import id.kongstudio.cafe.feature.permission.PermissionPurpose
 import id.kongstudio.cafe.feature.printer.ThermalPrinters
 import id.kongstudio.cafe.feature.update.AppUpdate
 import id.kongstudio.cafe.feature.update.UpdateGate
-import id.kongstudio.cafe.feature.demo.DemoMode
 import id.kongstudio.cafe.offline.OfflineStore
 import id.kongstudio.cafe.ui.component.splashscreen.SplashScreen
 import id.kongstudio.cafe.ui.theme.AppTheme
@@ -77,7 +76,6 @@ fun App(
         val current = session
         val installed = appVersionName()
         val update = remember { AppUpdate(installed) }
-        val demo = remember { DemoMode() }
         // Token yang dinyatakan server tidak berlaku lagi; gerbang pasang ulang hanya tampil bila itu token yang sedang dipakai, supaya jawaban basi dari token lama tidak menutup perangkat yang baru dipasang.
         val unpaired = remember { MutableStateFlow<String?>(null) }
         val rejectedToken by unpaired.collectAsState()
@@ -85,7 +83,6 @@ fun App(
             createApiClient(
                 appVersion = installed,
                 onUpgradeRequired = update::refused,
-                onDemoMode = demo::observe,
                 onDeviceLayout = { code ->
                     layout.observe(code)
                     layoutScope.launch { deviceModeStore.saveLayout(code) }
@@ -162,7 +159,6 @@ fun App(
                                 scope.launch { device = deviceModeStore.load() }
                             },
                             onSessionOpen = update::sessionOpen,
-                            demo = demo,
                         )
                     }
                     val held = device

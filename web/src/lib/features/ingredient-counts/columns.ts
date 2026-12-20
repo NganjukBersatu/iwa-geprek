@@ -29,13 +29,11 @@ export const sheetColumns: Column<StockRow>[] = [
 
 export const SOURCE_LABELS: Record<string, string> = { web: ingredientCountText.sourceWeb, tablet: ingredientCountText.sourceTablet };
 
-/** Keadaan satu baris riwayat: bagian yang menjadi stok awal, periode yang harus ditutup, periode berjalan, atau sudah ditutup. */
-export type HistoryState = 'opening' | 'absorbed' | 'to_close' | 'running' | 'closed';
+/** Keadaan satu baris riwayat: periode berjalan, bagian yang ditampung penutupan sesudahnya, atau sudah ditutup. */
+export type HistoryState = 'absorbed' | 'running' | 'closed';
 
-export const HISTORY_TONES: Record<HistoryState, 'neutral' | 'warning' | 'success' | 'info'> = {
-	opening: 'info',
+export const HISTORY_TONES: Record<HistoryState, 'neutral' | 'success'> = {
 	absorbed: 'neutral',
-	to_close: 'warning',
 	running: 'success',
 	closed: 'neutral'
 };

@@ -26,6 +26,8 @@
 		hint = '',
 		columns,
 		submit,
+		check,
+		confirmLabel = '',
 		submitLabel = controlText.saveAll,
 		initialRows = 5,
 		withBranch = false,
@@ -40,6 +42,9 @@
 		/** The branch the rows are saved to: the one chosen in the dialog when `withBranch` is set, otherwise an empty text. */
 		submit: (rows: Record<string, string | number>[], outletId: string) => Promise<BulkResult>;
 		submitLabel?: string;
+		/** Peringatan sebelum menyimpan; teks kosong berarti langsung disimpan, selain itu pengguna harus menekan sekali lagi. */
+		check?: (rows: Record<string, string | number>[], outletId: string) => Promise<string>;
+		confirmLabel?: string;
 		initialRows?: number;
 		/** Rows that belong to one branch ask which one; the options of the columns follow it through `onbranch`. */
 		withBranch?: boolean;
@@ -61,6 +66,7 @@
 	let sending = $state(false);
 	let error = $state('');
 	let summary = $state('');
+	let warning = $state('');
 
 	const parent = $derived(pageAt(page.url.pathname));
 	const trail = $derived([...(parent ? [{ label: parent.label, href: parent.path }] : []), { label: title }]);
@@ -153,6 +159,13 @@
 
 		sending = true;
 		try {
+			const found = check ? await check(sent.map(payload), outletId) : '';
+			// Peringatan yang sama persis berarti sudah dibaca; isian yang berubah diperingatkan lagi.
+			if (found && found !== warning) {
+				warning = found;
+				return;
+			}
+			warning = '';
 			const result = await submit(sent.map(payload), outletId);
 			const failed = new Set<number>();
 			for (const outcome of result.results) {
@@ -237,6 +250,9 @@
 		<p class="text-xs text-slate-500">{format(controlText.rowsFilled, { count: filled })}</p>
 	</div>
 
+	{#if warning}
+		<div class="mt-3" role="alert"><Banner tone="warning" icon="alert-triangle">{warning}</Banner></div>
+	{/if}
 	{#if error}
 		<div class="mt-3"><Banner tone="danger" icon="alert-triangle">{error}</Banner></div>
 	{/if}
@@ -246,7 +262,7 @@
 {/snippet}
 
 {#snippet actions()}
-	<SaveButton label={submitLabel} busy={sending} disabled={filled === 0} onclick={() => void save()} />
+	<SaveButton label={warning ? confirmLabel || submitLabel : submitLabel} busy={sending} disabled={filled === 0} onclick={() => void save()} />
 	<Button label={actionText.close} disabled={sending} onclick={onclose} />
 {/snippet}
 
@@ -260,7 +276,7 @@
 
 		{#snippet footer()}
 			<Button label={actionText.close} disabled={sending} onclick={onclose} />
-			<SaveButton label={submitLabel} busy={sending} disabled={filled === 0} onclick={() => void save()} />
+			<SaveButton label={warning ? confirmLabel || submitLabel : submitLabel} busy={sending} disabled={filled === 0} onclick={() => void save()} />
 		{/snippet}
 	</Modal>
 {/if}

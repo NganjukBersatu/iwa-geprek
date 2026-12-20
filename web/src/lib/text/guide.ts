@@ -1,9 +1,23 @@
 import type { PAGES } from '$lib/nav/pages';
 
 /** `target` adalah awal tulisan tombol yang disorot; tanpa itu yang disorot judul halaman. */
+/** `selector` menyorot elemen bertanda (tombol di dalamnya bila hanya satu), dan `advance` memajukan tur saat tombol itu ditekan. */
 /** `form` membuka halaman isian milik halaman itu, bukan daftarnya. */
-export type GuideItem = { page: keyof typeof PAGES; title: string; body: string; target?: string; form?: 'receipt' };
+export type GuideItem = { page: keyof typeof PAGES; title: string; body: string; target?: string; form?: 'receipt'; selector?: string; advance?: boolean };
 export type GuideStage = { title: string; description: string; items: GuideItem[] };
+
+/** Dipakai tombol Panduan di halaman Stok Opname dan halaman Panduan. */
+export const opnameStage: GuideStage = {
+	title: 'Stok opname',
+	description: 'Dari membuka sampai menutup periode, ditunjukkan langsung di tombolnya.',
+	items: [
+		{ page: 'ingredientCounts', selector: '[data-tour="opname-1"]', advance: true, title: 'Buka opname', body: 'Tekan Mulai opname. Cakupannya sejak penutupan terakhir sampai hari ini. Bila sudah terbuka, tekan Berikutnya.' },
+		{ page: 'ingredientCounts', selector: '[data-tour="opname-2"]', advance: true, title: 'Isi stok awal', body: 'Masukkan jumlah bahan di awal periode. Bila sudah tercentang, tekan Berikutnya.' },
+		{ page: 'ingredientCounts', selector: '[data-tour="opname-3"]', title: 'Tutup sesi kasir', body: 'Semua sesi kasir harus sudah ditutup di perangkat kasir. Bila sudah tercentang, tekan Berikutnya.' },
+		{ page: 'ingredientCounts', selector: '[data-counted]', title: 'Isi jumlah fisik', body: 'Ketik hasil hitungan di kolom ini untuk setiap bahan yang dihitung, lalu tekan Berikutnya.' },
+		{ page: 'ingredientCounts', target: 'Tutup periode', advance: true, title: 'Tutup periode', body: 'Tekan setelah penjualan hari ini selesai, lalu periksa konfirmasinya. Semua bahan kembali 0.' }
+	]
+};
 
 const stages: GuideStage[] = [
 	{
@@ -46,6 +60,7 @@ const stages: GuideStage[] = [
 			{ page: 'ingredientReceipts', form: 'receipt', target: 'Tambah supplier', title: 'Beberapa supplier sekaligus', body: 'Bila satu bahan dibeli dari beberapa supplier dengan harga berbeda, tekan Tambah supplier. Harga rata-ratanya dihitung otomatis.' }
 		]
 	},
+	opnameStage,
 	{
 		title: 'Operasional harian',
 		description: 'Diperiksa setiap hari setelah toko berjalan.',

@@ -11,7 +11,7 @@ from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.sql.expression import FunctionElement
 
 def trigram_opclass(bind: Connection) -> str:
-    """gin_trgm_ops dengan skema pemilik ekstensinya, supaya indeks trigram bisa dibuat dari skema mana pun, termasuk skema demo yang hanya melihat dirinya."""
+    """gin_trgm_ops dengan skema pemilik ekstensinya, supaya indeks trigram bisa dibuat dari skema mana pun, termasuk skema lain yang hanya melihat dirinya."""
     schema = bind.scalar(text("SELECT quote_ident(n.nspname) FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace WHERE e.extname = 'pg_trgm'"))
     if schema is None:
         raise RuntimeError("Ekstensi pg_trgm belum terpasang; migrasi d4f6a8c0e215 memasangnya.")
