@@ -3,7 +3,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import logging
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException, Query, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -13,12 +13,13 @@ from sqlalchemy.orm import InstrumentedAttribute, Session
 
 from app.core import live, messages, money_trail
 from app.core.clock import as_aware, now
-from app.core.database import get_db
+from app.core.database import SessionLocal, get_db
 from app.core.brand import JWT_AUDIENCE, JWT_ISSUER, SESSION_COOKIE
 from app.core.errors import CodedHTTPException
 from app.core.security import hash_token
 from app.core.settings import settings
 from app.core.devices import device_layout
+from app.models.cash_session import CashSession, CashSessionStatus
 from app.models.device import REGISTERED, Device
 from app.models.login_session import LoginSession
 from app.models.outlet import Outlet
@@ -43,11 +44,16 @@ CHANNEL_REMEMBERED = "remembered"
 DEVICE_LABEL_LENGTH = 160
 # Ended sessions are kept this long as a record of who signed in from where, then removed at that person's next sign-in.
 ENDED_SESSION_DAYS = 30
+# Nama masuk tablet lewat pindai QR di daftar sesi.
+TABLET_DEVICE_LABEL = "Perangkat (pindai QR)"
+# Tablet tidak dibatasi waktu selama sesi kas terbuka, dan kembali ke QR sekian lama sesudah sesi kas ditutup.
+TABLET_AFTER_CLOSE = timedelta(hours=8)
+NO_TIME_LIMIT = datetime(9999, 1, 1, tzinfo=timezone.utc)
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 OWN_SITE = frozenset({"same-origin", "none"})
 
 
-def start_session(db: Session, user: User, channel: str, device_label: str | None) -> tuple[str, int]:
+def start_session(db: Session, user: User, channel: str, device_label: str | None, tablet: bool = False) -> tuple[str, int]:
     """Commits a new sign-in and returns its token and lifetime in seconds; permissions stay out of the token, so a changed role applies at once."""
     started = now()
     remembered = channel == CHANNEL_REMEMBERED
@@ -55,9 +61,19 @@ def start_session(db: Session, user: User, channel: str, device_label: str | Non
     db.execute(
         delete(LoginSession).where(
             LoginSession.user_id == user.id,
-            LoginSession.expires_at < started - timedelta(days=ENDED_SESSION_DAYS),
+            or_(
+                LoginSession.expires_at < started - timedelta(days=ENDED_SESSION_DAYS),
+                LoginSession.revoked_at < started - timedelta(days=ENDED_SESSION_DAYS),
+            ),
         )
     )
+    expires_at = token_expires_at = started + lifetime
+    if tablet:
+        # Batas tablet berubah mengikuti sesi kas, jadi yang menentukan hanya baris sesi di database, bukan isi token.
+        token_expires_at = NO_TIME_LIMIT
+        register = select(CashSession.id).where(CashSession.cashier_id == user.id, CashSession.status == CashSessionStatus.OPEN).limit(1)
+        if db.scalar(register) is not None:
+            expires_at = NO_TIME_LIMIT
     session_secret = secrets.token_urlsafe(SESSION_ID_BYTES)
     session = LoginSession(
         id=hash_token(session_secret),
@@ -66,7 +82,7 @@ def start_session(db: Session, user: User, channel: str, device_label: str | Non
         device_label=(device_label or "")[:DEVICE_LABEL_LENGTH] or None,
         created_at=started,
         last_seen_at=started,
-        expires_at=started + lifetime,
+        expires_at=expires_at,
     )
     db.add(session)
     db.commit()
@@ -77,10 +93,35 @@ def start_session(db: Session, user: User, channel: str, device_label: str | Non
         "aud": JWT_AUDIENCE,
         "username": user.username,
         "role_id": user.role_id,
-        "exp": session.expires_at,
+        "exp": token_expires_at,
     }
     token = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm, headers={"typ": JWT_TYPE})
     return token, int(lifetime.total_seconds())
+
+
+def limit_tablet_sessions(db: Session, user_id: str, expires_at: datetime) -> None:
+    """Moves the end of one person's running tablet sign-ins when their till opens or closes; the caller commits."""
+    db.execute(
+        update(LoginSession)
+        .where(
+            LoginSession.user_id == user_id,
+            LoginSession.channel == CHANNEL_BEARER,
+            LoginSession.device_label == TABLET_DEVICE_LABEL,
+            LoginSession.revoked_at.is_(None),
+            LoginSession.expires_at > now(),
+        )
+        .values(expires_at=expires_at)
+    )
+
+
+def _is_running(session: LoginSession | None) -> bool:
+    return session is not None and session.revoked_at is None and as_aware(session.expires_at) > now()
+
+
+def session_still_running(session_id: str) -> bool:
+    """For long-lived streams, which are only authenticated when they connect."""
+    with SessionLocal() as db:
+        return _is_running(db.get(LoginSession, session_id))
 
 
 def end_session(db: Session, session_id: str) -> None:
@@ -190,7 +231,7 @@ def current_user(
     if not user_id or not session_secret:
         raise _unauthorized()
     session = db.get(LoginSession, hash_token(session_secret))
-    if session is None or session.user_id != user_id or session.revoked_at is not None or as_aware(session.expires_at) <= now():
+    if not _is_running(session) or session.user_id != user_id:
         raise _unauthorized()
     # Every later use of the id (sign out, change of password) works with the stored hash, never with the secret.
     request.state.login_session_id = session.id

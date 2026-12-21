@@ -64,7 +64,7 @@
 			<Notice title={emptyText.ingredients.title} text={emptyText.ingredients.text}/>
 		{/if}
 	{:else}
-		<DataTable sort={ingredients.sort} {columns} rows={ingredients.items} rowKey={(row) => row.id} loading={ingredients.loading} selection={ingredients.selection} onopen={(row) => void goto(ingredientPath(row.id))}>
+		<DataTable sort={ingredients.sort} {columns} rows={ingredients.items} rowKey={(row) => row.id} loading={ingredients.loading} selection={ingredients.selection} trailing="saldo" onopen={(row) => void goto(ingredientPath(row.id))}>
 			{#snippet first(row)}
 				<span class="flex items-center gap-3">
 					{#if row.photo_url}
@@ -78,7 +78,7 @@
 			{/snippet}
 			{#snippet cell(row, column)}
 				{#if column.key === 'saldo'}
-					<span class="inline-flex flex-wrap items-center justify-end gap-1.5">
+					<span class="inline-flex flex-col items-end gap-1 tablet:flex-row tablet:flex-wrap tablet:items-center tablet:justify-end tablet:gap-1.5">
 						{column.value(row)}
 						{#if row.stock_level}
 							{@const stock = stockBadge(row.stock_level, true)}

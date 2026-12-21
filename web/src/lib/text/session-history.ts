@@ -33,7 +33,7 @@ export const sessionHistoryText = {
 	correctionReason: 'Alasan atau keterangan koreksi.',
 	listTitle: 'Riwayat sesi kasir',
 	listDescription: 'Setiap sesi kas beserta pendapatan, pengeluaran, dan selisih laci. Klik satu sesi untuk membuka rekonsiliasi, transaksi, dan pengeluarannya.',
-	searchPlaceholder: 'Cari nama kasir, username, kode shift, atau catatan...',
+	searchPlaceholder: 'Cari kasir, shift, atau catatan...',
 	search: 'Cari sesi kasir',
 	noSessions: 'Tidak ada sesi pada periode ini.',
 	cashRevenue: 'Pendapatan tunai',

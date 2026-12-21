@@ -33,9 +33,7 @@
 			{#snippet first(row)}
 				<span class="flex flex-wrap items-center gap-2">
 					<span>{row.name}</span>
-					{#if row.full_access}
-						<Badge tone="brand">{roleText.allPermissions}</Badge>
-					{:else if row.is_default}
+					{#if row.is_default && !row.full_access}
 						<Badge>{roleText.defaultBadge}</Badge>
 					{/if}
 				</span>

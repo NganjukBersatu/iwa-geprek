@@ -45,7 +45,7 @@
 	});
 </script>
 
-<div class="overflow-x-auto">
+<div class="relative overflow-x-auto">
 	<div use:dynamicStyle={{ 'min-width': `${minWidth}px` }}>
 		<Chart {options} {height} {label} />
 	</div>

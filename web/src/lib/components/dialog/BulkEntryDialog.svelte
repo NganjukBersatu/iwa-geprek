@@ -199,7 +199,7 @@
 		<RichText template={controlText.bulkEntryPasteHint} values={{ label: controlText.pasteFromSheets, hint: hint }} />
 	</p>
 
-	<div class="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+	<div class="relative mt-3 overflow-x-auto rounded-lg border border-slate-200">
 		<table class="w-full min-w-xl text-sm">
 			<thead class="bg-slate-50 text-left text-xs text-slate-500">
 				<tr>

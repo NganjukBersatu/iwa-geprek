@@ -81,7 +81,7 @@
 				</span>
 				<span class="flex flex-wrap gap-x-3 gap-y-1 pl-6 tablet:shrink-0 tablet:flex-col tablet:items-end tablet:pl-0">
 					{#each item.fixes.filter((fix) => access.opens(fix.screen)) as fix (fix.href)}
-						<a href={fix.href} class="text-xs font-semibold text-brand hover:underline">{fix.label}</a>
+						<a href={fix.href} class="-my-1.5 py-1.5 text-xs font-semibold text-brand hover:underline">{fix.label}</a>
 					{/each}
 				</span>
 			</li>

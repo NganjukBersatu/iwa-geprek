@@ -28,7 +28,7 @@ export const attendanceListText = {
 	noPhotoShown: 'Tidak ada foto',
 	viewMap: 'Lihat peta',
 	listTitle: 'Daftar absensi',
-	searchPlaceholder: 'Cari nama atau username...',
+	searchPlaceholder: 'Cari nama atau nama pengguna...',
 	search: 'Cari absensi',
 	noRecords: 'Belum ada catatan kehadiran.',
 	withPhoto: 'Ada foto absen',

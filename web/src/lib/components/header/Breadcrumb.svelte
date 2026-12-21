@@ -17,7 +17,7 @@
 					{#if last}
 						<span aria-current="page" class="truncate font-semibold text-brand-ink">{item.label}</span>
 					{:else if item.href}
-						<a href={item.href} class="truncate hover:text-brand hover:underline">{item.label}</a>
+						<a href={item.href} class="-my-1.5 truncate py-1.5 hover:text-brand hover:underline">{item.label}</a>
 					{:else}
 						<span class="truncate">{item.label}</span>
 					{/if}

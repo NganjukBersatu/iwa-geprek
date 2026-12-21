@@ -11,7 +11,7 @@
 	import { pageSize } from '$lib/components/pager/size.svelte';
 	import DataTable from '$lib/components/table/DataTable.svelte';
 	import { ingredientText } from '$lib/text/ingredients';
-	import { historyColumns } from '../history-columns';
+	import { historyColumns, historySummary } from '../history-columns';
 
 	// Saldo ikut menjadi pemicu muat ulang, supaya riwayat mengikuti pergerakan yang baru masuk.
 	let { id, balance }: { id: string; balance: unknown } = $props();
@@ -56,7 +56,7 @@
 	{:else if !loading && total === 0}
 		<Notice text={ingredientText.historyEmpty} />
 	{:else}
-		<DataTable columns={historyColumns} rows={items} rowKey={(row) => row.id} {loading} trailing="jumlah" />
+		<DataTable columns={historyColumns} rows={items} rowKey={(row) => row.id} {loading} trailing="jumlah" summary={historySummary} />
 		<div class="border-t border-slate-100 px-4 pb-4 tablet:px-5">
 			<Pager {page} {total} unit="catatan" disabled={loading} onchange={(next) => (page = next)} />
 		</div>

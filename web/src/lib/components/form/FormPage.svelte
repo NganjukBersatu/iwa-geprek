@@ -59,6 +59,6 @@
 	{/if}
 
 	{#if footer}
-		<div class="sticky bottom-0 z-10 -mx-4 flex {stacked || wide ? '' : 'max-w-6xl'} flex-row flex-wrap items-center gap-2 border-t border-slate-100 bg-white px-4 py-3 tablet:mx-0 tablet:rounded-xl tablet:border">{@render footer()}</div>
+		<div class="sticky bottom-0 z-10 -mx-3 flex {stacked || wide ? '' : 'max-w-6xl'} flex-row flex-wrap items-center gap-2 border-t border-slate-100 bg-white px-4 py-3 hp-besar:-mx-4 tablet:mx-0 tablet:rounded-xl tablet:border">{@render footer()}</div>
 	{/if}
 </div>

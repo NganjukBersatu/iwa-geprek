@@ -9,7 +9,7 @@
 {#if complete}
 	{formatRupiahOrDash(profit)}
 {:else}
-	<span class="inline-flex flex-wrap items-center justify-end gap-1.5" title={categoryReportText.partialCostHint}>
+	<span class="inline-flex flex-wrap items-center gap-1.5 tablet:justify-end" title={categoryReportText.partialCostHint}>
 		{formatRupiahOrDash(profit)}
 		{#if profit !== null}<Badge tone="warning" title={categoryReportText.partialCostHint}>{categoryReportText.partialCost}</Badge>{/if}
 	</span>

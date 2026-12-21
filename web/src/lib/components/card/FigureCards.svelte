@@ -39,18 +39,18 @@
 </script>
 
 <section
-	class="grid gap-3 tablet:grid-cols-(--figure-tracks-tablet) tablet:gap-4 laptop:grid-cols-(--figure-tracks-laptop) monitor-kecil:grid-cols-(--figure-tracks-wide)"
+	class="grid grid-cols-2 gap-2 tablet:grid-cols-(--figure-tracks-tablet) tablet:gap-4 laptop:grid-cols-(--figure-tracks-laptop) monitor-kecil:grid-cols-(--figure-tracks-wide)"
 	aria-label={label}
 	use:dynamicStyle={{ '--figure-tracks-tablet': tracks(tablet.tracks), '--figure-tracks-laptop': tracks(laptop.tracks), '--figure-tracks-wide': tracks(wide.tracks) }}
 >
 	{#each figures as figure, index (figure.label)}
 		<div
-			class="flex min-w-0 tablet:col-span-(--figure-span-tablet) laptop:col-span-(--figure-span-laptop) monitor-kecil:col-span-(--figure-span-wide)"
+			class="flex min-w-0 max-tablet:last:odd:col-span-2 tablet:col-span-(--figure-span-tablet) laptop:col-span-(--figure-span-laptop) monitor-kecil:col-span-(--figure-span-wide)"
 			use:dynamicStyle={{ '--figure-span-tablet': tablet.spans[index], '--figure-span-laptop': laptop.spans[index], '--figure-span-wide': wide.spans[index] }}
 		>
 			<Card class="flex flex-1 flex-col gap-1">
 				<span class="text-xs font-medium text-slate-500">{figure.label}</span>
-				<span class="text-xl font-semibold text-slate-800 wrap-anywhere">{figure.value}</span>
+				<span class="text-base font-semibold text-slate-800 wrap-anywhere tablet:text-xl">{figure.value}</span>
 			</Card>
 		</div>
 	{/each}

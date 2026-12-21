@@ -82,6 +82,7 @@
 		<i class="ti ti-check text-sm" aria-hidden="true"></i>
 	{/if}
 	{#if !iconOnly}
-		<span class={compact ? 'hidden tablet:inline' : ''}>{label}</span>
+		<!-- Teks hanya boleh disembunyikan di HP bila ada ikon yang menggantikannya. -->
+		<span class={compact && icon ? 'hidden tablet:inline' : ''}>{label}</span>
 	{/if}
 </svelte:element>

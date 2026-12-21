@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.auth import NO_TIME_LIMIT, TABLET_AFTER_CLOSE, limit_tablet_sessions
 from app.core.clock import WIB, local_date, now, today
 from app.core.errors import DomainError
 from app.core.finance.session_rows import DenominationCount
@@ -160,6 +161,7 @@ def open_session(db: Session, user: User, outlet_id: str, opening_cash: Decimal)
         status=CashSessionStatus.OPEN,
     )
     db.add(session)
+    limit_tablet_sessions(db, user.id, NO_TIME_LIMIT)
     db.commit()
     db.refresh(session)
     return session
@@ -224,6 +226,7 @@ def close_session(db: Session, user: User, session_id: str, closing: Closing) ->
     session.difference = session.actual_cash - current.expected_cash
     session.closed_at = now()
     session.status = CashSessionStatus.CLOSED
+    limit_tablet_sessions(db, session.cashier_id, session.closed_at + TABLET_AFTER_CLOSE)
     db.commit()
     db.refresh(session)
     return Recap(session=session, totals=totals, expected_cash=current.expected_cash)

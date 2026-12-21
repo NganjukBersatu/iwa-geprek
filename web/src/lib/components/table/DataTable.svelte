@@ -9,6 +9,7 @@
 	import type { ListSort } from './list-sort.svelte';
 	import SelectField from '../form/SelectField.svelte';
 	import { controlText } from '$lib/text/controls';
+	import { EMPTY_VALUE } from '$lib/format/currency';
 	import { format } from '$lib/text/format';
 
 	let {
@@ -26,6 +27,7 @@
 		selectable = () => true,
 		actions,
 		trailing,
+		summary,
 		loading = false,
 		sort
 	}: {
@@ -45,6 +47,8 @@
 		selectable?: (row: T) => boolean;
 		actions?: Snippet<[T]>;
 		trailing?: string;
+		/** Di layar HP, satu baris ringkas ini menggantikan daftar label dan isi. */
+		summary?: (row: T) => string;
 		loading?: boolean;
 		/** The order the server applies; a column with a `sort` key gets a button in its header. */
 		sort?: ListSort;
@@ -202,7 +206,7 @@
 				type={interactive ? 'button' : undefined}
 				onclick={interactive ? () => toggle(row) : undefined}
 				aria-expanded={detail ? expanded : undefined}
-				class="block w-full px-4 py-3 text-left"
+				class="block w-full px-4 py-2.5 text-left"
 			>
 				<span class="flex items-start justify-between gap-3">
 					<span class="flex min-w-0 items-start gap-2 text-sm font-semibold text-slate-800">
@@ -211,19 +215,25 @@
 						<span class="min-w-0">{#if first}{@render first(row)}{:else}{lead.value(row)}{/if}</span>
 					</span>
 					{#if side}
-						<span class="shrink-0 text-sm font-semibold text-slate-800">{side.value(row)}</span>
+						<span class="max-w-[60%] text-right text-sm font-semibold {side.class?.(row) ?? 'text-slate-800'}">{#if cell}{@render cell(row, side)}{:else}{side.value(row)}{/if}</span>
 					{/if}
 				</span>
-				<dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-					{#each meta as column (column.key)}
-						<div>
+				{#if summary}
+				<span class="mt-0.5 block text-xs wrap-break-word text-slate-500">{summary(row)}</span>
+				{:else}
+				<dl class="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1.5 text-xs">
+					<!-- Isian kosong tidak ikut memakan tinggi kartu. -->
+					{#each meta.filter((column) => column.value(row) !== EMPTY_VALUE) as column (column.key)}
+						<!-- Isian pertama di tepi kiri dan yang terakhir di tepi kanan, sejajar dengan angka di kanan atas. -->
+						<div class="min-w-0 last:text-right">
 							<dt class="text-slate-500">{column.label}</dt>
-							<dd class="font-semibold text-slate-700 {column.class?.(row) ?? ''}">
+							<dd class="font-semibold text-slate-700 wrap-break-word *:max-w-full *:whitespace-normal {column.class?.(row) ?? ''}">
 								{#if cell}{@render cell(row, column)}{:else}{column.value(row)}{/if}
 							</dd>
 						</div>
 					{/each}
 				</dl>
+				{/if}
 			</svelte:element>
 			{#if actions}
 				<div class="flex justify-end gap-2 px-4 pb-3">{@render actions(row)}</div>

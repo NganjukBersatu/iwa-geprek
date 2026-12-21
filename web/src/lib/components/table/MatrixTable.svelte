@@ -44,7 +44,7 @@
 	} = $props();
 </script>
 
-<div class="overflow-x-auto">
+<div class="relative overflow-x-auto">
 	<table class="w-full border-collapse text-right text-xs {minWidth}">
 		<thead>
 			{#if groups}

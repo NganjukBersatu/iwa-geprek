@@ -35,12 +35,12 @@
 	{#if methods.items.length === 0}
 		<Notice title={emptyText.paymentMethods.title} text={emptyText.paymentMethods.text}/>
 	{:else}
-		<DataTable sort={methods.sort} {columns} rows={methods.items} rowKey={(row) => row.id} loading={methods.loading} onopen={(row) => void goto(paymentMethodPath(row.id))}>
+		<DataTable sort={methods.sort} {columns} rows={methods.items} rowKey={(row) => row.id} trailing="status" loading={methods.loading} onopen={(row) => void goto(paymentMethodPath(row.id))}>
 			{#snippet first(row)}
 				<span class="inline-flex items-center gap-2">
 					<i class="ti {row.icon} text-xl text-slate-500" aria-hidden="true"></i>
 					<span>{row.label}</span>
-					<span class="font-mono text-xs text-slate-500">{row.code}</span>
+					<span class="font-mono text-xs whitespace-nowrap text-slate-500">{row.code}</span>
 				</span>
 			{/snippet}
 			{#snippet cell(row, column)}

@@ -7,7 +7,7 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from app.core import live
-from app.core.auth import CHANNEL_BEARER, start_session
+from app.core.auth import CHANNEL_BEARER, TABLET_DEVICE_LABEL, start_session
 from app.core.clock import as_aware, now
 from app.core.database import SessionLocal
 from app.core.errors import DomainError
@@ -15,7 +15,6 @@ from app.core.security import hash_token
 from app.employee.devices import messages, repository
 from app.employee.devices.constants import (
     NOT_FOUND,
-    QR_DEVICE_LABEL,
     QR_EXPIRED,
     QR_LIFETIME_SECONDS,
     QR_LINKED,
@@ -77,7 +76,7 @@ def _snapshot(device_id: str, link_id: str) -> live.Snapshot:
         if link_row.user_id is not None:
             user = db.get(User, link_row.user_id)
             fresh = link_row.linked_at is not None and instant - as_aware(link_row.linked_at) <= timedelta(seconds=USER_TOKEN_WINDOW_SECONDS)
-            token = start_session(db, user, CHANNEL_BEARER, QR_DEVICE_LABEL)[0] if user and user.is_active and fresh else None
+            token = start_session(db, user, CHANNEL_BEARER, TABLET_DEVICE_LABEL, tablet=True)[0] if user and user.is_active and fresh else None
             name = (user.name or user.username) if user else None
             return live.Snapshot("status", QrStatusOut(status=QR_LINKED, user_name=name, access_token=token).model_dump(), final=True, seconds_left=0)
         left = (as_aware(link_row.expires_at) - instant).total_seconds()

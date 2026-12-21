@@ -27,7 +27,7 @@ export const employeeText = {
 	accountActiveHint: 'Akun nonaktif tidak bisa login, tetapi riwayat shift dan transaksinya tetap tersimpan.',
 	accountStatus: 'Status akun',
 	listTitle: 'Daftar karyawan',
-	searchPlaceholder: 'Cari nama, username, kontak, peran, atau cabang...',
+	searchPlaceholder: 'Cari nama, peran, atau cabang...',
 	search: 'Cari karyawan',
 	removeNote: 'Akun yang dihapus hilang dari daftar karyawan dan tidak bisa masuk lagi. Riwayat penjualan, sesi kas, pengeluaran, jadwal, dan kehadirannya tetap tersimpan. Penghapusan tidak bisa dibatalkan; untuk berhenti sementara, nonaktifkan akunnya lewat Ubah.',
 	accountsCaption: '{count} akun. Akun nonaktif ada di bagian bawah.'

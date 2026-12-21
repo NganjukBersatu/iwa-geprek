@@ -29,6 +29,7 @@ PENDING_KEY = "live_changes"
 # A named event, not a comment: the screen can tell "nothing changed" from "the connection died silently",
 # and the proxy never sees an idle connection to close.
 HEARTBEAT_SECONDS = 3
+ACCESS_CHECK_SECONDS = 60
 STREAM_HEADERS = {"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
 # What a screen that fell behind receives instead of the signals it could not hold: read everything again.
 RESYNC: dict[str, Any] = {"resync": True, "tables": [], "outlets": []}
@@ -237,12 +238,19 @@ def stream_response(frames: AsyncIterator[str]) -> StreamingResponse:
     return StreamingResponse(frames, media_type="text/event-stream", headers=STREAM_HEADERS)
 
 
-async def changes(outlet_id: str | None) -> AsyncIterator[str]:
+async def changes(outlet_id: str | None, still_allowed: Callable[[], bool] | None = None) -> AsyncIterator[str]:
     """Every connection opens with a resync, which is also the catch-up after a dropped one; a branch-bound viewer only hears its branch."""
     queue = hub.subscribe()
     try:
         yield frame("resync", {})
+        loop = asyncio.get_running_loop()
+        checked_at = loop.time()
         while True:
+            # Sambungan ditutup begitu sesinya berakhir; klien menyambung ulang, ditolak 401, lalu kembali ke layar masuk.
+            if still_allowed and loop.time() - checked_at >= ACCESS_CHECK_SECONDS:
+                checked_at = loop.time()
+                if not await asyncio.to_thread(still_allowed):
+                    return
             try:
                 change = await asyncio.wait_for(queue.get(), timeout=HEARTBEAT_SECONDS)
             except asyncio.TimeoutError:

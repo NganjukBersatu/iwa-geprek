@@ -1,6 +1,5 @@
 import type { IngredientMovement } from '$lib/api/types';
 import type { Column } from '$lib/components/table/types';
-import { formatDate } from '$lib/date/range';
 import { EMPTY_VALUE, formatNumber } from '$lib/format/currency';
 import { formatDateTime } from '$lib/format/datetime';
 import { ingredientText } from '$lib/text/ingredients';
@@ -16,9 +15,11 @@ function kindLabel(row: IngredientMovement): string {
 	return ingredientText.historyKinds[row.kind as keyof typeof ingredientText.historyKinds] ?? row.kind;
 }
 
+/** Baris kedua kartu di HP: waktu, pencatat, lalu catatan bila ada. */
+export const historySummary = (row: IngredientMovement): string => [formatDateTime(row.created_at), row.user_name, row.note ?? row.cause_label].filter(Boolean).join(' · ');
+
 export const historyColumns: Column<IngredientMovement>[] = [
 	{ key: 'jenis', label: ingredientText.historyKind, align: 'left', value: kindLabel },
-	{ key: 'hari', label: termText.day, align: 'left', value: (row) => formatDate(row.business_day) },
 	{ key: 'waktu', label: termText.recordedAt, align: 'left', value: (row) => formatDateTime(row.created_at) },
 	{ key: 'catatan', label: termText.note, align: 'left', value: (row) => row.note ?? row.cause_label ?? EMPTY_VALUE },
 	{ key: 'pencatat', label: termText.recordedBy, align: 'left', value: (row) => row.user_name ?? EMPTY_VALUE },

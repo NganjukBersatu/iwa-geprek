@@ -11,5 +11,3 @@ QR_LINKED = "terhubung"
 QR_EXPIRED = "kedaluwarsa"
 QR_TABLES = frozenset({"device_links"})
 NOT_FOUND = 404
-# How a tablet sign-in through a scanned QR is named in the list of sign-ins.
-QR_DEVICE_LABEL = "Perangkat (pindai QR)"
