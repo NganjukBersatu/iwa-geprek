@@ -30,6 +30,7 @@ from sqlalchemy.exc import IntegrityError, ProgrammingError  # noqa: E402
 from app.core.clock import now, today  # noqa: E402
 from app.core.database import SessionLocal  # noqa: E402
 from app.core.finance.payment_methods import seed_defaults as seed_payment_methods  # noqa: E402
+from app.core.orders.sales_channels import seed_defaults as seed_sales_channels  # noqa: E402
 from app.core.password_policy import MIN_PASSWORD_LENGTH, weakness  # noqa: E402
 from app.core.security import BCRYPT_MAX_BYTES, hash_password  # noqa: E402
 from app.core.settings import settings  # noqa: E402
@@ -133,6 +134,7 @@ def write_owner(db, branch_name: str | None, full_name: str, username: str, pass
         db.flush()
         seed_payment_methods(db, outlet.id)
         seed_visitor_lists(db, outlet.id)
+        seed_sales_channels(db, outlet.id)
     if role is None:
         db.add(
             Role(

@@ -52,6 +52,7 @@ export const webNav: NavEntry[] = [
 			leaf(PAGES.menuCategories),
 			leaf(PAGES.options),
 			leaf(PAGES.recipes),
+			leaf(PAGES.salesChannels),
 			leaf(PAGES.promotions),
 			leaf(PAGES.orderNotes)
 		]

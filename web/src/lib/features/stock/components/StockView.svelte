@@ -13,7 +13,7 @@
 	import { formatRupiahOrDash } from '$lib/format/currency';
 	import { PAGES } from '$lib/nav/pages';
 	import { stockColumns } from '../columns';
-	import { REPLACEMENT } from '../labels';
+	import { replacementOf } from '../labels';
 	import type { StockState } from '../stock.svelte';
 	import { stockReportText } from '$lib/text/stock-report';
 	import { format } from '$lib/text/format';
@@ -53,7 +53,7 @@
 		<DataTable sort={stock.sort} {columns} {rows} rowKey={(row) => row.ingredient_id} highlight={(row) => (row.replacement_status === 'check' ? 'warning' : false)} trailing="stok_akhir">
 			{#snippet cell(row, column)}
 				{#if column.key === 'status'}
-					{@const status = REPLACEMENT[row.replacement_status]}
+					{@const status = replacementOf(row)}
 					{#if status.tone === 'muted'}
 						<span class="text-slate-500">{status.label}</span>
 					{:else}

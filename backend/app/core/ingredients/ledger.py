@@ -15,7 +15,7 @@ from app.core import clock, uploads
 from app.core.errors import DomainError
 from app.core.ingredients import messages, pricing
 from app.core.ingredients.causes import DAILY_USE_CAUSE, BY_CODE, OTHER, USAGE_BY_CODE
-from app.models.ingredient import INGREDIENT_ADJUSTMENT, INGREDIENT_IN, INGREDIENT_OUT, INGREDIENT_RND, INGREDIENT_WASTE, Ingredient, IngredientCard
+from app.models.ingredient import INGREDIENT_ADJUSTMENT, INGREDIENT_IN, INGREDIENT_OUT, INGREDIENT_RND, INGREDIENT_WASTE, INITIAL_STOCK_CAUSE, RECOUNT_CAUSE, Ingredient, IngredientCard
 from app.models.user import User
 
 NOT_FOUND = 404
@@ -195,6 +195,39 @@ def adjust(db: Session, user: User, outlet_id: str, ingredient_id: str, qty: Dec
     if qty == 0:
         raise DomainError(messages.ZERO_ADJUSTMENT)
     return _write(db, user, outlet_id, ingredient_id, INGREDIENT_ADJUSTMENT, qty, note)
+
+
+def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, note: str) -> IngredientCard | None:
+    """Kartu yang menyamakan stok dengan jumlah fisik, disimpan pemanggil; selisih dibaca di bawah kunci baris supaya penjualan yang masuk bersamaan tidak tertimpa, dan None bila tidak ada selisih."""
+    balance = db.scalar(select(Ingredient.balance).where(Ingredient.id == ingredient.id).with_for_update())
+    difference = counted - (balance or Decimal(0))
+    if difference == 0:
+        return None
+    return IngredientCard(
+        id=str(uuid.uuid4()),
+        outlet_id=ingredient.outlet_id,
+        ingredient_id=ingredient.id,
+        ingredient_name=ingredient.name,
+        kind=INGREDIENT_ADJUSTMENT,
+        qty=difference,
+        cause=RECOUNT_CAUSE,
+        user_id=user.id,
+        note=tidy(note),
+    )
+
+
+def initial_stock(user: User, ingredient: Ingredient, qty: Decimal) -> IngredientCard:
+    """Kartu stok awal bahan baru, disimpan pemanggil dalam transaksi yang sama dengan bahannya."""
+    return IngredientCard(
+        id=str(uuid.uuid4()),
+        outlet_id=ingredient.outlet_id,
+        ingredient_id=ingredient.id,
+        ingredient_name=ingredient.name,
+        kind=INGREDIENT_ADJUSTMENT,
+        qty=qty,
+        cause=INITIAL_STOCK_CAUSE,
+        user_id=user.id,
+    )
 
 
 def own_card(db: Session, outlet_id: str | None, card_id: str) -> IngredientCard:

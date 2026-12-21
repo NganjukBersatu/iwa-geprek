@@ -35,6 +35,7 @@ def ingredient_out(
         package_size=row.package_size,
         unit_price=row.unit_price,
         shrink_tolerance=row.shrink_tolerance,
+        usage_spike_limit=row.usage_spike_limit,
         minimum=row.minimum,
         is_indirect=row.is_indirect,
         is_active=row.is_active,

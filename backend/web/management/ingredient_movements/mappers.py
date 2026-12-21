@@ -3,7 +3,8 @@ from decimal import Decimal
 from app.core.http import static_url
 from app.models.ingredient import INGREDIENT_OUT, INGREDIENT_WASTE, IngredientCard
 from app.core.ingredients.causes import BY_CODE, USAGE_BY_CODE
-from web.management.ingredient_movements.schemas import MovementOut
+from web.management.ingredient_movements.schemas import CardChangeOut, MovementOut
+from app.models.ingredient import IngredientCardChange
 from app.core.ingredients.pricing import card_value
 
 
@@ -38,4 +39,28 @@ def movement_out(card: IngredientCard, user_name: str | None, unit: str | None, 
         user_id=card.user_id,
         user_name=user_name,
         created_at=card.created_at,
+    )
+
+
+def _texts(values: dict | None) -> dict[str, str | None] | None:
+    # JSONB memberi angka sebagai float; teks aslinya dipakai supaya 0.1 tidak menjadi 0.10000000000000001.
+    if values is None:
+        return None
+    return {key: None if value is None else str(value) for key, value in values.items()}
+
+
+def change_out(change: IngredientCardChange, user_name: str | None, unit: str | None) -> CardChangeOut:
+    return CardChangeOut(
+        id=change.id,
+        card_id=change.card_id,
+        ingredient_id=change.ingredient_id,
+        ingredient_name=change.ingredient_name,
+        kind=change.kind,
+        action=change.action,
+        fields=list(change.fields),
+        before=_texts(change.before) or {},
+        after=_texts(change.after),
+        unit=unit,
+        user_name=user_name,
+        changed_at=change.changed_at,
     )

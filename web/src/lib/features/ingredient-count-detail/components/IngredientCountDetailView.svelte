@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { controlText } from '$lib/text/controls';
-	import { formatRange } from '$lib/date/range';
 	import { onMount } from 'svelte';
 	import { access } from '$lib/auth/access.svelte';
 	import Button from '$lib/components/button/Button.svelte';
@@ -22,11 +21,11 @@
 	import { live } from '$lib/live/live';
 	import { STOCK_TABLES } from '$lib/live/tables';
 	import { PAGES } from '$lib/nav/pages';
-	import { changeColumns, detailColumns, lineStatus, STATUS_LABELS, STATUS_TONES } from '../columns';
+	import { detailColumns, lineStatus, STATUS_LABELS, STATUS_TONES } from '../columns';
 	import type { IngredientCountDetailState } from '../ingredient-count-detail.svelte';
-	import { termText } from '$lib/text/terms';
 	import { actionText } from '$lib/text/actions';
 	import { ingredientCountDetailText } from '$lib/text/ingredient-count-detail';
+	import { ingredientCountText } from '$lib/text/ingredient-counts';
 	import { format } from '$lib/text/format';
 
 	const LIST_PATH = PAGES.ingredientCounts.path;
@@ -37,8 +36,7 @@
 	const detail = $derived(count.detail);
 	let page = $state(1);
 	const shown = $derived(pageOf(count.visibleRows, page));
-	const period = $derived(detail ? formatRange({ from: detail.start, to: detail.end }) : '');
-
+	const time = $derived(detail ? formatDateTime(detail.created_at) : '');
 
 	onMount(() => {
 		void count.load();
@@ -55,13 +53,12 @@
 	</Banner>
 {:else if detail}
 	<div class="flex flex-col gap-4 tablet:gap-6">
-		<PageHeader title={format(ingredientCountDetailText.countTitle, { period: period })} description={format(ingredientCountDetailText.closedByFrom, { time: detail.user_name ?? EMPTY_VALUE, source: detail.source === 'tablet' ? 'tablet' : 'web', user: formatDateTime(detail.created_at) })}>
+		<PageHeader title={format(ingredientCountDetailText.countTitle, { time: time })} description={format(ingredientCountDetailText.savedBy, { user: detail.user_name ?? EMPTY_VALUE, source: detail.source === 'tablet' ? ingredientCountText.sourceTablet : ingredientCountText.sourceWeb })}>
 			{#snippet leading()}
 				<Button label={ingredientCountDetailText.stockCount} icon="arrow-left" compact href={LIST_PATH} />
 			{/snippet}
 			{#snippet actions()}
-				<Badge tone="danger">{termText.closed}</Badge>
-				{#if canCorrect && count.ownPeriod}
+				{#if canCorrect && count.latest}
 					<Button label={actionText.edit} icon="pencil" active={count.bulk} disabled={count.busy} onclick={() => (count.bulk ? count.stopBulk() : count.startBulk())} />
 					<Button label={ingredientCountDetailText.cancel} icon="arrow-back-up" variant="danger" disabled={count.busy} onclick={() => count.askCancel()} />
 				{/if}
@@ -72,18 +69,17 @@
 			<Banner tone="danger" icon="alert-triangle">{count.actionError}</Banner>
 		{/if}
 
-		<div class="grid grid-cols-2 gap-3 laptop:grid-cols-4">
-			<MetricTile tone="brand" label={ingredientCountDetailText.countedIngredients} value={formatNumber(count.countedTotal, 0)} note="dari {formatNumber(count.rows.length, 0)} bahan aktif" />
-			<MetricTile label={ingredientCountDetailText.notCounted} value={formatNumber(count.uncountedRows.length, 0)} note={count.ownPeriod ? ingredientCountDetailText.stillResetNote : ingredientCountDetailText.partNotCountedNote} />
-			<MetricTile tone="warning" label={ingredientCountDetailText.hasDifference} value={formatNumber(count.differenceTotal, 0)} note="dari {formatNumber(count.countedTotal, 0)} yang dihitung" />
-			<MetricTile label={ingredientCountDetailText.resetToZero} value={formatNumber(count.ownPeriod ? count.resetTotal : 0, 0)} note={count.ownPeriod ? ingredientCountDetailText.resetNote : ingredientCountDetailText.partCarriesNote} />
+		<div class="grid grid-cols-1 gap-3 tablet:grid-cols-3">
+			<MetricTile tone="brand" label={ingredientCountDetailText.countedIngredients} value={formatNumber(count.countedTotal, 0)} />
+			<MetricTile label={ingredientCountDetailText.match} value={formatNumber(count.matchTotal, 0)} note={format(ingredientCountDetailText.ofCounted, { count: formatNumber(count.countedTotal, 0) })} />
+			<MetricTile tone="warning" label={ingredientCountDetailText.hasDifference} value={formatNumber(count.differenceTotal, 0)} note={format(ingredientCountDetailText.ofCounted, { count: formatNumber(count.countedTotal, 0) })} />
 		</div>
 
 		<Card flush>
 			<CardHeader
 				divided
 				title={ingredientCountDetailText.perIngredient}
-				description={format(count.ownPeriod ? ingredientCountDetailText.countColumnsNote : ingredientCountDetailText.partColumnsNote, { note: detail.note ? format(ingredientCountDetailText.notePrefix, { note: detail.note }) : '' })}
+				description={`${format(ingredientCountDetailText.columnsNote, { note: detail.note ? format(ingredientCountDetailText.notePrefix, { note: detail.note }) : '' })} ${count.bulk ? ingredientCountDetailText.editNote : canCorrect && !count.latest ? ingredientCountDetailText.notLatestNote : ''}`.trim()}
 			/>
 			<ListToolbar
 				value={count.search}
@@ -133,29 +129,15 @@
 			{/if}
 		</Card>
 
-		{#if count.ownPeriod}
-			<Card flush>
-				<CardHeader divided title={ingredientCountDetailText.historyTitle} description={ingredientCountDetailText.historyDescription} />
-				{#if !count.changes || count.changes.total === 0}
-					<Notice text={ingredientCountDetailText.noChanges} />
-				{:else}
-					<DataTable sort={count.changeSort} columns={changeColumns} rows={count.changes.items} rowKey={(row) => row.id} loading={count.loading} />
-					<div class="border-t border-slate-100 px-4 pb-4 tablet:px-5">
-						<Pager page={count.changes.page} total={count.changes.total} unit="perubahan" list="perubahan-opname" disabled={count.loading} onchange={(next) => void count.loadChanges(next)} />
-					</div>
-				{/if}
-			</Card>
-		{/if}
 	</div>
 {:else}
 	<Notice loading text={ingredientCountDetailText.loading} />
 {/if}
 
-
 <ConfirmDialog
 	open={count.cancelling}
-	title={format(ingredientCountDetailText.cancelCountTitle, { period: period })}
-	confirmLabel="Batalkan opname"
+	title={format(ingredientCountDetailText.cancelCountTitle, { time: time })}
+	confirmLabel={ingredientCountDetailText.cancelConfirm}
 	danger
 	busy={count.busy}
 	error={count.actionError}

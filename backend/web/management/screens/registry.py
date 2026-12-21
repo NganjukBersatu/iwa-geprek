@@ -39,6 +39,7 @@ from web.management.promotions.routes import PERMISSION_MANAGE as PROMOTIONS_MAN
 from web.management.reports import gates as report_gates
 from web.management.reports.people.attendance_recap.constants import RECAP_GATE
 from web.management.roles.constants import PERMISSION_MANAGE as ROLES_MANAGE
+from web.management.sales_channels.constants import PERMISSION_MANAGE as SALES_CHANNELS_MANAGE
 from web.management.session_history.routes import PERMISSION_VIEW_ALL as SESSIONS_VIEW_ALL
 from web.management.session_history.routes import PERMISSION_VOID as ORDERS_VOID
 from web.management.shift_codes.constants import PERMISSION_MANAGE as SHIFT_CODES_MANAGE
@@ -83,6 +84,7 @@ class Screen(StrEnum):
     EXPENSES = "expenses"
     MUTATIONS = "mutations"
     PAYMENT_METHODS = "payment_methods"
+    SALES_CHANNELS = "sales_channels"
     USERS = "users"
     ROLES = "roles"
     SCHEDULE = "schedule"
@@ -149,6 +151,7 @@ GATE_OF: dict[Screen, Gate] = {
     Screen.EXPENSES: AnyOf((expense_rules.PERMISSION_RECORD, expense_rules.PERMISSION_VIEW_ALL, expense_rules.PERMISSION_EDIT_OWN, expense_rules.PERMISSION_EDIT_ALL)),
     Screen.MUTATIONS: MUTATIONS_VIEW,
     Screen.PAYMENT_METHODS: PAYMENT_METHODS_MANAGE,
+    Screen.SALES_CHANNELS: SALES_CHANNELS_MANAGE,
     Screen.USERS: USER_MANAGE,
     Screen.ROLES: ROLES_MANAGE,
     Screen.SCHEDULE: SCHEDULE_VIEW,

@@ -4,12 +4,13 @@ from decimal import Decimal
 
 from sqlalchemy import and_, case, exists, func, or_, select
 
+from app.core.ingredients import usage_spikes
 from app.core.money import decimal_of
+from app.core.clock import local_date
+from app.models.category import Unit
 from app.models.extra import ExtraRecipe
-from app.models.ingredient import INGREDIENT_IN, REQUEST_PENDING, Ingredient, IngredientCard, IngredientCount, IngredientCountLine, IngredientCountRequest, RecipeIngredient
+from app.models.ingredient import INGREDIENT_IN, Ingredient, IngredientCard, IngredientCount, IngredientCountLine, RecipeIngredient
 from app.models.variant import VariantChoiceRecipe
-from app.core.ingredients.openings import misplaced_counts as openings_misplaced_of
-from app.core.ingredients.openings import missing_counts as openings_missing_of
 from web.management.issues import constants as c
 from web.management.issues.domain import Issue, IssueKind, IssueLevel, Scope
 from web.management.reports.common import CENT
@@ -59,7 +60,8 @@ def counts_over_tolerance(scope: Scope) -> list[Issue]:
         .join(count, count.id == line.count_id)
         .join(Ingredient, Ingredient.id == line.ingredient_id)
         .outerjoin(card, and_(card.ingredient_id == line.ingredient_id, card.outlet_id == count.outlet_id, card.business_day >= count.period_start))
-        .where(count.outlet_id.in_(scope.outlet_ids), count.created_at >= scope.since(c.EVENT_DAYS))
+        # Bahan tidak langsung berkurang hanya lewat opname, jadi kurangnya jumlah fisik adalah pemakaian, bukan selisih.
+        .where(count.outlet_id.in_(scope.outlet_ids), count.created_at >= scope.since(c.EVENT_DAYS), Ingredient.is_indirect.is_(False))
         .group_by(line.id, count.id, count.outlet_id, count.period_end, line.book_balance, line.counted, line.shrink_tolerance, Ingredient.balance)
     ).all()
     over: dict[str, Issue] = {}
@@ -75,31 +77,42 @@ def counts_over_tolerance(scope: Scope) -> list[Issue]:
     return list(over.values())
 
 
-def count_requests_waiting(scope: Scope) -> list[Issue]:
-    """One per branch. count: requests waiting."""
-    rows = scope.db.execute(
-        select(IngredientCountRequest.outlet_id, func.count(IngredientCountRequest.id))
-        .where(IngredientCountRequest.status == REQUEST_PENDING, IngredientCountRequest.outlet_id.in_(scope.outlet_ids))
-        .group_by(IngredientCountRequest.outlet_id)
+def usage_spikes_found(scope: Scope) -> list[Issue]:
+    """Indirect ingredients whose use per day, at the latest count of each branch in the last days, rose above the usual by more than the limit the manager set. amount: per day now, compared: usual, percent: the rise."""
+    count = IngredientCount
+    latest = scope.db.execute(
+        select(count.outlet_id, func.max(count.created_at)).where(count.outlet_id.in_(scope.outlet_ids), count.created_at >= scope.since(c.EVENT_DAYS)).group_by(count.outlet_id)
     ).all()
-    return [Issue(IssueKind.COUNT_REQUEST_WAITING, IssueLevel.NOTICE, outlet_id, None, "", count=count) for outlet_id, count in rows]
-
-
-def openings_missing(scope: Scope) -> list[Issue]:
-    """Satu per cabang yang masih punya bahan aktif tanpa stok awal di periode berjalan. count: bahan yang belum diisi, day: hari pertama periode."""
-    return [
-        Issue(IssueKind.OPENING_MISSING, IssueLevel.WARNING, outlet_id, None, "", day=start, count=count)
-        for outlet_id, (start, count) in openings_missing_of(scope.db, scope.outlet_ids).items()
-        if count > 0
-    ]
-
-
-def openings_misplaced(scope: Scope) -> list[Issue]:
-    """Satu per cabang yang punya stok awal tercatat di dalam periode berjalan, bukan di awalnya. count: bahannya, day: hari pertama periode."""
-    return [
-        Issue(IssueKind.OPENING_MISPLACED, IssueLevel.WARNING, outlet_id, None, "", day=start, count=count)
-        for outlet_id, (start, count) in openings_misplaced_of(scope.db, scope.outlet_ids).items()
-    ]
+    issues: list[Issue] = []
+    # Satu opname terakhir per cabang, jadi perulangan sebanyak cabang aktif saja.
+    for outlet_id, at in latest:
+        watched = scope.db.execute(
+            select(Ingredient.id, Ingredient.name, Ingredient.usage_spike_limit, Unit.name)
+            .outerjoin(Unit, Unit.id == Ingredient.unit_id)
+            .where(Ingredient.outlet_id == outlet_id, Ingredient.is_indirect.is_(True), Ingredient.usage_spike_limit.is_not(None))
+        ).all()
+        if not watched:
+            continue
+        found = usage_spikes.rates(scope.db, outlet_id, at, {ingredient_id: limit for ingredient_id, _name, limit, _unit in watched})
+        for ingredient_id, name, _limit, unit in watched:
+            rate = found.get(ingredient_id)
+            if rate is None or not rate.spike or rate.usual is None:
+                continue
+            issues.append(
+                Issue(
+                    IssueKind.USAGE_SPIKE,
+                    IssueLevel.WARNING,
+                    outlet_id,
+                    ingredient_id,
+                    name,
+                    day=local_date(at),
+                    amount=rate.per_day,
+                    compared=rate.usual,
+                    percent=((rate.per_day - rate.usual) / rate.usual * PERCENT).quantize(CENT),
+                    unit=unit,
+                )
+            )
+    return issues
 
 
 def purchase_price_jumps(scope: Scope) -> list[Issue]:
@@ -139,9 +152,10 @@ def _active_ingredients(scope: Scope):
 
 
 def idle_ingredients(scope: Scope) -> list[Issue]:
+    """Ingredients that did not move for a month; indirect ones move only by purchase and count, which has no schedule, so they are left out."""
     since = scope.now - timedelta(days=c.IDLE_INGREDIENT_DAYS)
     moved = exists().where(IngredientCard.ingredient_id == Ingredient.id, IngredientCard.business_day >= scope.first_day(c.IDLE_INGREDIENT_DAYS))
-    rows = scope.db.execute(_active_ingredients(scope).where(Ingredient.created_at < since, ~moved)).all()
+    rows = scope.db.execute(_active_ingredients(scope).where(Ingredient.created_at < since, Ingredient.is_indirect.is_(False), ~moved)).all()
     return [Issue(IssueKind.INGREDIENT_IDLE, IssueLevel.SUGGESTION, outlet_id, ingredient_id, name) for outlet_id, ingredient_id, name in rows]
 
 
@@ -154,11 +168,11 @@ def without_minimum(scope: Scope) -> list[Issue]:
 
 
 def unused_ingredients(scope: Scope) -> list[Issue]:
-    """In no recipe of a menu, a variant choice or an extra."""
+    """In no recipe of a menu, a variant choice or an extra; indirect ingredients never are, so they are left out."""
     used = or_(
         exists().where(RecipeIngredient.ingredient_id == Ingredient.id),
         exists().where(VariantChoiceRecipe.ingredient_id == Ingredient.id),
         exists().where(ExtraRecipe.ingredient_id == Ingredient.id),
     )
-    rows = scope.db.execute(_active_ingredients(scope).where(~used)).all()
+    rows = scope.db.execute(_active_ingredients(scope).where(Ingredient.is_indirect.is_(False), ~used)).all()
     return [Issue(IssueKind.INGREDIENT_UNUSED, IssueLevel.SUGGESTION, outlet_id, ingredient_id, name) for outlet_id, ingredient_id, name in rows]

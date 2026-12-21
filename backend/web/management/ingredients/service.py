@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core import uploads
 from app.core.errors import DomainError
+from app.core.ingredients import ledger, units
 from app.models.ingredient import CatalogIngredient, Ingredient
 from app.models.user import User
 from app.core.uploads import UploadedFile, UploadRule
@@ -27,7 +28,8 @@ def get(db: Session, outlet_id: str | None, ingredient_id: str) -> Ingredient:
     return row
 
 
-def create(db: Session, outlet_id: str, draft: IngredientDraft) -> Ingredient:
+def create(db: Session, user: User, outlet_id: str, draft: IngredientDraft, opening_stock: Decimal = Decimal(0), opening_unit_id: str | None = None) -> Ingredient:
+    """Stok awal yang diisi (boleh dalam satuan lain sekelompok) ditulis sebagai kartunya sendiri dalam transaksi yang sama, jadi saldo dan riwayatnya selalu sejalan."""
     name = catalog.tidy(draft.name)
     if not name:
         raise DomainError(messages.NAME_REQUIRED)
@@ -39,7 +41,11 @@ def create(db: Session, outlet_id: str, draft: IngredientDraft) -> Ingredient:
     if repository.linked_in_branch(db, outlet_id, entry.id):
         raise DomainError(messages.already_in_branch(entry.name), status=CONFLICT)
     row = _new_row(outlet_id, entry, draft)
+    opening_stock = units.into(db, opening_stock, opening_unit_id, row.unit_id, "opening_stock")
     db.add(row)
+    if opening_stock > 0:
+        db.flush()
+        db.add(ledger.initial_stock(user, row, opening_stock))
     db.commit()
     return row
 
@@ -56,6 +62,7 @@ def _new_row(outlet_id: str, entry: CatalogIngredient, draft: IngredientDraft) -
         package_size=draft.package_size,
         unit_price=draft.unit_price if draft.unit_price is not None else _starting_unit_price(draft.package_price, draft.package_size),
         shrink_tolerance=draft.shrink_tolerance,
+        usage_spike_limit=draft.usage_spike_limit,
         minimum=draft.minimum,
         is_indirect=draft.is_indirect,
         is_active=True,
@@ -144,7 +151,9 @@ def delete_catalog_entry(db: Session, catalog_id: str) -> None:
     db.commit()
 
 
-def update(db: Session, admin: User, ingredient_id: str, values: dict) -> Ingredient:
+def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: Decimal | None = None, stock_note: str | None = None, counted_unit_id: str | None = None) -> Ingredient:
+    if counted is not None and not (stock_note or "").strip():
+        raise DomainError(messages.STOCK_NOTE_REQUIRED, field="stock_note")
     row = get(db, None, ingredient_id)
     _guard_branch(admin, row)
     name = catalog.tidy(values["name"] or "") if "name" in values else None
@@ -177,6 +186,15 @@ def update(db: Session, admin: User, ingredient_id: str, values: dict) -> Ingred
     for field in UPDATABLE:
         if values.get(field) is not None:
             setattr(row, field, values[field])
+    # Batas lonjakan boleh dikosongkan lagi, jadi null yang dikirim berarti hapus batasnya.
+    if "usage_spike_limit" in values:
+        row.usage_spike_limit = values["usage_spike_limit"]
+    if counted is not None:
+        # Jumlah fisik dibaca dalam satuan bahan sesudah perubahan di atas.
+        counted = units.into(db, counted, counted_unit_id, row.unit_id, "counted")
+        card = ledger.recount(db, admin, row, counted, stock_note)
+        if card is not None:
+            db.add(card)
     db.commit()
     return row
 

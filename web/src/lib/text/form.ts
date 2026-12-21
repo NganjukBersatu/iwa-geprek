@@ -3,6 +3,8 @@ export const formText = {
 	showPassword: 'Tampilkan kata sandi',
 	hidePassword: 'Sembunyikan kata sandi',
 	characterLimit: 'Batas karakter tercapai.',
+	quantityUnit: 'Satuan isian',
+	convertedPreview: 'Tercatat {amount} {unit}',
 	chooseFile: 'Pilih berkas',
 	noFile: 'Belum ada berkas',
 	savedPhoto: 'Foto tersimpan',

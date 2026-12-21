@@ -6,7 +6,6 @@ import { termText } from '$lib/text/terms';
 export type Page = { path: string; label: string; screen: Screen };
 
 export const CANCELLATIONS_TAB = 'cancellations';
-export const USAGE_TAB = 'usage';
 export const LEAVE_TAB = 'izin';
 // Jangkar panel QC nontunai di Ringkasan Keuangan, tempat pemeriksaannya dikerjakan.
 export const QC_ANCHOR = 'qc-nontunai';
@@ -32,6 +31,7 @@ export const PAGES = {
 	menuCategories: page(resolve('/admin/menu-categories'), 'Kategori Menu', 'menu_categories'),
 	options: page(resolve('/admin/options'), 'Varian dan Ekstra', 'options'),
 	recipes: page(resolve('/admin/recipes'), 'Master Resep', 'recipes'),
+	salesChannels: page(resolve('/admin/sales-channels'), 'Sumber Penjualan', 'sales_channels'),
 	promotions: page(resolve('/admin/promotions'), 'Promosi', 'promotions'),
 	orderNotes: page(resolve('/admin/order-notes'), 'Catatan Pesanan', 'order_notes'),
 	stationMonitor: page(resolve('/admin/stations/monitor'), 'Pantauan', 'station_monitor'),
@@ -41,7 +41,7 @@ export const PAGES = {
 	ingredients: page(resolve('/admin/ingredients'), 'Daftar Bahan', 'ingredients'),
 	ingredientReceipts: page(resolve('/admin/ingredients/receipts'), 'Barang Masuk', 'ingredient_receipts'),
 	indirectIngredients: page(resolve('/admin/ingredients/indirect'), 'Bahan Tidak Langsung', 'indirect_ingredients'),
-	indirectUsage: page(resolve(`/admin/ingredients/indirect?tab=${USAGE_TAB}`),'Pemakaian Bahan Tidak Langsung', 'indirect_ingredients'),
+	indirectUsage: page(resolve('/admin/ingredients/indirect'),'Pemakaian Bahan Tidak Langsung', 'indirect_ingredients'),
 	ingredientWaste: page(resolve('/admin/ingredients/waste'), 'Rusak dan RnD', 'ingredient_waste'),
 	ingredientCounts: page(resolve('/admin/ingredients/counts'), 'Stok Opname', 'ingredient_counts'),
 	sessionHistory: page(resolve('/admin/session-history'), 'Riwayat Sesi Kasir', 'session_history'),
@@ -97,6 +97,7 @@ export const branchPeriodPath = (outlet: string, start: string): string => resol
 export const scheduleEntryPath = (id: string): string => resolve('/(app)/admin/schedule/[id]', { id });
 export const orderNotePath = (id: string): string => resolve('/(app)/admin/order-notes/[id]', { id });
 export const paymentMethodPath = (id: string): string => resolve('/(app)/admin/payment-methods/[id]', { id });
+export const salesChannelPath = (id: string): string => resolve('/(app)/admin/sales-channels/[id]', { id });
 export const taskPath = (id: string): string => resolve('/(app)/admin/tasks/[id]', { id });
 export const TASK_SOURCE_PARAM = 'source';
 /** A new task for an employee; with a filling it is the follow-up of that filling. */
@@ -109,13 +110,12 @@ export const TASKS_TAB_PARAM = 'tab';
 export const tasksTabPath = (tab: string): string => `${resolve('/(app)/admin/tasks')}?${new URLSearchParams({ [TASKS_TAB_PARAM]: tab })}`;
 export const batchRunPath = (id: string): string => resolve('/(app)/admin/tasks/runs/[id]', { id });
 export const batchPath = (id: string): string => resolve('/(app)/admin/tasks/batches/[id]', { id });
-export const ingredientCountPath = (id: string, partStart: string | null = null): string =>
-	resolve('/(app)/admin/ingredients/counts/[id]', { id }) + (partStart ? `?part=${encodeURIComponent(partStart)}` : '');
-export const ingredientCountRequestPath = (id: string): string => resolve('/(app)/admin/ingredients/counts/requests/[id]', { id });
+export const ingredientCountPath = (id: string): string => resolve('/(app)/admin/ingredients/counts/[id]', { id });
 export const rolePath = (id: string): string => resolve('/(app)/admin/roles/[id]', { id });
 export const deviceNewPath = (): string => resolve('/(app)/admin/devices/new');
 export const devicePath = (id: string): string => resolve('/(app)/admin/devices/[id]', { id });
 export const paymentMethodNewPath = (): string => resolve('/(app)/admin/payment-methods/new');
+export const salesChannelNewPath = (): string => resolve('/(app)/admin/sales-channels/new');
 export const shiftCodeNewPath = (): string => resolve('/(app)/admin/shift-codes/new');
 export const shiftCodeBulkPath = (): string => resolve('/(app)/admin/shift-codes/bulk');
 export const BATCH_KIND_PARAM = 'kind';

@@ -4,7 +4,8 @@
 	import { untrack } from 'svelte';
 	import Button from '$lib/components/button/Button.svelte';
 	import { dynamicStyle } from '$lib/motion/actions';
-	import { PAGES, receiptNewPath } from '$lib/nav/pages';
+	import { ingredientNewPath, lossNewPath, PAGES, receiptNewPath } from '$lib/nav/pages';
+	import { TRIAL, WASTE } from '$lib/features/ingredient-losses/kinds';
 	import { format } from '$lib/text/format';
 	import { guideText as text } from '$lib/text/guide';
 	import { tour } from '../tour.svelte';
@@ -13,7 +14,13 @@
 	const CARD_WIDTH = 320;
 	const GAP = 16;
 	const EDGE = 12;
-	const FORMS = { receipt: receiptNewPath };
+	const FORMS = {
+		ingredient: () => ingredientNewPath(),
+		indirectIngredient: () => ingredientNewPath(true),
+		receipt: receiptNewPath,
+		damaged: () => lossNewPath(WASTE),
+		rnd: () => lossNewPath(TRIAL)
+	};
 
 	let rect = $state.raw<DOMRect | null>(null);
 	let target: HTMLElement | null = null;
@@ -27,9 +34,14 @@
 	const last = $derived(tour.index === (tour.stage?.items.length ?? 0) - 1);
 	const spot = $derived(engaged ? null : rect);
 
-	function find(wanted: string | undefined, selector?: string): HTMLElement | null {
+	function find(wanted: string | undefined, selector?: string, field?: string): HTMLElement | null {
 		const main = document.querySelector('main');
 		if (!main) return null;
+		if (field) {
+			const label = [...main.querySelectorAll<HTMLElement>('label')].find((element) => element.offsetParent !== null && (element.textContent ?? '').trim().startsWith(field));
+			// Label yang membungkus kotak centangnya sendiri disorot utuh; label lain disorot bersama isiannya.
+			return label?.querySelector('input') ? label : (label?.parentElement ?? null);
+		}
 		if (selector) {
 			const marked = [...main.querySelectorAll<HTMLElement>(selector)].find((element) => element.offsetParent !== null);
 			const actions = marked?.querySelectorAll<HTMLElement>('button, a[href]');
@@ -41,7 +53,7 @@
 
 	function locate(): void {
 		blocked = document.querySelector('[data-scope="dialog"][data-part="content"]') !== null;
-		const found = find(step?.target, step?.selector);
+		const found = find(step?.target, step?.selector, step?.field);
 		if (found && found !== target) found.scrollIntoView({ block: 'center', behavior: 'instant' });
 		target = found;
 		rect = found?.getBoundingClientRect() ?? null;
@@ -54,7 +66,8 @@
 		engaged = false;
 		target = null;
 		rect = null;
-		if (untrack(() => page.url.pathname) !== path) void goto(path).then(locate);
+		// Alamat isian bisa membawa query (bahan tidak langsung, jenis catatan), jadi query ikut dibandingkan.
+		if (untrack(() => page.url.pathname + page.url.search) !== path) void goto(path).then(locate);
 		else untrack(locate);
 
 		// Halaman memuat datanya belakangan, jadi sasaran dicari ulang setiap isi halaman berubah.

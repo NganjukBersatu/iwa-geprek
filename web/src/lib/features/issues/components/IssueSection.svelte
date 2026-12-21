@@ -2,9 +2,8 @@
 	import { issueText } from '$lib/text/issues';
 	import Badge from '$lib/components/card/Badge.svelte';
 	import { tones } from '$lib/components/card/tone';
-	import type { Snippet } from 'svelte';
 	import type { IssueKind } from '$lib/api/types';
-	import type { IssueGroup, IssueSection } from '../issues.svelte';
+	import type { IssueSection } from '../issues.svelte';
 	import IssueCard from './IssueCard.svelte';
 
 	let {
@@ -12,15 +11,13 @@
 		collapsed,
 		ontoggle,
 		onpage,
-		onexpand,
-		actionFor
+		onexpand
 	}: {
 		section: IssueSection;
 		collapsed: boolean;
 		ontoggle: () => void;
 		onpage: (kind: IssueKind, page: number) => void;
 		onexpand: (kind: IssueKind) => void;
-		actionFor: (kind: IssueKind) => Snippet<[IssueGroup['rows'][number]]> | undefined;
 	} = $props();
 </script>
 
@@ -45,7 +42,7 @@
 	{#if !collapsed}
 		<div class="grid grid-cols-1 items-stretch gap-4 laptop:grid-cols-2">
 			{#each section.groups as group (group.kind)}
-				<IssueCard {group} tone={section.tone} onpage={(page) => onpage(group.kind, page)} onexpand={() => onexpand(group.kind)} action={actionFor(group.kind)} />
+				<IssueCard {group} tone={section.tone} onpage={(page) => onpage(group.kind, page)} onexpand={() => onexpand(group.kind)} />
 			{/each}
 		</div>
 	{/if}

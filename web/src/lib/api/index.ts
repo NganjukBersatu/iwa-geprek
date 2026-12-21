@@ -4,7 +4,6 @@ import { cafeSettingsApi } from './cafeSettings';
 import { depositsApi } from './deposits';
 import { devicesApi } from './devices';
 import { ingredientCountsApi } from './ingredientCounts';
-import { ingredientCountRequestsApi } from './ingredientCountRequests';
 import { printersApi } from './printers';
 import { ingredientMovementsApi } from './ingredientMovements';
 import { ingredientsApi } from './ingredients';
@@ -26,6 +25,7 @@ import { orderNotesApi } from './orderNotes';
 import { promotionsApi } from './promotions';
 import { outletsApi } from './outlets';
 import { paymentMethodsApi } from './paymentMethods';
+import { salesChannelsApi } from './salesChannels';
 import { profileApi } from './profile';
 import { qcApi } from './qc';
 import { recipesApi } from './recipes';
@@ -54,7 +54,6 @@ export const api = {
 	deposits: depositsApi,
 	exports: exportsApi,
 	ingredientCounts: ingredientCountsApi,
-	ingredientCountRequests: ingredientCountRequestsApi,
 	printers: printersApi,
 	auth: authApi,
 	batches: batchesApi,
@@ -73,6 +72,7 @@ export const api = {
 	promotions: promotionsApi,
 	outlets: outletsApi,
 	paymentMethods: paymentMethodsApi,
+	salesChannels: salesChannelsApi,
 	profile: profileApi,
 	qc: qcApi,
 	recipes: recipesApi,

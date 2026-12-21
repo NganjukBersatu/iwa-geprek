@@ -8,6 +8,7 @@ export const emptyText = {
 	branches: { title: 'Belum ada cabang', text: 'Tambahkan cabang pertama agar kas dan transaksi bisa dicatat per cabang.' },
 	devices: { title: 'Belum ada perangkat', text: 'Tambahkan perangkat pertama untuk mulai mengelolanya.', action: 'Tambah perangkat' },
 	paymentMethods: { title: 'Belum ada metode pembayaran', text: 'Tambahkan metode pertama agar kasir bisa menerima pembayaran.' },
+	salesChannels: { title: 'Belum ada sumber penjualan', text: 'Sumber Outlet dibuat otomatis untuk setiap cabang. Tambahkan GrabFood, ShopeeFood, GoFood, atau voucher bila cabang menerimanya.' },
 	sop: { title: 'Belum ada SOP', text: 'Tambahkan SOP pertama agar karyawan bisa membacanya di aplikasi.' },
 	batches: { title: 'Belum ada tugas outlet', text: 'Tambahkan tugas outlet pertama agar karyawan bisa mengisinya di aplikasi.' },
 	expenses: { title: 'Belum ada pengeluaran', text: 'Catat pengeluaran pertama, atau ubah rentang tanggal lewat Filter untuk melihat periode lain.' },

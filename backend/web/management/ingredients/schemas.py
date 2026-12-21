@@ -15,8 +15,16 @@ class IngredientCreateIn(BaseModel):
     package_size: Decimal = Field(Decimal(1), gt=0, description="How many units one package holds")
     unit_price: Decimal | None = Field(None, ge=0, description="Left out, it starts as package price over package size; after that it is manual")
     shrink_tolerance: Decimal = Field(Decimal(0), ge=0, le=c.MAX_SHRINK_PERCENT)
+    usage_spike_limit: Decimal | None = Field(None, ge=c.MIN_SPIKE_PERCENT, le=c.MAX_SPIKE_PERCENT, decimal_places=2, description="Indirect ingredients only: how far, in percent, use per day may rise above its usual before a count flags it; empty never flags")
     minimum: Decimal = Field(Decimal(0), ge=0)
     is_indirect: bool = Field(False, description="Not taken from stock by a recipe; users write its use by hand")
+
+
+class IngredientBranchCreateIn(IngredientCreateIn):
+    """One branch's new ingredient; stock in other branches differs, so only this form carries a starting stock."""
+
+    opening_stock: Decimal = Field(Decimal(0), ge=0, max_digits=16, decimal_places=3, description="Stock on hand when the ingredient is added; 0 writes no card")
+    opening_stock_unit_id: str | None = Field(None, description="Unit opening_stock is typed in; empty means the ingredient's own unit, another unit of the same kind is converted")
 
 
 class IngredientUpdateIn(BaseModel):
@@ -29,10 +37,19 @@ class IngredientUpdateIn(BaseModel):
     package_size: Decimal | None = Field(None, gt=0)
     unit_price: Decimal | None = Field(None, ge=0)
     shrink_tolerance: Decimal | None = Field(None, ge=0, le=c.MAX_SHRINK_PERCENT)
+    usage_spike_limit: Decimal | None = Field(None, ge=c.MIN_SPIKE_PERCENT, le=c.MAX_SPIKE_PERCENT, decimal_places=2, description="Indirect ingredients only: how far, in percent, use per day may rise above its usual before a count flags it; null clears it, left out keeps it")
     minimum: Decimal | None = Field(None, ge=0)
     is_active: bool | None = None
     is_available: bool | None = None
     is_indirect: bool | None = Field(None, description="Refused while a recipe still uses the ingredient")
+
+
+class IngredientBranchUpdateIn(IngredientUpdateIn):
+    """Ubah bahan satu cabang; jumlah fisik yang diisi menyamakan stok, dan server menghitung selisihnya sehingga kiriman ulang tidak menggeser stok dua kali."""
+
+    counted: Decimal | None = Field(None, ge=0, max_digits=16, decimal_places=3, description="Physical stock now; empty leaves the stock as it is")
+    counted_unit_id: str | None = Field(None, description="Unit counted is typed in; empty means the ingredient's own unit, another unit of the same kind is converted")
+    stock_note: str | None = Field(None, max_length=c.MAX_STOCK_NOTE_LENGTH, description="Why the stock is changed; required with counted")
 
 
 class IngredientOut(BaseModel):
@@ -50,6 +67,7 @@ class IngredientOut(BaseModel):
     package_size: Decimal
     unit_price: Decimal
     shrink_tolerance: Decimal
+    usage_spike_limit: Decimal | None
     minimum: Decimal
     is_active: bool
     is_available: bool
@@ -76,9 +94,14 @@ class OptionOut(BaseModel):
     name: str
 
 
+class UnitOptionOut(OptionOut):
+    dimension: str | None = Field(None, description="mass, volume, or count; units of the same kind convert into each other, None never converts")
+    base_factor: Decimal | None = Field(None, description="How many of the smallest unit of its kind one of this unit holds")
+
+
 class IngredientOptionsOut(BaseModel):
     categories: list[OptionOut]
-    units: list[OptionOut]
+    units: list[UnitOptionOut]
 
 
 class ImpactOut(BaseModel):

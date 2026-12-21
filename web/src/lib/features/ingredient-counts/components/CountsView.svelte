@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { controlText } from '$lib/text/controls';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Button from '$lib/components/button/Button.svelte';
 	import Badge from '$lib/components/card/Badge.svelte';
@@ -8,31 +8,23 @@
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
-	import BulkEntryDialog from '$lib/components/dialog/BulkEntryDialog.svelte';
 	import ConfirmDialog from '$lib/components/dialog/ConfirmDialog.svelte';
 	import BranchField from '$lib/components/form/BranchField.svelte';
-	import type { Field } from '$lib/components/form/types';
+	import TextArea from '$lib/components/form/TextArea.svelte';
 	import TextField from '$lib/components/form/TextField.svelte';
 	import { pageOf } from '$lib/components/pager/page-of';
 	import Pager from '$lib/components/pager/Pager.svelte';
 	import { withBranchColumn } from '$lib/components/table/branch-column';
 	import DataTable from '$lib/components/table/DataTable.svelte';
-	import { formatDate, formatDayMonth, formatRange } from '$lib/date/range';
+	import { formatDate } from '$lib/date/range';
 	import { frame } from '$lib/motion/spotlight';
-	import { ingredientCountPath, PAGES } from '$lib/nav/pages';
-		import OpnameFlow from './OpnameFlow.svelte';
-	import { tour } from '$lib/features/guide/tour.svelte';
-	import { memoryKey, recall, remember } from '$lib/stores/memory';
-	import { opnameStage } from '$lib/text/guide';
+	import { ingredientCountPath } from '$lib/nav/pages';
 	import CountDifference from './CountDifference.svelte';
-	import MisplacedOpeningsDialog from './MisplacedOpeningsDialog.svelte';
-	import RequestProgress from '../../ingredient-count-requests/components/RequestProgress.svelte';
-	import PendingRequestsCard from '../../ingredient-count-requests/components/PendingRequestsCard.svelte';
-	import { IngredientCountRequestsState } from '../../ingredient-count-requests/ingredient-count-requests.svelte';
+	import CountStatus from './CountStatus.svelte';
 	import { EMPTY_VALUE, formatNumber } from '$lib/format/currency';
-	import type { IngredientCountsState } from '../ingredient-counts.svelte';
-	import { HISTORY_TONES, historyColumns, historyPeriod, movementColumns, sheetColumns, type CountHistoryRow } from '../columns';
-	import { detailColumns, lineStatus, STATUS_LABELS, STATUS_TONES } from '../../ingredient-count-detail/columns';
+	import type { IngredientCount } from '$lib/api/types';
+	import { NOTE_MAX_LENGTH, type IngredientCountsState } from '../ingredient-counts.svelte';
+	import { editingColumns, historyColumns, sheetColumns } from '../columns';
 	import { termText } from '$lib/text/terms';
 	import { ingredientCountText } from '$lib/text/ingredient-counts';
 	import { format } from '$lib/text/format';
@@ -40,7 +32,6 @@
 	let { counts }: { counts: IngredientCountsState } = $props();
 
 	let sheet = $state<HTMLElement>();
-	let sheetCard = $state<HTMLElement>();
 
 	/** Membawa pengguna ke kolom jumlah fisik: semua isian yang terlihat disorot sesaat dan kursor masuk ke isian pertama. */
 	function pointToCounted(): void {
@@ -52,101 +43,34 @@
 		first.querySelector('input')?.focus({ preventScroll: true });
 	}
 
-	const requests = new IngredientCountRequestsState();
-
 	const shownHistoryColumns = $derived(withBranchColumn(historyColumns, counts.filters.allBranches));
 	const rows = $derived(counts.sheet?.rows ?? []);
 	let page = $state(1);
 	const shown = $derived(pageOf(rows, page));
-	const untouched = $derived(Math.max(0, rows.length - counts.filled));
-	const missing = $derived(counts.missingOpening);
-	const settled = $derived(counts.settled);
-	const columns = $derived(settled ? detailColumns : counts.canCount ? sheetColumns : movementColumns);
-	const pending = $derived(counts.request?.status === 'pending' ? counts.request : null);
-	const rangeLabel = $derived(counts.query.range ? formatRange(counts.query.range) : '');
-
-	const openingColumns = $derived<Field[]>([
-		{ key: 'ingredient_id', label: termText.ingredient, kind: 'select', required: true, options: counts.ingredients.map((item) => ({ value: item.id, label: `${item.name} (${item.unit})` })) },
-		{ key: 'opening', label: ingredientCountText.openingStockLower, kind: 'number', required: true }
-	]);
+	const editing = $derived(counts.canCount && counts.editing);
+	const columns = $derived(editing ? editingColumns : sheetColumns);
+	const since = $derived(counts.items.some((count) => count.outlet_id === counts.branch) && counts.sheet ? format(ingredientCountText.sinceLast, { day: formatDate(counts.sheet.start) }) : ingredientCountText.sinceStart);
 
 	/** Leaving the screen saves what was typed in the last moment. */
 	onMount(() => () => void counts.flush());
 
-	// Panduan berjalan sendiri sekali per akun; sesudahnya lewat tombol Panduan.
-	onMount(() => {
-		const seenKey = memoryKey.guide('stok-opname');
-		if (!counts.canCount || recall(seenKey)) return;
-		remember(seenKey, 'dilihat');
-		tour.start(opnameStage);
-	});
-
-	/** A closed period opens its own page; the running one opens the worksheet, since nothing in it is closed yet. */
-	function open(row: CountHistoryRow): void {
-		if (row.id) {
-			void goto(ingredientCountPath(row.id, row.part_start));
-			return;
-		}
-		void counts.openRunning(row).then(() => sheetCard?.scrollIntoView({ block: 'start' }));
+	function open(row: IngredientCount): void {
+		void goto(ingredientCountPath(row.id));
 	}
 </script>
 
-{#if counts.actionError && !counts.closing && !counts.requesting}
+{#if counts.actionError && !counts.closing}
 	<Banner tone="danger" icon="alert-triangle">{counts.actionError}</Banner>
 {/if}
 
-{#if counts.misplaced && counts.misplaced.items.length > 0}
-	{@const misplaced = counts.misplaced}
-	<Banner tone="warning" icon="alert-triangle" title={ingredientCountText.misplacedTitle}>
-		{format(ingredientCountText.misplacedBody, { count: formatNumber(misplaced.items.length, 0), days: [...new Set(misplaced.items.flatMap((item) => item.days))].sort().map(formatDayMonth).join(', '), start: formatDate(misplaced.start) })}
-		{#snippet action()}
-			<Button label={ingredientCountText.misplacedFix} icon="tool" variant="primary" compact onclick={() => (counts.fixingOpenings = true)} />
-		{/snippet}
-	</Banner>
-{/if}
-
-{#if counts.fixingOpenings && counts.branch}
-	<MisplacedOpeningsDialog
-		outletId={counts.branch}
-		branchName={counts.branchName}
-		onclose={() => (counts.fixingOpenings = false)}
-		onsettled={() => {
-			counts.fixingOpenings = false;
-			void counts.load();
-		}}
-	/>
-{/if}
-
-{#if counts.canCount}
-	<PendingRequestsCard {requests} />
-{/if}
-
-<div bind:this={sheetCard} class="scroll-mt-4" aria-hidden="true"></div>
-
-{#if counts.canCount}
-	<OpnameFlow {counts} onopen={open} oncount={pointToCounted} />
-{/if}
-
-{#if !counts.query.range}
-	<Notice text={ingredientCountText.choosePeriod} />
-{:else if !counts.branch}
+{#if !counts.branch}
 	<Card flush>
 		<CardHeader divided title={ingredientCountText.sheetTitle} description={ingredientCountText.chooseBranch} />
 		<div class="px-4 py-4 tablet:max-w-sm tablet:px-5"><BranchField bind:value={counts.sheetBranch} onchange={() => counts.changeSheetBranch()} /></div>
 	</Card>
 {:else if counts.sheet}
 	<Card flush>
-		<CardHeader
-			divided
-			title={settled ? format(ingredientCountText.settledTitle, { range: rangeLabel }) : ingredientCountText.sheetTitle}
-			description={settled ? ingredientCountText.settledDescription : counts.canCount ? ingredientCountText.sheetDescriptionCounter : ingredientCountText.requesterDescription}
-		>
-			{#snippet actions()}
-				{#if counts.canCount}
-					<Button label={ingredientCountText.guide} icon="help-circle" compact onclick={() => tour.start(opnameStage)} />
-				{/if}
-			{/snippet}
-		</CardHeader>
+		<CardHeader divided title={ingredientCountText.sheetTitle} description={`${since} ${editing ? ingredientCountText.editingDescription : counts.canCount ? ingredientCountText.sheetDescription : ingredientCountText.readerDescription}`} />
 
 		{#if counts.filters.allBranches}
 			<div class="px-4 pt-4 tablet:max-w-sm tablet:px-5"><BranchField bind:value={counts.sheetBranch} onchange={() => counts.changeSheetBranch()} /></div>
@@ -155,29 +79,25 @@
 			<Notice text={controlText.noIngredients} />
 		{:else}
 			<div bind:this={sheet} class="contents">
-				<DataTable sort={counts.sheetSort} {columns} rows={shown.rows} rowKey={(row) => row.ingredient_id} loading={counts.loading} trailing={settled ? 'status' : counts.canCount ? 'selisih' : 'akhir'}>
+				<DataTable sort={counts.sheetSort} {columns} rows={shown.rows} rowKey={(row) => row.ingredient_id} loading={counts.loading} trailing="status">
 					{#snippet cell(row, column)}
-						{#if settled && column.key === 'status'}
-							<Badge tone={STATUS_TONES[lineStatus(row)]}>{STATUS_LABELS[lineStatus(row)]}</Badge>
-						{:else if settled}
-							{column.value(row)}
-						{:else if column.key === 'real'}
-							<div class="ml-auto w-24 rounded-lg" data-counted>
+						{#if column.key === 'real'}
+							<div class="ml-auto flex items-center justify-end gap-2">
+								<div class="w-24 rounded-lg" data-counted>
 								<TextField
 									compact
 									label={format(controlText.countedOf, { name: row.name })}
 									inputmode="decimal"
 									placeholder={EMPTY_VALUE}
 									bind:value={() => counts.counted[row.ingredient_id] ?? '', (typed) => counts.type(row.ingredient_id, typed)}
-								/>
+									/>
+								</div>
+								<span class="text-xs text-slate-500">{row.unit}</span>
 							</div>
 						{:else if column.key === 'selisih'}
-							<CountDifference difference={counts.difference(row.ingredient_id, row.closing_stock)} closing={row.closing_stock} />
-						{:else if column.key === 'bahan' && missing.has(row.ingredient_id)}
-							<span class="flex flex-col">
-								<span>{column.value(row)}</span>
-								<span class="flex items-center gap-1 text-xs font-semibold text-warning-700"><i class="ti ti-alert-triangle" aria-hidden="true"></i>{ingredientCountText.missingOpeningTag}</span>
-							</span>
+							<CountDifference difference={counts.difference(row.ingredient_id, row.closing_stock)} unit={row.unit} indirect={row.indirect} />
+						{:else if column.key === 'status'}
+							<CountStatus difference={counts.difference(row.ingredient_id, row.closing_stock)} closing={row.closing_stock} indirect={row.indirect} />
 						{:else}
 							{column.value(row)}
 						{/if}
@@ -187,40 +107,26 @@
 			<div class="border-t border-slate-100 px-4 pb-4 tablet:px-5">
 				<Pager page={shown.page} total={rows.length} unit="bahan" disabled={counts.loading} onchange={(next) => (page = next)} />
 			</div>
-			{#if !settled && counts.canRequest}
-				<div class="flex flex-wrap items-center gap-3 border-t border-slate-100 px-4 py-4 tablet:px-5">
-					{#if counts.request}
-						<div class="flex w-full flex-col gap-2">
-							<span class="text-sm font-medium text-slate-800">{format(ingredientCountText.lastRequest, { from: formatDate(counts.request.close_start), to: formatDate(counts.request.close_end) })}</span>
-							<RequestProgress request={counts.request} />
-						</div>
-					{/if}
-					{#if !pending}
-						<Button label={counts.query.range ? format(ingredientCountText.requestCloseRange, { range: rangeLabel }) : ingredientCountText.requestClose} icon="send" variant="primary" disabled={counts.busy} onclick={() => counts.askRequest()} />
-					{/if}
-				</div>
-			{/if}
-			{#if !settled && counts.canCount}
+			{#if counts.canCount}
 				<div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 tablet:px-5">
-					<div class="tablet:max-w-md"><TextField label={termText.note} bind:value={counts.note} maxlength={255} placeholder={ingredientCountText.noteExample} /></div>
+					<TextArea label={termText.note} bind:value={counts.note} rows={4} maxlength={NOTE_MAX_LENGTH} placeholder={ingredientCountText.noteExample} />
 					{#if counts.problem}<p class="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700" role="alert">{counts.problem}</p>{/if}
 					<div class="flex flex-wrap items-center gap-3">
-						<Button
-							label={counts.query.range ? format(ingredientCountText.closeRange, { range: rangeLabel }) : ingredientCountText.closePeriod}
-							icon="lock"
-							variant="primary"
-							disabled={counts.busy}
-							onclick={() => {
-								if (!counts.askClose()) pointToCounted();
-							}}
-						/>
-						<span class="text-xs text-slate-500">{format(ingredientCountText.ingredientsCount, { count: formatNumber(counts.filled, 0) })}</span>
-						{#if counts.openSessions !== null && counts.openSessions > 0}
-							<span class="flex items-center gap-1 text-xs font-semibold text-warning-700" role="status">
-								<i class="ti ti-alert-triangle" aria-hidden="true"></i>{format(ingredientCountText.openSessionsWarning, { count: formatNumber(counts.openSessions, 0) })}
-								<a class="font-semibold text-brand underline" href={PAGES.sessionHistory.path}>{ingredientCountText.openSessionHistory}</a>
-							</span>
+						{#if editing}
+							<Button label={ingredientCountText.stopEditing} icon="check" variant="primary" onclick={() => counts.finishEditing()} />
+							<Button label={ingredientCountText.cancelEditing} icon="x" variant="dangerOutline" onclick={() => counts.cancelEditing()} />
+						{:else}
+							<Button
+								label={ingredientCountText.saveCount}
+								icon="device-floppy"
+								variant="primary"
+								disabled={counts.busy}
+								onclick={() => {
+									if (!counts.askClose()) void tick().then(pointToCounted);
+								}}
+							/>
 						{/if}
+						<span class="text-xs text-slate-500">{format(ingredientCountText.ingredientsCount, { count: formatNumber(counts.filled, 0) })}</span>
 						<span class="text-xs {counts.draftProblem ? 'text-danger-700' : 'text-slate-500'}" role={counts.draftProblem ? 'alert' : 'status'}>{counts.draftProblem || (counts.draftSavedAt ? format(ingredientCountText.draftSavedAt, { time: counts.draftSavedAt }) : ingredientCountText.draftAuto)}</span>
 					</div>
 				</div>
@@ -230,24 +136,17 @@
 {/if}
 
 <Card flush>
-	<CardHeader divided title={ingredientCountText.historyTitle} description={ingredientCountText.historyDescriptionByPeriod} />
-	{#if counts.historyRows.length === 0}
-		<Notice text={ingredientCountText.noPeriods} />
+	<CardHeader divided title={ingredientCountText.historyTitle} description={ingredientCountText.historyDescription} />
+	{#if counts.items.length === 0}
+		<Notice text={ingredientCountText.noCounts} />
 	{:else}
-		<DataTable sort={counts.historySort} columns={shownHistoryColumns} rows={counts.historyRows} rowKey={(row) => row.key} loading={counts.loading} trailing="ditutup" onopen={open}>
-			{#snippet first(row)}
-				<span class="block">{historyPeriod(row)}</span>
-				{#if row.state === 'running'}
-					<span class="block text-xs font-normal text-slate-500">{format(ingredientCountText.notClosedDays, { days: formatNumber(row.days ?? 0, 0) })}</span>
-				{:else if row.note}
-					<span class="block max-w-xs truncate text-xs font-normal text-slate-500">{row.note}</span>
-				{/if}
-			{/snippet}
+		<DataTable sort={counts.historySort} columns={shownHistoryColumns} rows={counts.items} rowKey={(row) => row.id} loading={counts.loading} trailing="catatan" onopen={open}>
 			{#snippet cell(row, column)}
-				{#if column.key === 'status'}
-					<Badge tone={row.requested ? 'warning' : HISTORY_TONES[row.state]}>{column.value(row)}</Badge>
-				{:else if column.key === 'sumber' && row.source}
+				{#if column.key === 'sumber'}
 					<Badge tone="neutral">{column.value(row)}</Badge>
+				{:else if column.key === 'catatan'}
+					<!-- Catatan panjang dipotong satu baris supaya baris riwayat rapi; teks lengkap ada di tooltip dan halaman rinciannya. -->
+					<span class="block max-w-xs truncate" title={row.note ?? undefined}>{column.value(row)}</span>
 				{:else}
 					{column.value(row)}
 				{/if}
@@ -258,52 +157,12 @@
 
 <ConfirmDialog
 	open={counts.closing}
-	title={counts.query.range ? format(ingredientCountText.closePeriodNamed, { range: rangeLabel }) : ingredientCountText.closePeriod}
-	confirmLabel={ingredientCountText.confirmClose}
+	title={ingredientCountText.saveCount}
+	confirmLabel={ingredientCountText.confirmSave}
 	busy={counts.busy}
 	error={counts.actionError}
 	onconfirm={() => void counts.close()}
 	oncancel={() => counts.closeDialogs()}
 >
-	<p>{format(ingredientCountText.closePeriodNote, { count: counts.filled })}</p>
-	<div class="mt-3">
-		<Banner tone="warning" icon="alert-triangle" title={ingredientCountText.newPeriodFromZero}>
-			<ul class="mt-1 list-disc space-y-0.5 pl-4">
-				<li>{format(ingredientCountText.closePeriodResetNote, { total: formatNumber(rows.length, 0), untouched: formatNumber(untouched, 0) })}</li>
-				<li>{ingredientCountText.menuStillOrderable}</li>
-				<li>{ingredientCountText.dataKept}</li>
-				{#if missing.size > 0}
-					<li class="font-semibold">{format(ingredientCountText.missingOpeningWarning, { count: formatNumber(missing.size, 0) })}</li>
-				{/if}
-			</ul>
-		</Banner>
-	</div>
+	<p>{format(ingredientCountText.saveNote, { count: formatNumber(counts.filled, 0), untouched: formatNumber(Math.max(0, rows.length - counts.filled), 0) })}</p>
 </ConfirmDialog>
-
-<ConfirmDialog
-	open={counts.requesting}
-	title={counts.query.range ? format(ingredientCountText.requestCloseRange, { range: rangeLabel }) : ingredientCountText.requestClose}
-	confirmLabel={ingredientCountText.requestConfirm}
-	busy={counts.busy}
-	error={counts.actionError}
-	onconfirm={() => void counts.submitRequest()}
-	oncancel={() => counts.closeDialogs()}
->
-	<p>{format(ingredientCountText.requestIntro, { total: formatNumber(rows.length, 0) })}</p>
-	<div class="mt-3"><TextField label={ingredientCountText.requestNoteLabel} bind:value={counts.requestNote} maxlength={255} placeholder={ingredientCountText.requestNotePlaceholder} /></div>
-</ConfirmDialog>
-
-{#if counts.openingOpen}
-	<BulkEntryDialog
-		title={ingredientCountText.openingBulkTitle}
-		hint={ingredientCountText.openingBulkHint}
-		columns={openingColumns}
-		withBranch
-		onbranch={(outletId) => void counts.loadIngredients(outletId)}
-		submit={(rows, outletId) => counts.createOpening(rows, outletId)}
-		check={(rows, outletId) => counts.openingWarning(rows, outletId)}
-		confirmLabel={ingredientCountText.openingSaveAnyway}
-		submitLabel="Simpan stok awal"
-		onclose={() => counts.closeDialogs()}
-	/>
-{/if}

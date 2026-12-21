@@ -2,7 +2,7 @@
 	import { controlText } from '$lib/text/controls';
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api';
-	import type { CatalogEntry, Ingredient, IngredientImpact, IngredientOptions, IngredientUpdate } from '$lib/api/types';
+	import type { CatalogEntry, Ingredient, IngredientImpact, IngredientOptions, IngredientBranchUpdate } from '$lib/api/types';
 	import Button from '$lib/components/button/Button.svelte';
 	import Badge from '$lib/components/card/Badge.svelte';
 	import Card from '$lib/components/card/Card.svelte';
@@ -17,6 +17,8 @@
 	import { RecordDetailState } from '../../record-detail/record-detail.svelte';
 	import { stockBadge } from '../stock-level';
 	import IngredientHistory from './IngredientHistory.svelte';
+	import CardChanges from './CardChanges.svelte';
+	import { deletedColumns } from '../card-changes';
 	import IngredientForm from './IngredientForm.svelte';
 	import LinkDialog from './LinkDialog.svelte';
 	import { termText } from '$lib/text/terms';
@@ -25,7 +27,7 @@
 	import RichText from '$lib/components/text/RichText.svelte';
 
 	type IngredientContext = { options: IngredientOptions; outlets: { id: string; name: string }[] };
-	type IngredientSave = { body: IngredientUpdate; photo: File | null };
+	type IngredientSave = { body: IngredientBranchUpdate; photo: File | null };
 
 	let { id }: { id: string } = $props();
 
@@ -117,8 +119,8 @@
 		/>
 		<div class="flex flex-col gap-4 tablet:gap-6">
 			<Card flush>
-				<div class="flex flex-col gap-3 bg-brand-soft p-4">
-					<span class="text-xs font-medium text-brand-deep">{ingredientText.photo}</span>
+				<div class="flex flex-col items-center gap-3 p-4">
+					<span class="self-start text-xs font-medium text-brand-deep">{ingredientText.photo}</span>
 					<div class="flex aspect-4/3 w-full max-w-80 items-center justify-center overflow-hidden rounded-lg bg-brand-tint">
 						{#if ingredient.photo_url}
 							<img src={ingredient.photo_url} alt={format(controlText.photoOf, { name: ingredient.name })} class="size-full object-cover" />
@@ -162,13 +164,27 @@
 							{ label: ingredientText.packagePrice, value: formatRupiah(ingredient.package_price) },
 							{ label: ingredientText.packageSize, value: `${formatNumber(ingredient.package_size)} ${ingredient.unit}` },
 							{ label: ingredientText.unitPrice, value: formatRupiah(ingredient.unit_price) },
-							{ label: ingredientText.shrinkTolerance, value: `${formatNumber(ingredient.shrink_tolerance)}%` }
+							ingredient.is_indirect
+								? { label: ingredientText.spikeLimit, value: ingredient.usage_spike_limit != null ? `${formatNumber(ingredient.usage_spike_limit)}%` : ingredientText.spikeLimitOff }
+								: { label: ingredientText.shrinkTolerance, value: `${formatNumber(ingredient.shrink_tolerance)}%` }
 						]}
 					/>
 				</Card>
 			</div>
 		</div>
-		{#key ingredient.id}<IngredientHistory id={ingredient.id} balance={ingredient.balance} />{/key}
+		{#key ingredient.id}
+			<IngredientHistory id={ingredient.id} balance={ingredient.balance} />
+			<CardChanges
+				filter={{ ingredient_id: ingredient.id, action: 'delete' }}
+				columns={deletedColumns}
+				trailing="jumlah"
+				title={ingredientText.deletedTitle}
+				description={ingredientText.deletedDescription}
+				empty={ingredientText.deletedEmpty}
+				failed={ingredientText.deletedFailed}
+				reload={ingredient.balance}
+			/>
+		{/key}
 	{/snippet}
 	{#snippet form(props)}
 		<IngredientForm
@@ -177,7 +193,7 @@
 			busy={props.busy}
 			error={props.error}
 			fieldErrors={props.fieldErrors}
-			onsave={(body, photo) => props.onsave({ body: body as IngredientUpdate, photo })}
+			onsave={(body, photo) => props.onsave({ body: body as IngredientBranchUpdate, photo })}
 			onremovephoto={async () => {
 				if (await detail.change((current) => api.ingredients.removePhoto(current.id), ingredientText.removePhotoFailed)) detail.closeDialogs();
 			}}

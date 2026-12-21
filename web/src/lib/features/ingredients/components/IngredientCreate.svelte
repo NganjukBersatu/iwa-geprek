@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { api } from '$lib/api';
-	import type { Ingredient, IngredientCreate, IngredientOptions } from '$lib/api/types';
+	import type { Ingredient, IngredientBranchCreate, IngredientOptions } from '$lib/api/types';
 	import { INDIRECT_PARAM, PAGES, ingredientPath } from '$lib/nav/pages';
 	import { branchList } from '$lib/stores/branch';
 	import { createText } from '$lib/text/record-detail';
@@ -12,7 +12,7 @@
 	import { format } from '$lib/text/format';
 
 	type IngredientContext = { options: IngredientOptions; outlets: { id: string; name: string }[] };
-	type IngredientSave = { body: IngredientCreate; photo: File | null; everywhere: boolean; outletId: string };
+	type IngredientSave = { body: IngredientBranchCreate; photo: File | null; everywhere: boolean; outletId: string };
 	/** One save can make the bahan in several branches; `first` is the one the page opens, `skipped` the branches that already had it. */
 	type Created = { first: Ingredient | null; count: number; skipped: string[] };
 
@@ -50,7 +50,7 @@
 			busy={props.busy}
 			error={props.error}
 			fieldErrors={props.fieldErrors}
-			onsave={(body, photo, everywhere, outletId) => props.onsave({ body: body as IngredientCreate, photo, everywhere, outletId })}
+			onsave={(body, photo, everywhere, outletId) => props.onsave({ body: body as IngredientBranchCreate, photo, everywhere, outletId })}
 			onremovephoto={() => undefined}
 			indirectDefault={indirect}
 			onclose={props.onclose}

@@ -10,3 +10,5 @@ export type IngredientTrial = Schemas['TrialIn'];
 export type IngredientDailyUse = Schemas['DailyUseIn'];
 export type IngredientDailyUseState = Schemas['DailyUseStateOut'];
 export type WasteCause = Schemas['CauseOut'];
+export type IngredientCardChange = Schemas['CardChangeOut'];
+export type IngredientCardChangePage = Schemas['CardChangePageOut'];

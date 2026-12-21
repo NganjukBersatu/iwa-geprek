@@ -3,6 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import Boolean, Date, DateTime, Numeric, String, Text, text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.clock import now
@@ -17,6 +18,9 @@ INGREDIENT_ADJUSTMENT = "penyesuaian"
 # Kartu stok awal periode: penanda bahan sudah diisi, dicap sedetik sebelum periode dimulai; kartu lama dari web hanya dikenali dari awalan catatannya.
 OPENING_CAUSE = "stok_awal"
 OPENING_NOTE_PREFIX = "Stok awal "
+# Stok awal yang diisi saat bahan dibuat dan hasil Ubah stok; keduanya penyesuaian biasa, bukan penanda periode.
+INITIAL_STOCK_CAUSE = "stok_awal_bahan"
+RECOUNT_CAUSE = "ubah_stok"
 
 
 class CatalogIngredient(Base):
@@ -46,6 +50,8 @@ class Ingredient(Base):
     package_size: Mapped[Decimal] = mapped_column(Numeric(12, 3))
     unit_price: Mapped[Decimal] = mapped_column(Numeric(14, 4))
     shrink_tolerance: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    # Bahan tidak langsung: kenaikan pemakaian per hari (persen) di atas biasanya yang ditandai tidak wajar; kosong berarti tidak diperiksa.
+    usage_spike_limit: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     minimum: Mapped[Decimal] = mapped_column(Numeric(12, 3))
     is_active: Mapped[bool] = mapped_column(Boolean)
     is_available: Mapped[bool] = mapped_column(Boolean)
@@ -99,7 +105,7 @@ class IngredientCount(Base):
     outlet_id: Mapped[str] = mapped_column(String)
     period_start: Mapped[date] = mapped_column(Date)
     period_end: Mapped[date] = mapped_column(Date)
-    note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
     user_id: Mapped[str | None] = mapped_column(String, nullable=True)
     source: Mapped[str] = mapped_column(Text, default="web", server_default=text("'web'"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -174,6 +180,25 @@ class IngredientCountChange(Base):
     old_counted: Mapped[Decimal | None] = mapped_column(Numeric(12, 3), nullable=True)
     new_counted: Mapped[Decimal | None] = mapped_column(Numeric(12, 3), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class IngredientCardChange(Base):
+    """Jejak satu perubahan atau penghapusan catatan stok manual; baris hanya dibuat trigger database dari migrasi k1f3h5j7e90a."""
+
+    __tablename__ = "ingredient_card_changes"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    outlet_id: Mapped[str] = mapped_column(Text)
+    card_id: Mapped[str] = mapped_column(Text)
+    ingredient_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ingredient_name: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(Text)
+    fields: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    before: Mapped[dict] = mapped_column(JSONB)
+    after: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    user_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class RecipeIngredient(Base):

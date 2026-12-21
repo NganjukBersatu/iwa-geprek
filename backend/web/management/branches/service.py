@@ -14,6 +14,7 @@ from app.core.clock import now
 from app.core.clock import today
 from app.core.errors import DomainError
 from app.core.finance.payment_methods import seed_defaults
+from app.core.orders import sales_channels
 from app.models.outlet import Outlet
 from app.models.user import User
 from web.management.branches import messages, removal, repository
@@ -69,6 +70,7 @@ def create(db: Session, draft: BranchDraft) -> Outlet:
     db.flush()
     seed_defaults(db, outlet.id)
     visitors.seed_defaults(db, outlet.id)
+    sales_channels.seed_defaults(db, outlet.id)
     branch_settings.ensure(db, outlet.id)
     _set_period(db, outlet.id, draft.period_start, draft.period_end)
     db.commit()

@@ -21,16 +21,16 @@ def ingredients_by_category(db: Session, outlet_id: str | None) -> list[Row]:
 
 
 def counts_for_period(db: Session, outlet_id: str | None, start, end) -> list[IngredientCount]:
-    """Counts closed for exactly this period; more than one only when every branch is combined."""
-    return list(
-        db.scalars(
-            select(IngredientCount).where(
-                IngredientCount.period_start == start,
-                IngredientCount.period_end == end,
-                *branch_filter(IngredientCount.outlet_id, outlet_id),
-            )
-        ).all()
-    )
+    """The last count saved inside the period, one per branch; more than one only when every branch is combined."""
+    found = db.scalars(
+        select(IngredientCount)
+        .where(IngredientCount.period_end >= start, IngredientCount.period_end <= end, *branch_filter(IngredientCount.outlet_id, outlet_id))
+        .order_by(IngredientCount.outlet_id, IngredientCount.created_at.desc(), IngredientCount.id.desc())
+    ).all()
+    latest: dict[str, IngredientCount] = {}
+    for count in found:
+        latest.setdefault(count.outlet_id, count)
+    return list(latest.values())
 
 
 def count_lines(db: Session, count_ids: list[str]) -> list[IngredientCountLine]:

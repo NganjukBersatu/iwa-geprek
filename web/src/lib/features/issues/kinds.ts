@@ -138,25 +138,19 @@ const TEXTS: Record<IssueKind, KindText> = {
 			figure: format(issueText.remainingOf, { quantity: quantity(issue.amount, issue.unit) })
 		})
 	},
-	opening_missing: {
-		title: issueText.openingMissing,
-		link: PAGES.ingredientCounts,
-		row: (issue) => ({ main: branch(issue), meta: format(issueText.periodStartsOn, { day: day(issue) }), figure: format(issueText.ingredientsCount, { count: String(issue.count) }) })
-	},
-	opening_misplaced: {
-		title: issueText.openingMisplaced,
-		link: PAGES.ingredientCounts,
-		row: (issue) => ({ main: branch(issue), meta: format(issueText.periodStartsOn, { day: day(issue) }), figure: format(issueText.ingredientsCount, { count: String(issue.count) }) })
-	},
-	count_request_waiting: {
-		title: issueText.countRequestWaiting,
-		link: PAGES.ingredientCounts,
-		row: (issue) => ({ main: branch(issue), meta: '', figure: format(issueText.requestsCount, { count: String(issue.count) }) })
-	},
 	count_over_tolerance: {
 		title: issueText.countOverTolerance,
 		link: PAGES.ingredientCounts, day: true,
-		row: (issue) => ({ main: branch(issue), meta: format(issueText.periodUntil, { day: day(issue) }), figure: format(issueText.ingredientsCount, { count: String(issue.count) }) })
+		row: (issue) => ({ main: branch(issue), meta: format(issueText.countOn, { day: day(issue) }), figure: format(issueText.ingredientsCount, { count: String(issue.count) }) })
+	},
+	usage_spike: {
+		title: issueText.usageSpike,
+		link: PAGES.ingredientCounts, day: true,
+		row: (issue) => ({
+			main: issue.subject,
+			meta: joined(branch(issue), format(issueText.perDayFromTo, { from: quantity(issue.compared, issue.unit), to: quantity(issue.amount, issue.unit) })),
+			figure: format(issueText.increaseOf, { percent: formatPercentPlain(issue.percent) })
+		})
 	},
 	purchase_price_jump: {
 		title: issueText.purchasePriceUp,

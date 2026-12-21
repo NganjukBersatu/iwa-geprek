@@ -10,10 +10,12 @@ class ReplacementStatus(str, Enum):
     TOLERATED = "tolerated"
     CHECK = "check"
     UNCOUNTED = "uncounted"
+    # Bahan tidak langsung: kurangnya jumlah fisik dari stok sistem adalah pemakaian, bukan susut.
+    USED = "used"
 
 
 # Sorting by status puts what needs action first, not the text of the code.
-REPLACEMENT_ORDER = (ReplacementStatus.REPLACE, ReplacementStatus.CHECK, ReplacementStatus.TOLERATED, ReplacementStatus.UNCOUNTED)
+REPLACEMENT_ORDER = (ReplacementStatus.REPLACE, ReplacementStatus.CHECK, ReplacementStatus.TOLERATED, ReplacementStatus.USED, ReplacementStatus.UNCOUNTED)
 
 @dataclass(frozen=True)
 class StockRow:
@@ -21,6 +23,7 @@ class StockRow:
     name: str
     category: str | None
     unit: str
+    indirect: bool
     unit_price: Decimal
     opening_stock: Decimal
     purchased: Decimal
@@ -37,6 +40,10 @@ class StockRow:
     difference_value: Decimal | None
     shrink_tolerance: Decimal
     replacement_status: ReplacementStatus
+    # Hanya di lembar opname tersimpan untuk bahan tidak langsung yang sudah punya selang sebelumnya.
+    usage_per_day: Decimal | None = None
+    usual_per_day: Decimal | None = None
+    usage_spike: bool = False
 
 
 @dataclass(frozen=True)

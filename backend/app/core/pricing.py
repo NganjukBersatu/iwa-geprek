@@ -41,8 +41,8 @@ def price_map_many(db: Session, outlet_ids: list[str], menus: list[MenuItem], se
     return {(outlet_id, menu.id): _with_tax_and_service(menu, base[(outlet_id, menu.id)], settings.get(outlet_id)) for outlet_id in outlet_ids for menu in menus}
 
 
-def price_map(db: Session, outlet_id: str | None, menus: list[MenuItem]) -> dict[str, Decimal]:
-    # Tanpa cabang, harga dasar dikembalikan apa adanya.
+def base_price_map(db: Session, outlet_id: str | None, menus: list[MenuItem]) -> dict[str, Decimal]:
+    """The branch price before tax and service: the branch's own price where set, otherwise the menu's; without a branch the menu's."""
     result = {menu.id: decimal_of(menu.price) for menu in menus}
     if not outlet_id or not menus:
         return result
@@ -54,7 +54,14 @@ def price_map(db: Session, outlet_id: str | None, menus: list[MenuItem]) -> dict
     ).all()
     for menu_id, price in rows:
         result[menu_id] = Decimal(str(price))
+    return result
 
+
+def price_map(db: Session, outlet_id: str | None, menus: list[MenuItem]) -> dict[str, Decimal]:
+    # Tanpa cabang, harga dasar dikembalikan apa adanya.
+    result = base_price_map(db, outlet_id, menus)
+    if not outlet_id or not menus:
+        return result
     settings = db.get(CafeSettings, outlet_id)
     for menu in menus:
         result[menu.id] = _with_tax_and_service(menu, result[menu.id], settings)

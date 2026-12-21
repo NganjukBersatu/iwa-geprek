@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
+from app.core.ingredients import usage_spikes
 from app.core.money import ZERO, decimal_of
 from app.core import stock_balances
 from app.core.sorting import RowSorting
@@ -14,6 +15,8 @@ from app.models.ingredient import (
     INGREDIENT_OUT,
     INGREDIENT_RND,
     INGREDIENT_WASTE,
+    Ingredient,
+    IngredientCount,
     IngredientCountLine,
 )
 from web.management.reports.common import CENT
@@ -29,6 +32,8 @@ SORTING: RowSorting[StockRow] = RowSorting(
         "unit_price": lambda row: row.unit_price,
         "opening": lambda row: row.opening_stock,
         "purchased": lambda row: row.purchased,
+        # Stok di lembar opname: stok awal ditambah barang masuk.
+        "stock": lambda row: row.opening_stock + row.purchased,
         "used": lambda row: row.used,
         "wasted": lambda row: row.wasted,
         "rnd": lambda row: row.rnd,
@@ -57,13 +62,18 @@ def stock_row(
     name: str,
     category: str | None,
     unit: str,
+    indirect: bool,
     unit_price: Decimal,
     tolerance: Decimal,
     opening: Decimal,
     by_kind: dict[str, Decimal],
     counted: Decimal | None,
+    book: Decimal | None = None,
 ) -> StockRow:
-    """One row from raw figures; reducing movements are stored negative and shown positive."""
+    """One row from raw figures; reducing movements are stored negative and shown positive.
+
+    `book` is the system stock at the moment of the count, when the period runs on past it; the count is held against that, not the closing stock.
+    """
     purchased = by_kind.get(INGREDIENT_IN, ZERO)
     used = -by_kind.get(INGREDIENT_OUT, ZERO)
     wasted = -by_kind.get(INGREDIENT_WASTE, ZERO)
@@ -71,20 +81,23 @@ def stock_row(
     adjustment = by_kind.get(INGREDIENT_ADJUSTMENT, ZERO)
     closing = opening + purchased - used - wasted - rnd + adjustment
     book_value = (closing * unit_price).quantize(CENT)
+    compared = closing if book is None else book
 
     difference = shrink_percent = counted_value = difference_value = None
-    if closing < 0:
+    if compared < 0:
         # A negative book balance is a wrong recipe or a missed purchase, not shrinkage.
         status = ReplacementStatus.CHECK
     elif counted is None:
         status = ReplacementStatus.UNCOUNTED
     else:
-        difference = (counted - closing).quantize(QTY)
+        difference = (counted - compared).quantize(QTY)
         counted_value = (counted * unit_price).quantize(CENT)
-        difference_value = (book_value - counted_value).quantize(CENT)
+        difference_value = ((compared - counted) * unit_price).quantize(CENT)
         available = opening + purchased
-        if available > 0:
-            shrink_percent = ((closing - counted) / available * 100).quantize(CENT)
+        if indirect and counted < compared:
+            status = ReplacementStatus.USED
+        elif available > 0:
+            shrink_percent = ((compared - counted) / available * 100).quantize(CENT)
             status = ReplacementStatus.REPLACE if shrink_percent > tolerance else ReplacementStatus.TOLERATED
         else:
             status = ReplacementStatus.TOLERATED
@@ -94,6 +107,7 @@ def stock_row(
         name=name,
         category=category,
         unit=unit,
+        indirect=indirect,
         unit_price=unit_price,
         opening_stock=opening.quantize(QTY),
         purchased=purchased.quantize(QTY),
@@ -113,9 +127,19 @@ def stock_row(
     )
 
 
+def _with_usage_rates(db: Session, counts: list[IngredientCount], rows: list[StockRow], ingredients: dict[str, Ingredient]) -> list[StockRow]:
+    """Use per day for indirect ingredients at the count of their branch; one read per count, so as many as branches."""
+    found: dict[str, usage_spikes.UsageRate] = {}
+    for count in counts:
+        limits = {row.ingredient_id: ingredients[row.ingredient_id].usage_spike_limit for row in rows if row.indirect and row.counted is not None and ingredients[row.ingredient_id].outlet_id == count.outlet_id}
+        found.update(usage_spikes.rates(db, count.outlet_id, count.created_at, limits))
+    return [replace(row, usage_per_day=rate.per_day, usual_per_day=rate.usual, usage_spike=rate.spike) if (rate := found.get(row.ingredient_id)) else row for row in rows]
+
+
 def stock_report(db: Session, outlet_id: str | None, start: date, end: date) -> StockReport:
     """The opening stock is the card balance before `start`, so every period begins where the previous one ended.
 
+    The last count saved inside the period, per branch, gives the physical figures, held against the system stock at that moment.
     Cards written by closing a count are left out of their own period, otherwise the closing stock always equals the count.
     """
     ingredients = repository.ingredients_by_category(db, outlet_id)
@@ -145,6 +169,7 @@ def stock_report(db: Session, outlet_id: str | None, start: date, end: date) -> 
                 name=ingredient.name,
                 category=category,
                 unit=unit or "",
+                indirect=ingredient.is_indirect,
                 unit_price=Decimal(str(snapshot.value)) if snapshot else decimal_of(ingredient.unit_price),
                 tolerance=(
                     Decimal(str(snapshot.shrink_tolerance)) if snapshot else decimal_of(ingredient.shrink_tolerance)
@@ -152,8 +177,10 @@ def stock_report(db: Session, outlet_id: str | None, start: date, end: date) -> 
                 opening=opening,
                 by_kind=by_kind,
                 counted=Decimal(str(snapshot.counted)) if snapshot else None,
+                book=decimal_of(snapshot.book_balance) if snapshot else None,
             )
         )
+    rows = _with_usage_rates(db, counts, rows, {ingredient.id: ingredient for ingredient, _category, _unit in ingredients})
 
     total_replacement = total_tolerated = None
     if count_id is not None:

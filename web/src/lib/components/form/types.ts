@@ -12,3 +12,6 @@ export type Field = {
 	yes?: string;
 	no?: string;
 };
+
+/** Satuan yang bisa dipilih untuk sebuah jumlah: satuan sekelompok (dimension sama) bisa dikonversi lewat base_factor. */
+export type UnitChoice = { id: string; name: string; dimension?: string | null; base_factor?: string | null };

@@ -14,12 +14,14 @@ from app.core.sorting import Sort
 from app.core.http import public_base_url
 from app.models.user import User
 from web.management.ingredients import repository, service
-from web.management.ingredients.constants import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SEARCH_LENGTH, PERMISSION_MANAGE, PERMISSION_VIEW
+from web.management.ingredients.constants import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SEARCH_LENGTH, PERMISSION_ADJUST_STOCK, PERMISSION_MANAGE, PERMISSION_VIEW
 from web.management.ingredients.domain import IngredientDraft
 from web.management.ingredients.schemas import (
     CatalogEntryOut,
     CatalogLinkIn,
     ImpactOut,
+    IngredientBranchCreateIn,
+    IngredientBranchUpdateIn,
     IngredientEverywhereOut,
     IngredientCreateIn,
     IngredientOptionsOut,
@@ -27,6 +29,7 @@ from web.management.ingredients.schemas import (
     IngredientPageOut,
     IngredientUpdateIn,
     OptionOut,
+    UnitOptionOut,
 )
 from web.management.ingredients.upload import RULE
 
@@ -89,7 +92,7 @@ def options(db: Session = Depends(get_db), _: User = Depends(require_permission(
         (),
         lambda: IngredientOptionsOut(
             categories=[OptionOut(id=item.id, name=item.name) for item in repository.categories(db)],
-            units=[OptionOut(id=item.id, name=item.name) for item in repository.units(db)],
+            units=[UnitOptionOut(id=item.id, name=item.name, dimension=item.dimension, base_factor=item.base_factor) for item in repository.units(db)],
         ),
         OPTIONS,
         cache.REFERENCE_SECONDS,
@@ -98,25 +101,29 @@ def options(db: Session = Depends(get_db), _: User = Depends(require_permission(
 
 @router.post("", response_model=IngredientOut, status_code=status.HTTP_201_CREATED)
 def create_ingredient(
-    body: IngredientCreateIn,
+    body: IngredientBranchCreateIn,
     outlet_id: str = Depends(writable_outlet_id),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission(PERMISSION_MANAGE)),
+    user: User = Depends(require_permission(PERMISSION_MANAGE)),
 ):
     with _domain_errors():
-        row = service.create(db, outlet_id, IngredientDraft(**body.model_dump()))
+        row = service.create(db, user, outlet_id, IngredientDraft(**body.model_dump(exclude={"opening_stock", "opening_stock_unit_id"})), body.opening_stock, body.opening_stock_unit_id)
     return _one(db, row)
 
 
 @router.patch("/{ingredient_id}", response_model=IngredientOut)
 def update_ingredient(
     ingredient_id: str,
-    body: IngredientUpdateIn,
+    body: IngredientBranchUpdateIn,
     db: Session = Depends(get_db),
     admin: User = Depends(require_permission(PERMISSION_MANAGE)),
 ):
+    # Mengubah stok butuh izin penyesuaian stok di samping izin kelola bahan.
+    if body.counted is not None:
+        require_permission(PERMISSION_ADJUST_STOCK)(admin)
     with _domain_errors():
-        row = service.update(db, admin, ingredient_id, body.model_dump(exclude_unset=True))
+        values = body.model_dump(exclude_unset=True, exclude={"counted", "counted_unit_id", "stock_note"})
+        row = service.update(db, admin, ingredient_id, values, body.counted, body.stock_note, body.counted_unit_id)
     return _one(db, row)
 
 
@@ -211,7 +218,7 @@ bulk.add_bulk_routes(
     router,
     PERMISSION_MANAGE,
     create_schema=IngredientCreateIn,
-    create=lambda db, body, user, outlet_id: service.create(db, outlet_id, IngredientDraft(**body.model_dump())),
+    create=lambda db, body, user, outlet_id: service.create(db, user, outlet_id, IngredientDraft(**body.model_dump())),
     create_context=writable_outlet_id,
     update_schema=IngredientUpdateIn,
     update=lambda db, ingredient_id, body, user: service.update(db, user, ingredient_id, body.model_dump(exclude_unset=True)),

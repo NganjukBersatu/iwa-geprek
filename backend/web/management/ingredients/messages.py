@@ -2,6 +2,7 @@
 
 NOT_FOUND = "Bahan tidak ditemukan di cabang ini"
 NAME_REQUIRED = "Nama bahan tidak boleh kosong"
+STOCK_NOTE_REQUIRED = "Tulis alasan perubahan stok."
 UNIT_UNKNOWN = "Satuan tidak ditemukan."
 CATEGORY_UNKNOWN = "Kategori tidak ditemukan."
 SHARED_ELSEWHERE = "Bahan ini dipakai di cabang lain. Nama dan satuannya hanya bisa diubah pemilik lintas-cabang."

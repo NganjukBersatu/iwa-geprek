@@ -111,6 +111,7 @@ Satu istilah untuk satu hal di semua teks yang dilihat pengguna (aturan 6.21.1).
 | Kata sandi | Password, Sandi |
 | Non-tunai | Non Tunai |
 | Omzet | Omset |
+| Sumber Penjualan (asal pesanan: Outlet, GrabFood, ShopeeFood, GoFood; keputusan user, 22 Desember 2026) | Saluran, Kanal, Channel, Platform Penjualan |
 
 Nama kode, kunci data, dan rute tetap bahasa Inggris dan tidak ikut berubah (contoh: `balance`, `gender`, `username`).
 

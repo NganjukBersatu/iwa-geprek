@@ -142,3 +142,28 @@ class MovementPageOut(BaseModel):
     natural_count: int = Field(description="Waste rows caused by something natural, over every matching row")
     page: int
     size: int
+
+
+ChangeAction = Literal["update", "delete"]
+
+
+class CardChangeOut(BaseModel):
+    id: str
+    card_id: str
+    ingredient_id: str | None
+    ingredient_name: str
+    kind: str = Field(description="Kind of the card: masuk, keluar, rusak, rnd, penyesuaian")
+    action: ChangeAction
+    fields: list[str] = Field(description="Names of the values that changed; empty for a deletion")
+    before: dict[str, str | None] = Field(description="Values before the change, as text; for a deletion, the whole record")
+    after: dict[str, str | None] | None = Field(description="Values after the change; None for a deletion")
+    unit: str | None
+    user_name: str | None = Field(description="Who changed it; None when the change came without a signed-in account")
+    changed_at: datetime
+
+
+class CardChangePageOut(BaseModel):
+    items: list[CardChangeOut]
+    total: int
+    page: int
+    size: int

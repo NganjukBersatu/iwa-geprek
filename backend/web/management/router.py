@@ -11,7 +11,6 @@ from web.management.cafe_settings import routes as cafe_settings
 from web.management.devices import routes as devices
 from web.management.ingredients import routes as ingredients
 from web.management.ingredient_movements import routes as ingredient_movements
-from web.management.ingredient_count_requests import routes as ingredient_count_requests
 from web.management.ingredient_counts import routes as ingredient_counts
 from web.management.issues import routes as issues
 from web.management.batches import routes as batches
@@ -35,6 +34,7 @@ from web.management.printers import routes as printers
 from web.management.promotions import routes as promotions
 from web.management.outlets import routes as outlets
 from web.management.payment_methods import routes as payment_methods
+from web.management.sales_channels import routes as sales_channels
 from web.management.recipes import routes as recipes
 from web.management.reports.inventory.ingredient_stock import routes as ingredient_stock_report
 from web.management.reports.inventory.inventory_value import routes as inventory_value_report
@@ -94,6 +94,7 @@ router.include_router(non_cash_checks.router)
 router.include_router(cancellations.router)
 router.include_router(stations.router)
 router.include_router(payment_methods.router)
+router.include_router(sales_channels.router)
 router.include_router(mutations.router)
 router.include_router(session_history.router)
 router.include_router(expenses.router)
@@ -149,6 +150,5 @@ router.include_router(visitor_breakdown_report.router)
 router.include_router(attendance_recap_report.router)
 router.include_router(user_performance.router)
 router.include_router(menu_cost.router)
-router.include_router(ingredient_count_requests.router)
 router.include_router(customers_report.router)
 router.include_router(sales_breakdown_report.router)

@@ -1,192 +1,66 @@
 import { controlText } from '$lib/text/controls';
-import { format } from '$lib/text/format';
-import { formatNumber } from '$lib/format/currency';
 import { api } from '$lib/api';
 import { userMessage } from '$lib/api/user-message';
-import type { Ingredient, IngredientCount, IngredientCountRequest, IngredientCountRunning, IngredientOpeningStatus, MisplacedOpenings, StockReport } from '$lib/api/types';
+import type { IngredientCount, StockReport } from '$lib/api/types';
 import { access } from '$lib/auth/access.svelte';
 import { toast } from '$lib/components/feedback/toast.svelte';
-import { formatTime } from '$lib/format/datetime';
+import { formatDateTime, formatTime } from '$lib/format/datetime';
 import { Filters } from '$lib/components/filter/filters.svelte';
-import { formatRange, formatMonthYear, todayIso, type DateRange } from '$lib/date/range';
 import { STOCK_TABLES } from '$lib/live/tables';
 import { numberInput, parseNumber } from '$lib/format/number';
-import { collectPages } from '../manage/collect';
 import { ManageState } from '../manage/manage.svelte';
-import { reportPresets } from '../report/filters';
 import { branchList } from '$lib/stores/branch';
 import { ListSort, sortKeys } from '$lib/components/table/list-sort.svelte';
-import { historyColumns, sheetColumns, type CountHistoryRow } from './columns';
+import { historyColumns, sheetColumns } from './columns';
 import { termText } from '$lib/text/terms';
 import { ingredientCountText } from '$lib/text/ingredient-counts';
 
 /** Typing is saved as a draft this long after the last keystroke, so a closed screen or a dead tablet loses at most a moment of it. */
 const DRAFT_DELAY_MILLIS = 700;
-
-export type CountQuery = { branch: string | null; range: DateRange | null };
+/** Sama dengan batas catatan opname di backend (MAX_NOTE_LENGTH). */
+export const NOTE_MAX_LENGTH = 1000;
 
 export class IngredientCountsState extends ManageState<IngredientCount> {
-	/** Sesi kasir ikut didengar karena menutupnya mengubah syarat penutupan periode. */
-	override readonly tables = [...STOCK_TABLES, 'cash_sessions', 'ingredient_counts', 'ingredient_count_lines', 'ingredient_count_requests'];
+	override readonly tables = [...STOCK_TABLES, 'ingredient_counts', 'ingredient_count_lines'];
 	readonly sheetSort = new ListSort('opname-lembar', sortKeys(sheetColumns), () => void this.load());
 	readonly historySort = new ListSort('opname-riwayat', sortKeys(historyColumns), () => void this.load());
 
 	readonly filters = new Filters([
 		{ kind: 'select', key: 'cabang', label: termText.branch, options: [] },
-		{ kind: 'date', key: 'rentang', label: termText.period, presets: reportPresets, reach: 'past' },
 		{ kind: 'select', key: 'sumber_opname', label: ingredientCountText.source, options: [{ value: 'web', label: ingredientCountText.sourceWeb }, { value: 'tablet', label: ingredientCountText.sourceTablet }] }
 	]);
 
 	outlets = $state<{ id: string; name: string }[]>([]);
-	/** The branch whose sheet is open: the filter's, or the one picked on the sheet while the list covers every branch. */
+	/** The branch picked on the sheet while the filter covers every branch. */
 	sheetBranch = $state('');
 	sheet = $state<StockReport | null>(null);
 	counted = $state<Record<string, string>>({});
 	note = $state('');
 	problem = $state('');
 	closing = $state(false);
+	/** Kolom jumlah fisik hanya tampil setelah Ubah ditekan; halaman selalu terbuka tanpa mode ubah. */
+	editing = $state(false);
 	/** When the draft was last saved on this screen, and why it could not be. */
 	draftSavedAt = $state('');
 	draftProblem = $state('');
-	running = $state<IngredientCountRunning[]>([]);
-	openingOpen = $state(false);
-	/** Stok awal periode berjalan cabang di lembar; sama dengan hitungan "Stok awal terisi" di tablet. */
-	openingStatus = $state<IngredientOpeningStatus | null>(null);
-	/** Stok awal cabang terpilih yang tercatat di dalam periode berjalan, bukan di awalnya; hanya dibaca pemegang stok.opname. */
-	misplaced = $state<MisplacedOpenings | null>(null);
-	fixingOpenings = $state(false);
-	/** Pengajuan terakhir periode berjalan cabang di lembar; dibaca pengaju yang tidak bisa menutup sendiri. */
-	request = $state<IngredientCountRequest | null>(null);
-	requesting = $state(false);
-	requestNote = $state('');
-	ingredients = $state<Ingredient[]>([]);
-	/** Sesi kasir yang masih berjalan sampai tanggal akhir lembar; null selama lembar belum terbuka. */
-	openSessions = $state<number | null>(null);
 
-	/** Bahan di lembar yang stok awal periodenya belum diisi, sehingga Stok Akhir dan Selisihnya dihitung dari 0. */
-	get missingOpening(): ReadonlySet<string> {
-		return new Set(this.openingStatus?.missing_ids ?? []);
+	override get query(): { branch: string | null; source: string | null } {
+		return { branch: this.filters.get('cabang'), source: this.filters.get('sumber_opname') };
 	}
 
-	get branchName(): string {
-		return this.outlets.find((outlet) => outlet.id === this.branch)?.name ?? '';
-	}
-
-	/** Pemegang stok.opname mengisi jumlah fisik dan menutup; pemegang stok.tutup_periode hanya mengajukan, sama seperti di tablet. */
+	/** Pemegang stok.opname mengisi jumlah fisik dan menyimpan; yang lain hanya membaca lembarnya. */
 	get canCount(): boolean {
 		return access.allows('count_stock');
 	}
 
-	get canRequest(): boolean {
-		return !this.canCount && access.allows('request_stock_close');
-	}
-
-	/** Rentang lembar sudah tercakup penutupan cabang ini, jadi lembar hanya dibaca: tanpa jumlah fisik, tanpa tutup periode. */
-	get settled(): boolean {
-		const range = this.query.range;
-		const branch = this.branch;
-		if (!range || !branch) return false;
-		return this.items.some((count) => count.outlet_id === branch && count.end >= range.to);
-	}
-
-	/** Halaman ini membuka periode cabang yang harus ditutup, bukan periode yang sedang berjalan. */
-	async branchPeriod(branchId: string): Promise<DateRange> {
-		const period = await api.ingredientCounts.closingPeriod(branchId);
-		return { from: period.start, to: period.end };
-	}
-
-	askRequest(): void {
-		this.actionError = '';
-		this.requestNote = '';
-		this.requesting = true;
-	}
-
-	async submitRequest(): Promise<void> {
-		const branch = this.branch;
-		if (!branch) return;
-		this.busy = true;
-		this.actionError = '';
-		try {
-			this.request = await api.ingredientCountRequests.submit(branch, this.requestNote.trim() || null);
-			this.requesting = false;
-			toast.show(ingredientCountText.requestSent);
-		} catch (error) {
-			this.actionError = userMessage(error, ingredientCountText.requestFailed);
-		} finally {
-			this.busy = false;
-		}
-	}
-
-	/** Tombol tidak dimatikan; tanpa satu pun jumlah fisik terisi, pengguna diberi tahu apa yang harus diisi. */
-	askClose(): boolean {
-		if (this.filled === 0) {
-			this.problem = ingredientCountText.countRequiredToClose;
-			return false;
-		}
-		this.problem = '';
-		this.closing = true;
-		return true;
-	}
-
-	get query(): CountQuery {
-		return { branch: this.filters.get('cabang'), range: this.filters.range('rentang') };
-	}
-
-	/** The branch the sheet, the closing, and the opening balances are written to; empty until one is known. */
+	/** The branch the sheet is written to: the filter's, the one picked on the sheet, or the only branch there is. */
 	get branch(): string {
-		return this.query.branch ?? this.sheetBranch;
+		const only = this.outlets.length === 1 ? (this.outlets[0]?.id ?? '') : '';
+		return this.filters.get('cabang') ?? (this.sheetBranch || only);
 	}
 
-	/** The period each branch is in now comes first, then the periods already closed in the order the server gave. */
-	get historyRows(): CountHistoryRow[] {
-		const pieces = this.running.map<CountHistoryRow>((period) => ({
-			key: `${period.state}:${period.outlet_id}:${period.start}`,
-			id: null,
-			part_start: null,
-			running: true,
-			state: period.state,
-			name: formatMonthYear(period.period_end),
-			requested: period.requested,
-			outlet_id: period.outlet_id,
-			outlet_name: period.outlet_name,
-			start: period.start,
-			end: period.end ?? null,
-			note: null,
-			user_name: null,
-			source: null,
-			ingredient_count: null,
-			created_at: null,
-			days: period.days
-		}));
-		const closed = this.items.map<CountHistoryRow>((count) => ({
-			key: count.id,
-			id: count.id,
-			part_start: null,
-			running: false,
-			state: 'closed',
-			name: formatMonthYear(count.end),
-			requested: false,
-			outlet_id: count.outlet_id,
-			outlet_name: count.outlet_name,
-			start: count.start,
-			end: count.end,
-			note: count.note,
-			user_name: count.user_name,
-			source: count.source,
-			ingredient_count: count.ingredient_count,
-			created_at: count.created_at,
-			days: null
-		}));
-		const open = pieces.filter((row) => row.state !== 'absorbed');
-		// Bagian yang ikut tertutup dibuka di halaman rincian penutupan yang sama, dengan rentang dan angkanya sendiri.
-		const absorbed = pieces
-			.filter((row) => row.state === 'absorbed')
-			.map((row) => {
-				const by = closed.filter((count) => count.outlet_id === row.outlet_id && count.start > row.start).sort((a, b) => a.start.localeCompare(b.start))[0];
-				return by ? { ...row, id: by.id, part_start: row.start, running: false, user_name: by.user_name, source: by.source, created_at: by.created_at } : row;
-			});
-		const past = [...closed, ...absorbed].sort((a, b) => b.start.localeCompare(a.start));
-		return [...open, ...past];
+	get filled(): number {
+		return Object.values(this.counted).filter((text) => text.trim() !== '').length;
 	}
 
 	private dirty = new Set<string>();
@@ -204,7 +78,8 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 	/** Saves the figures typed since the last save; one that is not a number yet is left for when it is. */
 	async flush(): Promise<void> {
 		clearTimeout(this.draftTimer);
-		const branch = this.branch;
+		// Hitungan milik cabang yang drafnya dimuat, walaupun filter cabang baru saja diganti.
+		const branch = this.draftBranch || this.branch;
 		if (!branch || this.dirty.size === 0) return;
 		const lines: { ingredient_id: string; counted: string | null }[] = [];
 		const sent = [...this.dirty];
@@ -245,33 +120,25 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 		}
 	}
 
-	get filled(): number {
-		return Object.values(this.counted).filter((text) => text.trim() !== '').length;
-	}
-
 	protected async fetch(): Promise<void> {
 		const token = this.token;
-		const query = this.query;
 		this.outlets = await branchList();
 		this.filters.setOptions('cabang', this.outlets.map((outlet) => ({ value: outlet.id, label: outlet.name })));
-		[this.items, this.running] = await Promise.all([api.ingredientCounts.list(this.historySort.param, this.filters.get('sumber_opname') ?? undefined), api.ingredientCounts.running()]);
+		this.items = await api.ingredientCounts.list(this.historySort.param, this.filters.get('sumber_opname') ?? undefined);
 		// Muat yang lebih baru sudah berjalan: hasil lama tidak boleh menimpanya.
 		if (token !== this.token) return;
 		this.total = this.items.length;
 		const branch = this.branch;
-		this.sheet = query.range && branch ? await api.ingredientCounts.sheet(branch, { start: query.range.from, end: query.range.to, sort: this.sheetSort.param }) : null;
-		this.openSessions = this.sheet && branch && query.range ? (await api.ingredientCounts.openSessions(branch, query.range.to)).count : null;
-		this.openingStatus = this.sheet && branch && query.range ? await api.ingredientCounts.openingStatus(branch, query.range.from) : null;
-		this.misplaced = branch && this.canCount ? await api.ingredientCounts.misplacedOpenings(branch) : null;
-		this.request = this.sheet && branch && this.canRequest ? await api.ingredientCountRequests.current(branch) : null;
+		if (this.draftBranch && this.draftBranch !== branch) await this.forgetTyping();
+		this.sheet = branch ? await api.ingredientCounts.sheet(branch, this.sheetSort.param) : null;
 		if (this.sheet && branch && this.canCount) await this.loadDraft(branch);
 	}
 
 	protected label(count: IngredientCount): string {
-		return formatRange({ from: count.start, to: count.end });
+		return formatDateTime(count.created_at);
 	}
 
-	/** Difference of one typed count against the book balance; null while nothing is typed. */
+	/** Difference of one typed count against the system stock; null while nothing is typed. */
 	difference(ingredientId: string, closing: string): number | null {
 		const typed = this.counted[ingredientId]?.trim();
 		if (!typed) return null;
@@ -279,117 +146,94 @@ export class IngredientCountsState extends ManageState<IngredientCount> {
 		return value === null ? null : value - Number(closing);
 	}
 
-	/** Picking another branch on the sheet starts its typing over. */
-	changeSheetBranch(): void {
+	/** Another branch starts its typing over; what was typed for the previous one stays in its draft. */
+	private async forgetTyping(): Promise<void> {
+		await this.flush();
 		this.counted = {};
 		this.dirty.clear();
 		this.draftBranch = '';
 		this.draftSavedAt = '';
+		this.editing = false;
+	}
+
+	changeSheetBranch(): void {
 		void this.load(true);
 	}
 
+	/** Hitungan saat Ubah ditekan, supaya Batal mengubah bisa mengembalikannya. */
+	private before: Record<string, string> = {};
+
+	startEditing(): void {
+		if (this.editing) return;
+		this.before = { ...this.counted };
+		this.editing = true;
+	}
+
+	finishEditing(): void {
+		this.editing = false;
+	}
+
+	/** Mengembalikan jumlah fisik ke keadaan sebelum Ubah ditekan, termasuk drafnya, lalu menutup kolomnya. */
+	cancelEditing(): void {
+		const ids = new Set([...Object.keys(this.counted), ...Object.keys(this.before)]);
+		for (const ingredientId of ids) {
+			const old = this.before[ingredientId] ?? '';
+			if ((this.counted[ingredientId] ?? '') !== old) this.type(ingredientId, old);
+		}
+		void this.flush();
+		this.problem = '';
+		this.editing = false;
+	}
+
+	/** Tombol tidak dimatikan; tanpa satu pun jumlah fisik terisi, pengguna diberi tahu apa yang harus diisi. */
+	askClose(): boolean {
+		if (this.filled === 0) {
+			// Kolom jumlah fisik dibuka supaya pengguna langsung tahu di mana mengisinya.
+			this.startEditing();
+			this.problem = ingredientCountText.countRequiredToClose;
+			return false;
+		}
+		this.problem = '';
+		this.closing = true;
+		return true;
+	}
+
 	async close(): Promise<void> {
-		const range = this.query.range;
 		const branch = this.branch;
-		if (!range || !branch) return;
+		if (!branch) return;
 		const lines: { ingredient_id: string; counted: string }[] = [];
 		for (const [ingredientId, text] of Object.entries(this.counted)) {
 			if (!text.trim()) continue;
 			const value = parseNumber(text);
 			if (value === null || value < 0) {
 				this.problem = controlText.countedInvalid;
+				this.closing = false;
 				return;
 			}
 			lines.push({ ingredient_id: ingredientId, counted: String(value) });
 		}
 		if (lines.length === 0) {
 			this.problem = ingredientCountText.countedRequired;
+			this.closing = false;
 			return;
 		}
 		this.problem = '';
-		const done = await this.attempt(() => api.ingredientCounts.close(branch, { start: range.from, end: range.to, note: this.note.trim() || null, lines }), ingredientCountText.closeFailed);
-		this.closing = false;
+		clearTimeout(this.draftTimer);
+		const done = await this.attempt(() => api.ingredientCounts.close(branch, { note: this.note.trim() || null, lines }), ingredientCountText.closeFailed);
 		if (!done) return;
+		this.closing = false;
+		this.editing = false;
 		this.counted = {};
 		this.dirty.clear();
 		this.draftBranch = '';
 		this.draftSavedAt = '';
 		this.note = '';
 		toast.show(ingredientCountText.closed);
-		// Periode yang baru ditutup tidak boleh tetap terpilih; filter pindah ke periode berikutnya menurut aturan yang sama.
-		await this.pickClosingPeriod(branch);
 		await this.refresh();
-	}
-
-	private async pickClosingPeriod(branchId: string): Promise<void> {
-		try {
-			const next = await this.branchPeriod(branchId);
-			// Sesudah opname hari ini, periode berikutnya baru mulai besok, jadi belum ada lembar yang bisa dipilih.
-			this.filters.set('rentang', next.from > todayIso() ? null : next);
-		} catch {
-			// Filter tetap seperti sebelumnya; pengguna masih bisa memilih periode lewat Filter.
-		}
-	}
-
-	openOpening(): void {
-		this.actionError = '';
-		this.ingredients = [];
-		this.openingOpen = true;
-	}
-
-	/** The ingredients of the branch chosen in the opening dialog. */
-	async loadIngredients(outletId: string): Promise<void> {
-		this.ingredients = [];
-		if (!outletId) return;
-		try {
-			this.ingredients = await collectPages((page, size) => api.ingredients.list({ page, size, outlet_id: outletId }));
-		} catch (error) {
-			this.actionError = userMessage(error, controlText.ingredientsLoadFailed);
-		}
-	}
-
-	/** Peringatan supaya stok yang sama tidak tercatat dua kali; kosong berarti aman. */
-	async openingWarning(rows: Record<string, string | number>[], outletId: string): Promise<string> {
-		const { start, missing_ids } = await api.ingredientCounts.openingStatus(outletId);
-		const end = start > todayIso() ? start : todayIso();
-		const report = await api.ingredientCounts.sheet(outletId, { start, end });
-		const chosen = new Set(rows.map((row) => String(row.ingredient_id)));
-		const lines = report.rows.filter((line) => chosen.has(line.ingredient_id));
-		const filled = lines.filter((line) => !missing_ids.includes(line.ingredient_id)).map((line) => line.name);
-		const received = lines.filter((line) => Number(line.purchased) > 0).map((line) => `${line.name} (${formatNumber(line.purchased)} ${line.unit})`);
-		return [
-			filled.length ? format(ingredientCountText.openingAlreadyFilled, { names: filled.join(', ') }) : '',
-			received.length ? format(ingredientCountText.openingHasReceipts, { names: received.join(', ') }) : ''
-		]
-			.filter(Boolean)
-			.join(' ');
-	}
-
-	async createOpening(rows: Record<string, string | number>[], outletId: string) {
-		// Tanggal mulai selalu hari pertama periode berjalan cabang itu; server menolak tanggal lain.
-		const { start } = await api.ingredientCounts.openingStatus(outletId);
-		const items = rows.map((row) => ({ ingredient_id: String(row.ingredient_id), opening: String(row.opening), from_date: start }));
-		const result = await api.ingredientCounts.opening.createIn(outletId, items);
-		await this.load();
-		return result;
-	}
-
-	/** Membuka lembar periode yang sedang berjalan. */
-	openRunning(period: CountHistoryRow): Promise<void> {
-		this.counted = {};
-		this.dirty.clear();
-		this.draftBranch = '';
-		this.draftSavedAt = '';
-		this.sheetBranch = period.outlet_id;
-		this.filters.set('cabang', period.outlet_id);
-		this.filters.set('rentang', { from: period.start, to: period.end ?? todayIso() });
-		return this.load(true);
 	}
 
 	closeDialogs(): void {
 		this.closing = false;
-		this.requesting = false;
-		this.openingOpen = false;
 		this.actionError = '';
 	}
 }

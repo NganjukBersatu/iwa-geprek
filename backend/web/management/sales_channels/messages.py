@@ -1,0 +1,13 @@
+"""Every sentence shown to the admin on the sales source screen, in one place."""
+
+NOT_FOUND = "Sumber penjualan tidak ditemukan."
+LABEL_TAKEN = "Nama '{label}' sudah dipakai sumber penjualan lain di cabang ini."
+LABEL_RESERVED = "Nama 'Outlet' sudah dipakai untuk penjualan langsung di outlet. Pilih nama lain."
+STORE_FIXED = "Sumber Outlet tidak bisa diubah nama, harga, potongannya, atau dinonaktifkan karena dipakai untuk penjualan langsung di outlet."
+STORE_NOT_APPLIED = "Sumber Outlet sudah ada di setiap cabang, jadi tidak perlu diterapkan ke semua cabang."
+APPLY_LABEL_TAKEN = "Sudah ada sumber penjualan lain bernama '{label}' di cabang ini, jadi pengaturannya tidak diterapkan."
+STORE_NOT_PRICED = "Sumber Outlet selalu memakai harga outlet. Atur harganya di Kelola Menu."
+MENU_UNKNOWN = "Ada menu yang tidak ditemukan atau tidak dijual di cabang ini. Muat ulang daftar harga lalu coba lagi."
+MENU_REPEATED = "Ada menu yang tercantum dua kali. Muat ulang daftar harga lalu coba lagi."
+LOGO_UNREADABLE_NOTE = "Pilih gambar lain."
+LOGO_NOT_SAVED = "Logo gagal disimpan. Coba lagi."

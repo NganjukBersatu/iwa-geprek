@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import stock_balances
@@ -27,7 +27,6 @@ from app.models.ingredient import (
     Ingredient,
     IngredientCard,
 )
-from app.models.category import Unit
 from app.models.user import User
 
 OPENING_LABEL = OPENING_NOTE_PREFIX + "{day:%d/%m/%Y}"
@@ -123,24 +122,6 @@ def fill_status(db: Session, outlet_id: str, start: date | None = None) -> FillS
     return FillStatus(start=start, total=total, missing_ids=missing)
 
 
-def missing_counts(db: Session, outlet_ids: list[str]) -> dict[str, tuple[date, int]]:
-    """Per cabang, hari pertama periode berjalan dan jumlah bahan aktif yang stok awalnya belum diisi; satu query per tanggal mulai yang berbeda."""
-    starts = ingredient_counts.running_starts(db, outlet_ids)
-    by_start: dict[date, list[str]] = {}
-    for outlet_id, start in starts.items():
-        by_start.setdefault(start, []).append(outlet_id)
-    result: dict[str, tuple[date, int]] = {}
-    for start, ids in by_start.items():
-        rows = db.execute(
-            select(Ingredient.outlet_id, func.count())
-            .where(Ingredient.outlet_id.in_(ids), Ingredient.is_active.is_(True), ~has_opening(start, Ingredient.id))
-            .group_by(Ingredient.outlet_id)
-        ).all()
-        for outlet_id, count in rows:
-            result[outlet_id] = (start, count)
-    return result
-
-
 def write(db: Session, user: User, outlet_id: str, ingredient_id: str, value: Decimal, start: date) -> IngredientCard:
     """Menyamakan stok awal periode dengan angka yang diisi; kartu stok awal yang sudah ada diubah, bukan ditumpuk.
 
@@ -148,87 +129,6 @@ def write(db: Session, user: User, outlet_id: str, ingredient_id: str, value: De
     card = _set(db, user, outlet_id, ingredient_id, value, start)
     db.commit()
     return card
-
-
-@dataclass(frozen=True)
-class Misplaced:
-    """Bahan yang stok awalnya diisi untuk hari lain di dalam periode berjalan, sehingga tercatat sebagai penyesuaian di tengah periode."""
-
-    ingredient_id: str
-    name: str
-    unit: str | None
-    # Hari yang dulu diisi sebagai awal periode, urut; bisa lebih dari satu bila diisi berulang.
-    days: list[date]
-    # Angka yang diisi pada pengisian terakhir: stok tepat sebelum hari itu, kartunya sendiri ikut terhitung.
-    entered: Decimal
-    # Stok awal periode yang menghasilkan angka itu tanpa mengubah stok sekarang: pergerakan di antaranya sudah dikeluarkan.
-    opening: Decimal
-
-
-def _misplaced_cards(outlet_ids: list[str], start: date):
-    return and_(IngredientCard.outlet_id.in_(outlet_ids), IngredientCard.business_day >= start, ingredient_counts.is_opening_marker())
-
-
-def misplaced(db: Session, outlet_id: str, start: date) -> list[Misplaced]:
-    """Stok awal yang tercatat di dalam periode berjalan, bukan di batas awalnya; urut nama bahan."""
-    rows = db.execute(
-        select(IngredientCard.ingredient_id, IngredientCard.business_day, IngredientCard.qty).where(_misplaced_cards([outlet_id], start)).order_by(IngredientCard.ingredient_id, IngredientCard.business_day)
-    ).all()
-    days: dict[str, list[date]] = {}
-    corrections: dict[str, Decimal] = {}
-    for ingredient_id, day, qty in rows:
-        # Kartu dicap sedetik sebelum hari yang diisi, jadi hari bisnisnya sehari sebelum hari itu.
-        days.setdefault(ingredient_id, []).append(day + timedelta(days=1))
-        corrections[ingredient_id] = corrections.get(ingredient_id, Decimal(0)) + decimal_of(qty)
-    if not days:
-        return []
-    last_days = {filled[-1] for filled in days.values()}
-    befores = {day: stock_balances.balances_before(db, outlet_id, day) for day in last_days}
-    at_start = stock_balances.balances_before(db, outlet_id, start)
-    ingredients = db.execute(
-        select(Ingredient.id, Ingredient.name, Unit.name).outerjoin(Unit, Unit.id == Ingredient.unit_id).where(Ingredient.id.in_(list(days))).order_by(Ingredient.name, Ingredient.id)
-    ).all()
-    return [
-        Misplaced(ingredient_id, name, unit, days[ingredient_id], befores[days[ingredient_id][-1]].get(ingredient_id, Decimal(0)), at_start.get(ingredient_id, Decimal(0)) + corrections[ingredient_id])
-        for ingredient_id, name, unit in ingredients
-    ]
-
-
-def misplaced_counts(db: Session, outlet_ids: list[str]) -> dict[str, tuple[date, int]]:
-    """Per cabang, hari pertama periode berjalan dan jumlah bahan yang stok awalnya tercatat di dalam periode; satu query per tanggal mulai yang berbeda."""
-    by_start: dict[date, list[str]] = {}
-    for outlet_id, start in ingredient_counts.running_starts(db, outlet_ids).items():
-        by_start.setdefault(start, []).append(outlet_id)
-    result: dict[str, tuple[date, int]] = {}
-    for start, ids in by_start.items():
-        rows = db.execute(
-            select(IngredientCard.outlet_id, func.count(func.distinct(IngredientCard.ingredient_id))).where(_misplaced_cards(ids, start)).group_by(IngredientCard.outlet_id)
-        ).all()
-        for outlet_id, count in rows:
-            result[outlet_id] = (start, count)
-    return result
-
-
-def settle_misplaced(db: Session, user: User, outlet_id: str) -> int:
-    """Memindahkan koreksi dari hari yang salah ke stok awal periode tanpa mengubah stok sekarang; semua bahan dalam satu transaksi.
-
-    Mengembalikan jumlah bahan yang dibenahi; panggilan ulang tidak mengubah apa pun."""
-    start = running_start(db, outlet_id)
-    ids = list(db.scalars(select(IngredientCard.ingredient_id).where(_misplaced_cards([outlet_id], start)).distinct()).all())
-    if not ids:
-        return 0
-    stock_balances.hold(db, ids)
-    # Dibaca ulang setelah dikunci, supaya pengisian yang berjalan bersamaan tidak terlewat.
-    found = misplaced(db, outlet_id, start)
-    db.execute(
-        delete(IngredientCard)
-        .where(_misplaced_cards([outlet_id], start), IngredientCard.ingredient_id.in_([item.ingredient_id for item in found]))
-        .execution_options(synchronize_session=False)
-    )
-    for item in found:
-        _set(db, user, outlet_id, item.ingredient_id, item.opening, start)
-    db.commit()
-    return len(found)
 
 
 def _set(db: Session, user: User, outlet_id: str, ingredient_id: str, value: Decimal, start: date) -> IngredientCard:

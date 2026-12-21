@@ -13,3 +13,4 @@ class IngredientDraft:
     shrink_tolerance: Decimal
     minimum: Decimal
     is_indirect: bool = False
+    usage_spike_limit: Decimal | None = None

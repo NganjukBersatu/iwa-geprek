@@ -8,11 +8,16 @@
 	import { EMPTY_VALUE, formatNumber, formatRupiah } from '$lib/format/currency';
 	import { formatDateTime } from '$lib/format/datetime';
 	import { STOCK_TABLES } from '$lib/live/tables';
-	import { PAGES } from '$lib/nav/pages';
+	import { PAGES, receiptPath } from '$lib/nav/pages';
 	import { recordText } from '$lib/text/record-detail';
 	import RecordDetailView from '../../record-detail/components/RecordDetailView.svelte';
 	import { RecordDetailState } from '../../record-detail/record-detail.svelte';
 	import ReceiptForm from './ReceiptForm.svelte';
+	import RelatedMovements from '../../ingredients/components/RelatedMovements.svelte';
+	import CardChanges from '../../ingredients/components/CardChanges.svelte';
+	import { changeColumns } from '../../ingredients/card-changes';
+	import { ingredientText } from '$lib/text/ingredients';
+	import { priceHistoryColumns } from '../columns';
 	import { termText } from '$lib/text/terms';
 	import { ingredientReceiptText } from '$lib/text/ingredient-receipts';
 	import { format } from '$lib/text/format';
@@ -44,8 +49,8 @@
 	{#snippet body(movement)}
 		<div class="flex flex-col gap-4 tablet:gap-6">
 			<Card flush>
-				<div class="flex flex-col gap-3 bg-brand-soft p-4">
-					<span class="text-xs font-medium text-brand-deep">{ingredientReceiptText.proofPhoto}</span>
+				<div class="flex flex-col items-center gap-3 p-4">
+					<span class="self-start text-xs font-medium text-brand-deep">{ingredientReceiptText.proofPhoto}</span>
 					<div class="flex aspect-4/3 w-full max-w-80 items-center justify-center overflow-hidden rounded-lg bg-brand-tint">
 						{#if movement.proof_url}
 							<a href={movement.proof_url} target="_blank" rel="noopener" class="size-full" aria-label={format(ingredientReceiptText.openProofPhoto, { name: movement.ingredient_name })}>
@@ -66,9 +71,16 @@
 						title={ingredientReceiptText.receipt}
 						figures={[
 							{ label: termText.ingredient, value: movement.ingredient_name },
-							{ label: termText.quantity, value: `${formatNumber(movement.qty)} ${movement.unit}` },
+							{ label: ingredientReceiptText.stockIn, value: `${formatNumber(movement.qty)} ${movement.unit}` },
 							{ label: format(ingredientReceiptText.unitPriceWithUnit, { unit: movement.unit }), value: movement.unit_price == null ? EMPTY_VALUE : format(ingredientReceiptText.unitPriceValue, { price: formatNumber(movement.unit_price) }) },
 							{ label: ingredientReceiptText.totalPrice, value: movement.total_price == null ? EMPTY_VALUE : formatRupiah(Number(movement.total_price)) },
+							{
+								label: ingredientReceiptText.priceWorking,
+								value:
+									movement.total_price == null || movement.unit_price == null
+										? EMPTY_VALUE
+										: format(ingredientReceiptText.priceFormula, { total: formatRupiah(Number(movement.total_price)), qty: formatNumber(movement.qty), unit: movement.unit, price: formatNumber(movement.unit_price) })
+							},
 							{ label: ingredientReceiptText.supplier, value: movement.supplier_name ?? EMPTY_VALUE },
 							{ label: ingredientReceiptText.purchaseDate, value: movement.purchase_date ? formatDate(movement.purchase_date) : EMPTY_VALUE }
 						]}
@@ -87,6 +99,27 @@
 					<p class="whitespace-pre-line {movement.note ? 'text-slate-700' : 'text-slate-500'}">{movement.note ?? termText.noNote}</p>
 				</section>
 			</Card>
+			<RelatedMovements
+				{movement}
+				kind="masuk"
+				columns={priceHistoryColumns}
+				trailing="harga-total"
+				title={format(ingredientReceiptText.priceHistoryTitle, { name: movement.ingredient_name })}
+				description={ingredientReceiptText.priceHistoryDescription}
+				empty={ingredientReceiptText.priceHistoryEmpty}
+				failed={ingredientReceiptText.priceHistoryFailed}
+				path={receiptPath}
+				averageText={ingredientReceiptText.currentAverage}
+			/>
+			<CardChanges
+				filter={{ card_id: movement.id }}
+				columns={changeColumns}
+				title={ingredientText.changesTitle}
+				description={ingredientText.changesDescription}
+				empty={ingredientText.changesEmpty}
+				failed={ingredientText.changesFailed}
+				reload={movement}
+			/>
 		</div>
 	{/snippet}
 	{#snippet form(props)}

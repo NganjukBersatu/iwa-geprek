@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.search import contains
 from app.models.category import Unit
 from app.core.ingredients.ledger import manual_use_clause
-from app.models.ingredient import INGREDIENT_WASTE, Ingredient, IngredientCard
+from app.models.ingredient import INGREDIENT_WASTE, Ingredient, IngredientCard, IngredientCardChange
 from app.models.user import User
 from app.core.ingredients.causes import HUMAN_ERROR_CODES
 from app.core.business_days import ingredient_cards_in
@@ -81,3 +81,30 @@ def suppliers(db: Session, outlet_id: str | None, limit: int) -> list[str]:
 
 def find_card(db: Session, card_id: str) -> IngredientCard | None:
     return db.get(IngredientCard, card_id)
+
+
+def changes_page(
+    db: Session, outlet_id: str | None, card_id: str | None, ingredient_id: str | None, action: str | None, page: int, size: int
+) -> tuple[list[tuple[IngredientCardChange, str | None, str | None]], int]:
+    """Jejak perubahan, terbaru di atas, dengan nama pengubah dan satuan bahan."""
+    filters = []
+    if outlet_id:
+        filters.append(IngredientCardChange.outlet_id == outlet_id)
+    if card_id:
+        filters.append(IngredientCardChange.card_id == card_id)
+    if ingredient_id:
+        filters.append(IngredientCardChange.ingredient_id == ingredient_id)
+    if action:
+        filters.append(IngredientCardChange.action == action)
+    total = db.scalar(select(func.count()).select_from(IngredientCardChange).where(*filters)) or 0
+    rows = db.execute(
+        select(IngredientCardChange, func.coalesce(User.name, User.username), Unit.name)
+        .outerjoin(User, User.id == IngredientCardChange.user_id)
+        .outerjoin(Ingredient, Ingredient.id == IngredientCardChange.ingredient_id)
+        .outerjoin(Unit, Unit.id == Ingredient.unit_id)
+        .where(*filters)
+        .order_by(IngredientCardChange.changed_at.desc(), IngredientCardChange.id)
+        .offset((page - 1) * size)
+        .limit(size)
+    ).all()
+    return [(change, name, unit) for change, name, unit in rows], total

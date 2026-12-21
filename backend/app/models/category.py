@@ -1,4 +1,6 @@
-from sqlalchemy import String, Text
+from decimal import Decimal
+
+from sqlalchemy import Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -27,3 +29,6 @@ class Unit(Base):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     name: Mapped[str] = mapped_column(String(20))
+    # Kelompok (mass, volume, count) dan isi satuan ini dalam satuan terkecil kelompoknya; kosong berarti tidak bisa dikonversi.
+    dimension: Mapped[str | None] = mapped_column(Text, nullable=True)
+    base_factor: Mapped[Decimal | None] = mapped_column(Numeric(18, 6), nullable=True)

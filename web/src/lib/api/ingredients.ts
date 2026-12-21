@@ -1,6 +1,6 @@
 import { bulkApi } from './bulk';
 import { del, inBranch, patch, post, put, request, toQuery, upload, type SortParam } from './http';
-import type { CatalogEntry, CatalogLink, Ingredient, IngredientCreate, IngredientEverywhere, IngredientImpact, IngredientOptions, IngredientUpdate } from './types';
+import type { CatalogEntry, CatalogLink, Ingredient, IngredientBranchCreate, IngredientCreate, IngredientEverywhere, IngredientImpact, IngredientOptions, IngredientBranchUpdate, IngredientUpdate } from './types';
 
 const BASE = '/web/management/ingredients';
 
@@ -12,8 +12,8 @@ export const ingredientsApi = {
 	list: (params: IngredientParams): Promise<IngredientPage> => request(`${BASE}?${toQuery(params)}`),
 	detail: (id: string): Promise<Ingredient> => request(`${BASE}/${id}`),
 	options: (): Promise<IngredientOptions> => request(`${BASE}/options`),
-	create: (outletId: string, body: IngredientCreate): Promise<Ingredient> => post(inBranch(BASE, outletId), body),
-	update: (id: string, body: IngredientUpdate): Promise<Ingredient> => patch(`${BASE}/${id}`, body),
+	create: (outletId: string, body: IngredientBranchCreate): Promise<Ingredient> => post(inBranch(BASE, outletId), body),
+	update: (id: string, body: IngredientBranchUpdate): Promise<Ingredient> => patch(`${BASE}/${id}`, body),
 	impact: (id: string): Promise<IngredientImpact> => request(`${BASE}/${id}/impact`),
 	remove: (id: string): Promise<void> => del(`${BASE}/${id}`),
 	uploadPhoto: (id: string, file: Blob): Promise<Ingredient> => upload(`${BASE}/${id}/photo`, 'file', file),

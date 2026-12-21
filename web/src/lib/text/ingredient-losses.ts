@@ -1,5 +1,11 @@
 /** The sentences of the ingredient losses: damaged ingredients and ingredients used for RnD. */
 export const ingredientLossText = {
+	relatedDamagedTitle: 'Riwayat rusak {name}',
+	relatedTrialTitle: 'Riwayat RnD {name}',
+	relatedUsageTitle: 'Riwayat pemakaian {name}',
+	relatedDescription: 'Catatan sejenis untuk bahan ini, terbaru di atas. Baris yang ditandai adalah catatan yang sedang dibuka.',
+	relatedEmpty: 'Belum ada catatan lain untuk bahan ini.',
+	relatedFailed: 'Riwayat bahan ini belum bisa dimuat. Periksa koneksi, lalu coba lagi.',
 	cause: 'Sebab',
 	causesLoadFailed: 'Gagal memuat daftar sebab.',
 	causeDamaged: 'Sebab (rusak)',
@@ -24,6 +30,9 @@ export const ingredientLossText = {
 	search: 'Cari catatan bahan',
 	recordDamaged: 'Catat bahan rusak',
 	recordRnd: 'Catat bahan untuk RnD',
+	damagedOne: 'Bahan rusak',
+	rndOne: 'Bahan RnD',
+	manyHint: 'Tempel beberapa data sekaligus, rusak maupun RnD',
 	triedMenu: 'Menu yang dicoba',
 	branchRequired: 'Pilih cabang tempat bahan ini dicatat.',
 	quantityInvalid: 'Jumlah harus lebih dari 0. Isi angka positif.',

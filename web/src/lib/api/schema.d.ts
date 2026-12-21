@@ -3531,6 +3531,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/sales-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Channels */
+        get: operations["list_channels_web_management_sales_channels_get"];
+        put?: never;
+        /** Create Channel */
+        post: operations["create_channel_web_management_sales_channels_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/sales-channels/{channel_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Channel */
+        get: operations["get_channel_web_management_sales_channels__channel_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Channel */
+        patch: operations["update_channel_web_management_sales_channels__channel_id__patch"];
+        trace?: never;
+    };
+    "/web/management/sales-channels/{channel_id}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Prices */
+        get: operations["list_prices_web_management_sales_channels__channel_id__prices_get"];
+        /** Save Prices */
+        put: operations["save_prices_web_management_sales_channels__channel_id__prices_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/sales-channels/{channel_id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace Logo */
+        post: operations["replace_logo_web_management_sales_channels__channel_id__logo_post"];
+        /** Remove Logo */
+        delete: operations["remove_logo_web_management_sales_channels__channel_id__logo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/mutations": {
         parameters: {
             query?: never;
@@ -5666,6 +5738,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/ingredient-movements/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Changes
+         * @description Jejak tidak pernah di-cache, supaya perubahan yang baru terjadi langsung terlihat.
+         */
+        get: operations["list_changes_web_management_ingredient_movements_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/ingredient-movements/causes": {
         parameters: {
             query?: never;
@@ -5943,26 +6035,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/web/management/ingredient-counts/running": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Running Counts
-         * @description Periode berjalan per cabang, ditambah bagian yang sudah masuk stok awal sebuah penutupan; tidak di-cache karena berubah begitu periode ditutup.
-         */
-        get: operations["running_counts_web_management_ingredient_counts_running_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/web/management/ingredient-counts/draft": {
         parameters: {
             query?: never;
@@ -5984,106 +6056,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/web/management/ingredient-counts/opening-status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Opening Status
-         * @description Sama dengan hitungan "Stok awal terisi" di tablet; tidak di-cache karena berubah setiap stok awal diisi atau periode ditutup.
-         */
-        get: operations["opening_status_web_management_ingredient_counts_opening_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-counts/misplaced-openings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Misplaced Openings
-         * @description Not cached: it changes as soon as an opening stock is filled or settled.
-         */
-        get: operations["misplaced_openings_web_management_ingredient_counts_misplaced_openings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-counts/misplaced-openings/settle": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Settle Misplaced Openings
-         * @description Repeating it changes nothing, so a double click or a retry is safe.
-         */
-        post: operations["settle_misplaced_openings_web_management_ingredient_counts_misplaced_openings_settle_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-counts/closing-period": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Closing Period
-         * @description Rentang yang dipilih otomatis saat menutup periode; tidak di-cache karena berubah begitu periode ditutup atau periode cabang diubah.
-         */
-        get: operations["closing_period_web_management_ingredient_counts_closing_period_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-counts/open-sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Open Sessions
-         * @description Sesi kasir yang menghalangi penutupan; tidak di-cache karena sesi bisa ditutup kapan saja dan layar harus langsung tahu.
-         */
-        get: operations["open_sessions_web_management_ingredient_counts_open_sessions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/web/management/ingredient-counts/sheet": {
         parameters: {
             query?: never;
@@ -6093,7 +6065,7 @@ export interface paths {
         };
         /**
          * Sheet
-         * @description The worksheet: the system column is filled and only the physical count is left to type, with the same figures the report shows.
+         * @description Lembar opname dari stok yang berjalan; tidak di-cache karena Stok Akhir harus sama dengan saldo saat ini.
          */
         get: operations["sheet_web_management_ingredient_counts_sheet_get"];
         put?: never;
@@ -6150,47 +6122,10 @@ export interface paths {
         get?: never;
         /**
          * Set Lines
-         * @description Mengoreksi jumlah real sebuah hitungan yang sudah ditutup; stok tetap seperti adanya.
+         * @description Mengoreksi jumlah fisik opname terakhir cabang; stok bahan ikut menyesuaikan.
          */
         put: operations["set_lines_web_management_ingredient_counts__count_id__lines_put"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-counts/{count_id}/changes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Count Changes
-         * @description Siapa mengubah jumlah real mana pada hitungan ini, terbaru dulu; tidak di-cache supaya koreksi langsung terlihat.
-         */
-        get: operations["count_changes_web_management_ingredient_counts__count_id__changes_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-counts/opening/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Bulk Create */
-        post: operations["bulk_create_web_management_ingredient_counts_opening_bulk_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7158,104 +7093,6 @@ export interface paths {
         head?: never;
         /** Set Fixed Cost */
         patch: operations["set_fixed_cost_web_management_menu__menu_id__fixed_cost_patch"];
-        trace?: never;
-    };
-    "/web/management/ingredient-count-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Waiting
-         * @description Waiting requests, oldest first; never cached, the screen reloads on live signals.
-         */
-        get: operations["list_waiting_web_management_ingredient_count_requests_get"];
-        put?: never;
-        /**
-         * Submit Request
-         * @description Jalur yang sama dengan tombol Ajukan di tablet; admin pemegang stok.opname yang menutup periodenya.
-         */
-        post: operations["submit_request_web_management_ingredient_count_requests_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-count-requests/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Current Request
-         * @description Pengajuan terakhir cabang ini beserta keputusannya; tidak di-cache karena berubah begitu diajukan, dilihat, atau diputus.
-         */
-        get: operations["current_request_web_management_ingredient_count_requests_current_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-count-requests/{request_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Request */
-        get: operations["get_request_web_management_ingredient_count_requests__request_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-count-requests/{request_id}/seen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark Seen
-         * @description Dipanggil halaman pengajuan saat dibuka admin; pengajuan yang sudah dilihat atau sudah diputus tidak berubah.
-         */
-        post: operations["mark_seen_web_management_ingredient_count_requests__request_id__seen_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/web/management/ingredient-count-requests/{request_id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject Request */
-        post: operations["reject_request_web_management_ingredient_count_requests__request_id__reject_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/web/management/reports/customers": {
@@ -8328,6 +8165,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_replace_logo_web_management_sales_channels__channel_id__logo_post */
+        Body_replace_logo_web_management_sales_channels__channel_id__logo_post: {
+            /** File */
+            file: string;
+        };
         /** Body_replace_photo_v2_operational_menu__menu_id__photo_post */
         Body_replace_photo_v2_operational_menu__menu_id__photo_post: {
             /** File */
@@ -9019,6 +8861,69 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** CardChangeOut */
+        CardChangeOut: {
+            /** Id */
+            id: string;
+            /** Card Id */
+            card_id: string;
+            /** Ingredient Id */
+            ingredient_id: string | null;
+            /** Ingredient Name */
+            ingredient_name: string;
+            /**
+             * Kind
+             * @description Kind of the card: masuk, keluar, rusak, rnd, penyesuaian
+             */
+            kind: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "update" | "delete";
+            /**
+             * Fields
+             * @description Names of the values that changed; empty for a deletion
+             */
+            fields: string[];
+            /**
+             * Before
+             * @description Values before the change, as text; for a deletion, the whole record
+             */
+            before: {
+                [key: string]: string | null;
+            };
+            /**
+             * After
+             * @description Values after the change; None for a deletion
+             */
+            after: {
+                [key: string]: string | null;
+            } | null;
+            /** Unit */
+            unit: string | null;
+            /**
+             * User Name
+             * @description Who changed it; None when the change came without a signed-in account
+             */
+            user_name: string | null;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+        };
+        /** CardChangePageOut */
+        CardChangePageOut: {
+            /** Items */
+            items: components["schemas"]["CardChangeOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /**
          * CashSessionStatus
          * @description The values are the labels of the existing database enum.
@@ -9391,22 +9296,6 @@ export interface components {
             /** At */
             at: string | null;
         };
-        /**
-         * ClosingPeriodOut
-         * @description Periode cabang terakhir yang sudah selesai dan belum ditutup, atau periode berjalan bila semua sudah ditutup.
-         */
-        ClosingPeriodOut: {
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /**
-             * End
-             * Format: date
-             */
-            end: string;
-        };
         /** CodeGroupCreateIn */
         CodeGroupCreateIn: {
             /**
@@ -9627,51 +9516,8 @@ export interface components {
             /** Extras */
             extras?: components["schemas"]["CorrectionExtraPickIn"][];
         };
-        /** CountChangeOut */
-        CountChangeOut: {
-            /** Id */
-            id: string;
-            /** Ingredient Id */
-            ingredient_id: string | null;
-            /** Ingredient Name */
-            ingredient_name: string;
-            /** Action */
-            action: string;
-            /** Old Counted */
-            old_counted: string | null;
-            /** New Counted */
-            new_counted: string | null;
-            /** User Name */
-            user_name: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** CountChangePageOut */
-        CountChangePageOut: {
-            /** Items */
-            items: components["schemas"]["CountChangeOut"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Size */
-            size: number;
-        };
         /** CountCloseIn */
         CountCloseIn: {
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /**
-             * End
-             * Format: date
-             */
-            end: string;
             /** Note */
             note?: string | null;
             /**
@@ -9712,8 +9558,8 @@ export interface components {
              */
             created_at: string;
             report: components["schemas"]["IngredientStockOut"];
-            /** Own Period */
-            own_period: boolean;
+            /** Latest */
+            latest: boolean;
         };
         /** CountDraftIn */
         CountDraftIn: {
@@ -11065,6 +10911,118 @@ export interface components {
              */
             movements: number;
         };
+        /**
+         * IngredientBranchCreateIn
+         * @description One branch's new ingredient; stock in other branches differs, so only this form carries a starting stock.
+         */
+        IngredientBranchCreateIn: {
+            /** Name */
+            name: string;
+            /** Unit Id */
+            unit_id: string;
+            /** Category Id */
+            category_id?: string | null;
+            /**
+             * Package Price
+             * @description Price of one package
+             * @default 0
+             */
+            package_price: number | string;
+            /**
+             * Package Size
+             * @description How many units one package holds
+             * @default 1
+             */
+            package_size: number | string;
+            /**
+             * Unit Price
+             * @description Left out, it starts as package price over package size; after that it is manual
+             */
+            unit_price?: number | string | null;
+            /**
+             * Shrink Tolerance
+             * @default 0
+             */
+            shrink_tolerance: number | string;
+            /**
+             * Usage Spike Limit
+             * @description Indirect ingredients only: how far, in percent, use per day may rise above its usual before a count flags it; empty never flags
+             */
+            usage_spike_limit?: number | string | null;
+            /**
+             * Minimum
+             * @default 0
+             */
+            minimum: number | string;
+            /**
+             * Is Indirect
+             * @description Not taken from stock by a recipe; users write its use by hand
+             * @default false
+             */
+            is_indirect: boolean;
+            /**
+             * Opening Stock
+             * @description Stock on hand when the ingredient is added; 0 writes no card
+             * @default 0
+             */
+            opening_stock: number | string;
+            /**
+             * Opening Stock Unit Id
+             * @description Unit opening_stock is typed in; empty means the ingredient's own unit, another unit of the same kind is converted
+             */
+            opening_stock_unit_id?: string | null;
+        };
+        /**
+         * IngredientBranchUpdateIn
+         * @description Ubah bahan satu cabang; jumlah fisik yang diisi menyamakan stok, dan server menghitung selisihnya sehingga kiriman ulang tidak menggeser stok dua kali.
+         */
+        IngredientBranchUpdateIn: {
+            /** Name */
+            name?: string | null;
+            /** Unit Id */
+            unit_id?: string | null;
+            /** Category Id */
+            category_id?: string | null;
+            /** Package Price */
+            package_price?: number | string | null;
+            /** Package Size */
+            package_size?: number | string | null;
+            /** Unit Price */
+            unit_price?: number | string | null;
+            /** Shrink Tolerance */
+            shrink_tolerance?: number | string | null;
+            /**
+             * Usage Spike Limit
+             * @description Indirect ingredients only: how far, in percent, use per day may rise above its usual before a count flags it; null clears it, left out keeps it
+             */
+            usage_spike_limit?: number | string | null;
+            /** Minimum */
+            minimum?: number | string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Is Available */
+            is_available?: boolean | null;
+            /**
+             * Is Indirect
+             * @description Refused while a recipe still uses the ingredient
+             */
+            is_indirect?: boolean | null;
+            /**
+             * Counted
+             * @description Physical stock now; empty leaves the stock as it is
+             */
+            counted?: number | string | null;
+            /**
+             * Counted Unit Id
+             * @description Unit counted is typed in; empty means the ingredient's own unit, another unit of the same kind is converted
+             */
+            counted_unit_id?: string | null;
+            /**
+             * Stock Note
+             * @description Why the stock is changed; required with counted
+             */
+            stock_note?: string | null;
+        };
         /** IngredientChoiceOut */
         IngredientChoiceOut: {
             /** Id */
@@ -11075,80 +11033,6 @@ export interface components {
             unit_id: string | null;
             /** Unit Name */
             unit_name: string | null;
-        };
-        /** IngredientCountRequestIn */
-        IngredientCountRequestIn: {
-            /** Note */
-            note?: string | null;
-        };
-        /** IngredientCountRequestOut */
-        IngredientCountRequestOut: {
-            /** Seen By */
-            seen_by: string | null;
-            /** Seen At */
-            seen_at: string | null;
-            /**
-             * Close Start
-             * Format: date
-             */
-            close_start: string;
-            /**
-             * Close End
-             * Format: date
-             */
-            close_end: string;
-            /** Id */
-            id: string;
-            /** Outlet Id */
-            outlet_id: string;
-            /** Outlet Name */
-            outlet_name: string;
-            /**
-             * Period Start
-             * Format: date
-             */
-            period_start: string;
-            /** Status */
-            status: string;
-            /** Note */
-            note: string | null;
-            /** Requested By */
-            requested_by: string | null;
-            /** Decided By */
-            decided_by: string | null;
-            /** Decided At */
-            decided_at: string | null;
-            /** Count Id */
-            count_id: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Opening Filled
-             * @description Bahan aktif cabang yang stok awal periode ini sudah diisi
-             */
-            opening_filled: number;
-            /**
-             * Opening Total
-             * @description Bahan aktif cabang ini
-             */
-            opening_total: number;
-        };
-        /** IngredientCountRequestPageOut */
-        IngredientCountRequestPageOut: {
-            /** Items */
-            items: components["schemas"]["IngredientCountRequestOut"][];
-            /**
-             * Total
-             * @description Every pending request in scope, not only this page
-             */
-            total: number;
-            /** Page */
-            page: number;
-            /** Size */
-            size: number;
         };
         /** IngredientCreateIn */
         IngredientCreateIn: {
@@ -11180,6 +11064,11 @@ export interface components {
              * @default 0
              */
             shrink_tolerance: number | string;
+            /**
+             * Usage Spike Limit
+             * @description Indirect ingredients only: how far, in percent, use per day may rise above its usual before a count flags it; empty never flags
+             */
+            usage_spike_limit?: number | string | null;
             /**
              * Minimum
              * @default 0
@@ -11218,7 +11107,7 @@ export interface components {
             /** Categories */
             categories: components["schemas"]["OptionOut"][];
             /** Units */
-            units: components["schemas"]["OptionOut"][];
+            units: components["schemas"]["UnitOptionOut"][];
         };
         /** IngredientOut */
         IngredientOut: {
@@ -11256,6 +11145,8 @@ export interface components {
             unit_price: string;
             /** Shrink Tolerance */
             shrink_tolerance: string;
+            /** Usage Spike Limit */
+            usage_spike_limit: string | null;
             /** Minimum */
             minimum: string;
             /** Is Active */
@@ -11351,6 +11242,11 @@ export interface components {
             category: string | null;
             /** Unit */
             unit: string;
+            /**
+             * Indirect
+             * @description Not taken by recipes; a count below the system stock is its use, not shrinkage
+             */
+            indirect: boolean;
             /** Unit Price */
             unit_price: string;
             /** Opening Stock */
@@ -11382,37 +11278,22 @@ export interface components {
             /** Shrink Tolerance */
             shrink_tolerance: string;
             replacement_status: components["schemas"]["ReplacementStatus"];
-        };
-        /**
-         * IngredientUpdateIn
-         * @description A field left out stays as it was; a unit sent null is not changed.
-         */
-        IngredientUpdateIn: {
-            /** Name */
-            name?: string | null;
-            /** Unit Id */
-            unit_id?: string | null;
-            /** Category Id */
-            category_id?: string | null;
-            /** Package Price */
-            package_price?: number | string | null;
-            /** Package Size */
-            package_size?: number | string | null;
-            /** Unit Price */
-            unit_price?: number | string | null;
-            /** Shrink Tolerance */
-            shrink_tolerance?: number | string | null;
-            /** Minimum */
-            minimum?: number | string | null;
-            /** Is Active */
-            is_active?: boolean | null;
-            /** Is Available */
-            is_available?: boolean | null;
             /**
-             * Is Indirect
-             * @description Refused while a recipe still uses the ingredient
+             * Usage Per Day
+             * @description Indirect ingredients on a saved count: use per day since the count before
              */
-            is_indirect?: boolean | null;
+            usage_per_day?: string | null;
+            /**
+             * Usual Per Day
+             * @description The average use per day of the few spans before
+             */
+            usual_per_day?: string | null;
+            /**
+             * Usage Spike
+             * @description Use per day rose above the usual by more than the ingredient's limit
+             * @default false
+             */
+            usage_spike: boolean;
         };
         /** InventoryValueOut */
         InventoryValueOut: {
@@ -11427,7 +11308,7 @@ export interface components {
          * IssueKind
          * @enum {string}
          */
-        IssueKind: "expense_over_income" | "drawer_over_cash" | "cash_difference" | "float_difference" | "shopping_difference" | "session_left_open" | "deposit_held" | "non_cash_unchecked" | "non_cash_mismatch" | "overpayment" | "voids_many" | "cancellation_waiting" | "order_off_board" | "stock_out" | "stock_negative" | "stock_low" | "count_over_tolerance" | "count_request_waiting" | "opening_missing" | "opening_misplaced" | "purchase_price_jump" | "ingredient_idle" | "ingredient_no_minimum" | "ingredient_unused" | "margin_below_target" | "menu_without_recipe" | "menu_should_be_variant" | "menu_unsold" | "promo_ending" | "promo_unused" | "leave_waiting" | "user_unscheduled" | "branch_without_users" | "no_clock_in" | "no_clock_out" | "auto_closed" | "late_repeated" | "overtime_open" | "user_unplaced" | "task_missed" | "device_idle" | "device_code_expired";
+        IssueKind: "expense_over_income" | "drawer_over_cash" | "cash_difference" | "float_difference" | "shopping_difference" | "session_left_open" | "deposit_held" | "non_cash_unchecked" | "non_cash_mismatch" | "overpayment" | "voids_many" | "cancellation_waiting" | "order_off_board" | "stock_out" | "stock_negative" | "stock_low" | "count_over_tolerance" | "usage_spike" | "purchase_price_jump" | "ingredient_idle" | "ingredient_no_minimum" | "ingredient_unused" | "margin_below_target" | "menu_without_recipe" | "menu_should_be_variant" | "menu_unsold" | "promo_ending" | "promo_unused" | "leave_waiting" | "user_unscheduled" | "branch_without_users" | "no_clock_in" | "no_clock_out" | "auto_closed" | "late_repeated" | "overtime_open" | "user_unplaced" | "task_missed" | "device_idle" | "device_code_expired";
         /**
          * IssueLevel
          * @description Problem stops work or loses money now; warning will become one; notice is only to know; suggestion tidies data.
@@ -12164,6 +12045,28 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** MenuPriceIn */
+        MenuPriceIn: {
+            /** Menu Id */
+            menu_id: string;
+            /** Price */
+            price?: number | string | null;
+        };
+        /** MenuPriceOut */
+        MenuPriceOut: {
+            /** Menu Id */
+            menu_id: string;
+            /** Name */
+            name: string;
+            /** Category Name */
+            category_name: string | null;
+            /** Branch Price */
+            branch_price: string;
+            /** Auto Price */
+            auto_price: string;
+            /** Custom Price */
+            custom_price: string | null;
+        };
         /** MenuRouteOut */
         MenuRouteOut: {
             /** Menu Name */
@@ -12340,51 +12243,6 @@ export interface components {
             difference: string;
             /** Percent */
             percent: string | null;
-        };
-        /** MisplacedOpeningOut */
-        MisplacedOpeningOut: {
-            /** Ingredient Id */
-            ingredient_id: string;
-            /** Name */
-            name: string;
-            /** Unit */
-            unit: string | null;
-            /**
-             * Days
-             * @description Days it was filled for, in order; each one should have been the start of the running period
-             */
-            days: string[];
-            /**
-             * Entered
-             * @description The figure of the last filling, as of the day it was filled for
-             */
-            entered: string;
-            /**
-             * Opening
-             * @description Opening stock to be recorded at the start of the period; the current stock stays the same
-             */
-            opening: string;
-        };
-        /**
-         * MisplacedOpeningsOut
-         * @description Opening stock written for a day inside the running period instead of its first day, so it counts as a mid-period adjustment.
-         */
-        MisplacedOpeningsOut: {
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /** Items */
-            items: components["schemas"]["MisplacedOpeningOut"][];
-        };
-        /** MisplacedSettledOut */
-        MisplacedSettledOut: {
-            /**
-             * Settled
-             * @description Ingredients whose opening stock moved to the start of the running period
-             */
-            settled: number;
         };
         /**
          * MoneyAction
@@ -12895,36 +12753,6 @@ export interface components {
             cashier_name: string | null;
             /** Mine */
             mine: boolean;
-        };
-        /**
-         * OpenSessionsOut
-         * @description How many cash sessions still running would put their sales into the period being closed.
-         */
-        OpenSessionsOut: {
-            /** Count */
-            count: number;
-        };
-        /**
-         * OpenState
-         * @enum {string}
-         */
-        OpenState: "running" | "absorbed";
-        /**
-         * OpeningStatusOut
-         * @description Stok awal periode berjalan: berapa bahan aktif yang sudah diisi dari seluruhnya.
-         */
-        OpeningStatusOut: {
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /** Filled */
-            filled: number;
-            /** Total */
-            total: number;
-            /** Missing Ids */
-            missing_ids: string[];
         };
         /** OptionChoiceOut */
         OptionChoiceOut: {
@@ -13527,6 +13355,16 @@ export interface components {
             name: string | null;
             /** Role Name */
             role_name: string;
+        };
+        /**
+         * PricesSaveOut
+         * @description How many branches hold the saved price list, counting its own, and the branches left alone with the reason.
+         */
+        PricesSaveOut: {
+            /** Branches */
+            branches: number;
+            /** Skipped */
+            skipped: components["schemas"]["SkippedBranchOut"][];
         };
         /**
          * PrintMode
@@ -14373,7 +14211,7 @@ export interface components {
          * ReplacementStatus
          * @enum {string}
          */
-        ReplacementStatus: "replace" | "tolerated" | "check" | "uncounted";
+        ReplacementStatus: "replace" | "tolerated" | "check" | "uncounted" | "used";
         /** ReportedPrinterIn */
         ReportedPrinterIn: {
             printer_slot: components["schemas"]["DeviceSlot"];
@@ -14632,41 +14470,6 @@ export interface components {
             /** Answers */
             answers: components["schemas"]["AnswerOut"][];
         };
-        /**
-         * RunningCountOut
-         * @description Satu bagian waktu di riwayat opname satu cabang: periode berjalan, atau yang sudah ditampung penutupan.
-         */
-        RunningCountOut: {
-            /** Outlet Id */
-            outlet_id: string;
-            /** Outlet Name */
-            outlet_name: string;
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /** End */
-            end: string | null;
-            state: components["schemas"]["OpenState"];
-            /**
-             * Period Start
-             * Format: date
-             */
-            period_start: string;
-            /**
-             * Period End
-             * Format: date
-             */
-            period_end: string;
-            /** Days */
-            days: number;
-            /**
-             * Requested
-             * @description A tablet has asked to close this period and the request is still pending
-             */
-            requested: boolean;
-        };
         /** SalesBreakdownOut */
         SalesBreakdownOut: {
             /**
@@ -14683,6 +14486,166 @@ export interface components {
             order_types: components["schemas"]["BreakdownRowOut"][];
             /** Outlets */
             outlets: components["schemas"]["BreakdownRowOut"][];
+        };
+        /** SalesChannelCreateIn */
+        SalesChannelCreateIn: {
+            /** Label */
+            label: string;
+            /**
+             * Commission Percent
+             * @default 0
+             */
+            commission_percent: number | string;
+            /**
+             * Commission Tax Percent
+             * @default 0
+             */
+            commission_tax_percent: number | string;
+            /**
+             * Price Markup Kind
+             * @default percent
+             * @enum {string}
+             */
+            price_markup_kind: "percent" | "amount";
+            /**
+             * Price Markup Percent
+             * @default 0
+             */
+            price_markup_percent: number | string;
+            /**
+             * Price Markup Amount
+             * @default 0
+             */
+            price_markup_amount: number | string;
+            /**
+             * Price Rounding
+             * @default 0
+             */
+            price_rounding: number | string;
+            /**
+             * Fixed Fee
+             * @default 0
+             */
+            fixed_fee: number | string;
+            /**
+             * Includes Restaurant Tax
+             * @default false
+             */
+            includes_restaurant_tax: boolean;
+            /**
+             * Needs External Ref
+             * @default false
+             */
+            needs_external_ref: boolean;
+            /**
+             * All Branches
+             * @default false
+             */
+            all_branches: boolean;
+        };
+        /** SalesChannelOut */
+        SalesChannelOut: {
+            /** Id */
+            id: string;
+            /** Outlet Id */
+            outlet_id: string;
+            /** Outlet Name */
+            outlet_name: string;
+            /** Label */
+            label: string;
+            /** Kind */
+            kind: string;
+            /** Commission Percent */
+            commission_percent: string;
+            /** Commission Tax Percent */
+            commission_tax_percent: string;
+            /** Price Markup Kind */
+            price_markup_kind: string;
+            /** Price Markup Percent */
+            price_markup_percent: string;
+            /** Price Markup Amount */
+            price_markup_amount: string;
+            /** Price Rounding */
+            price_rounding: string;
+            /** Fixed Fee */
+            fixed_fee: string;
+            /** Includes Restaurant Tax */
+            includes_restaurant_tax: boolean;
+            /** Needs External Ref */
+            needs_external_ref: boolean;
+            /** Logo Url */
+            logo_url: string | null;
+            /** Position */
+            position: number;
+            /** Is Active */
+            is_active: boolean;
+        };
+        /**
+         * SalesChannelPricesIn
+         * @description The markup and the menus' own prices, saved together so the price list never shows half of a change.
+         */
+        SalesChannelPricesIn: {
+            /**
+             * Price Markup Kind
+             * @enum {string}
+             */
+            price_markup_kind: "percent" | "amount";
+            /** Price Markup Percent */
+            price_markup_percent: number | string;
+            /** Price Markup Amount */
+            price_markup_amount: number | string;
+            /** Price Rounding */
+            price_rounding: number | string;
+            /** Prices */
+            prices?: components["schemas"]["MenuPriceIn"][];
+            /**
+             * All Branches
+             * @default false
+             */
+            all_branches: boolean;
+        };
+        /**
+         * SalesChannelSaveOut
+         * @description The saved source, how many branches now hold it, and the branches left alone with the reason.
+         */
+        SalesChannelSaveOut: {
+            channel: components["schemas"]["SalesChannelOut"];
+            /** Branches */
+            branches: number;
+            /** Skipped */
+            skipped: components["schemas"]["SkippedBranchOut"][];
+        };
+        /** SalesChannelUpdateIn */
+        SalesChannelUpdateIn: {
+            /** Label */
+            label?: string | null;
+            /** Commission Percent */
+            commission_percent?: number | string | null;
+            /** Commission Tax Percent */
+            commission_tax_percent?: number | string | null;
+            /** Price Markup Kind */
+            price_markup_kind?: ("percent" | "amount") | null;
+            /** Price Markup Percent */
+            price_markup_percent?: number | string | null;
+            /** Price Markup Amount */
+            price_markup_amount?: number | string | null;
+            /** Price Rounding */
+            price_rounding?: number | string | null;
+            /** Fixed Fee */
+            fixed_fee?: number | string | null;
+            /** Includes Restaurant Tax */
+            includes_restaurant_tax?: boolean | null;
+            /** Needs External Ref */
+            needs_external_ref?: boolean | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Position */
+            position?: number | null;
+            /**
+             * All Branches
+             * @default false
+             */
+            all_branches: boolean;
         };
         /**
          * SalesOut
@@ -14748,7 +14711,7 @@ export interface components {
          * Screen
          * @enum {string}
          */
-        Screen: "dashboard" | "issues" | "finance_overview" | "busy_sales" | "busy_products" | "categories_report" | "options_report" | "promos_report" | "voids_report" | "visitors_report" | "ingredient_stock_report" | "stock_turnover_report" | "attendance_report" | "margin" | "menu" | "menu_categories" | "options" | "recipes" | "promotions" | "order_notes" | "money_changes" | "station_monitor" | "station_performance" | "station_targets" | "station_setup" | "ingredients" | "indirect_ingredients" | "ingredient_receipts" | "ingredient_waste" | "ingredient_counts" | "session_history" | "overpayments" | "expenses" | "mutations" | "payment_methods" | "users" | "roles" | "schedule" | "shift_codes" | "attendance" | "sop" | "tasks" | "branches" | "cafe_settings" | "devices" | "printers" | "attendance_rules";
+        Screen: "dashboard" | "issues" | "finance_overview" | "busy_sales" | "busy_products" | "categories_report" | "options_report" | "promos_report" | "voids_report" | "visitors_report" | "ingredient_stock_report" | "stock_turnover_report" | "attendance_report" | "margin" | "menu" | "menu_categories" | "options" | "recipes" | "promotions" | "order_notes" | "money_changes" | "station_monitor" | "station_performance" | "station_targets" | "station_setup" | "ingredients" | "indirect_ingredients" | "ingredient_receipts" | "ingredient_waste" | "ingredient_counts" | "session_history" | "overpayments" | "expenses" | "mutations" | "payment_methods" | "sales_channels" | "users" | "roles" | "schedule" | "shift_codes" | "attendance" | "sop" | "tasks" | "branches" | "cafe_settings" | "devices" | "printers" | "attendance_rules";
         /** ScreensOut */
         ScreensOut: {
             /** Screens */
@@ -15447,6 +15410,13 @@ export interface components {
              * @default free_table
              */
             default_order_type: string;
+        };
+        /** SkippedBranchOut */
+        SkippedBranchOut: {
+            /** Outlet Name */
+            outlet_name: string;
+            /** Reason */
+            reason: string;
         };
         /** SlideIn */
         SlideIn: {
@@ -17014,6 +16984,23 @@ export interface components {
          * @enum {string}
          */
         TurnoverStatus: "out" | "urgent" | "dormant" | "slow" | "safe";
+        /** UnitOptionOut */
+        UnitOptionOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Dimension
+             * @description mass, volume, or count; units of the same kind convert into each other, None never converts
+             */
+            dimension?: string | null;
+            /**
+             * Base Factor
+             * @description How many of the smallest unit of its kind one of this unit holds
+             */
+            base_factor?: string | null;
+        };
         /** UnplannedOvertimeIn */
         UnplannedOvertimeIn: {
             /**
@@ -25399,6 +25386,274 @@ export interface operations {
             };
         };
     };
+    list_channels_web_management_sales_channels_get: {
+        parameters: {
+            query?: {
+                /** @description A column key of the list; "-" in front for descending */
+                sort?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesChannelOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_channel_web_management_sales_channels_post: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; ignored otherwise */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesChannelCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesChannelSaveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_channel_web_management_sales_channels__channel_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesChannelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_channel_web_management_sales_channels__channel_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesChannelUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesChannelSaveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_prices_web_management_sales_channels__channel_id__prices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuPriceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_prices_web_management_sales_channels__channel_id__prices_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesChannelPricesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricesSaveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_logo_web_management_sales_channels__channel_id__logo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_replace_logo_web_management_sales_channels__channel_id__logo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesChannelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_logo_web_management_sales_channels__channel_id__logo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesChannelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_mutations_web_management_mutations_get: {
         parameters: {
             query?: {
@@ -30571,7 +30826,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IngredientCreateIn"];
+                "application/json": components["schemas"]["IngredientBranchCreateIn"];
             };
         };
         responses: {
@@ -30686,7 +30941,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IngredientUpdateIn"];
+                "application/json": components["schemas"]["IngredientBranchUpdateIn"];
             };
         };
         responses: {
@@ -31056,6 +31311,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MovementPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_changes_web_management_ingredient_movements_changes_get: {
+        parameters: {
+            query?: {
+                /** @description Changes of one record */
+                card_id?: string | null;
+                /** @description Changes of every record of one ingredient */
+                ingredient_id?: string | null;
+                action?: ("update" | "delete") | null;
+                page?: number;
+                size?: number;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardChangePageOut"];
                 };
             };
             /** @description Validation Error */
@@ -31664,38 +31958,6 @@ export interface operations {
             };
         };
     };
-    running_counts_web_management_ingredient_counts_running_get: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; empty means every branch */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunningCountOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     read_draft_web_management_ingredient_counts_draft_get: {
         parameters: {
             query?: {
@@ -31762,174 +32024,9 @@ export interface operations {
             };
         };
     };
-    opening_status_web_management_ingredient_counts_opening_status_get: {
-        parameters: {
-            query?: {
-                /** @description Hari pertama periode di lembar opname; kosong berarti periode berjalan. */
-                start?: string | null;
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OpeningStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    misplaced_openings_web_management_ingredient_counts_misplaced_openings_get: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MisplacedOpeningsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    settle_misplaced_openings_web_management_ingredient_counts_misplaced_openings_settle_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MisplacedSettledOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    closing_period_web_management_ingredient_counts_closing_period_get: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClosingPeriodOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    open_sessions_web_management_ingredient_counts_open_sessions_get: {
-        parameters: {
-            query: {
-                end: string;
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OpenSessionsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     sheet_web_management_ingredient_counts_sheet_get: {
         parameters: {
-            query: {
-                start: string;
-                end: string;
+            query?: {
                 /** @description A column key of the list; "-" in front for descending */
                 sort?: string | null;
                 /** @description Only for accounts without a branch; ignored otherwise */
@@ -32037,8 +32134,6 @@ export interface operations {
     count_detail_web_management_ingredient_counts__count_id__get: {
         parameters: {
             query?: {
-                /** @description Hari pertama bagian waktu yang ikut tertutup sebagai stok awal opname ini; kosong berarti periode opname itu sendiri. */
-                part_start?: string | null;
                 /** @description Only for accounts without a branch; empty means every branch */
                 outlet_id?: string | null;
             };
@@ -32127,80 +32222,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CountDetailOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    count_changes_web_management_ingredient_counts__count_id__changes_get: {
-        parameters: {
-            query?: {
-                /** @description A column key of the list; "-" in front for descending */
-                sort?: string | null;
-                page?: number;
-                size?: number;
-                /** @description Only for accounts without a branch; empty means every branch */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path: {
-                count_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CountChangePageOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    bulk_create_web_management_ingredient_counts_opening_bulk_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkCreateIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkResultOut"];
                 };
             };
             /** @description Validation Error */
@@ -34349,206 +34370,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FixedCostOut"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_waiting_web_management_ingredient_count_requests_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-                /** @description Only for accounts without a branch; empty means every branch */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngredientCountRequestPageOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_request_web_management_ingredient_count_requests_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IngredientCountRequestIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngredientCountRequestOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    current_request_web_management_ingredient_count_requests_current_get: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; ignored otherwise */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngredientCountRequestOut"] | null;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_request_web_management_ingredient_count_requests__request_id__get: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; empty means every branch */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path: {
-                request_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngredientCountRequestOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_seen_web_management_ingredient_count_requests__request_id__seen_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; empty means every branch */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path: {
-                request_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reject_request_web_management_ingredient_count_requests__request_id__reject_post: {
-        parameters: {
-            query?: {
-                /** @description Only for accounts without a branch; empty means every branch */
-                outlet_id?: string | null;
-            };
-            header?: never;
-            path: {
-                request_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -2,24 +2,21 @@ import { controlText } from '$lib/text/controls';
 import { goto } from '$app/navigation';
 import { api } from '$lib/api';
 import { userMessage } from '$lib/api/user-message';
-import type { IngredientCountChanges, IngredientCountDetail, StockRow } from '$lib/api/types';
+import type { IngredientCountDetail, StockRow } from '$lib/api/types';
 import { toast } from '$lib/components/feedback/toast.svelte';
 import { Filters } from '$lib/components/filter/filters.svelte';
-import { pageSize } from '$lib/components/pager/size.svelte';
-import { ListSort, sortKeys } from '$lib/components/table/list-sort.svelte';
 import { PAGES } from '$lib/nav/pages';
 import { parseNumber } from '$lib/format/number';
-import { changeColumns, lineStatus, STATUS_LABELS, type LineStatus } from './columns';
+import { lineStatus, STATUS_LABELS, type LineStatus } from './columns';
 import { termText } from '$lib/text/terms';
 import { ingredientCountDetailText } from '$lib/text/ingredient-count-detail';
 import { format } from '$lib/text/format';
 
 const INVALID_NUMBER = controlText.countedInvalid;
 
-/** One closed count: its figures, the corrections an admin makes to them, and the record of who changed what. */
+/** Satu opname tersimpan: angkanya, koreksi jumlah fisik yang ikut mengubah stok, dan pembatalannya. */
 export class IngredientCountDetailState {
 	detail = $state<IngredientCountDetail | null>(null);
-	changes = $state<IngredientCountChanges | null>(null);
 	loading = $state(true);
 	error = $state('');
 	search = $state('');
@@ -28,9 +25,6 @@ export class IngredientCountDetailState {
 	cancelling = $state(false);
 	busy = $state(false);
 	actionError = $state('');
-	changesPage = $state(1);
-
-	readonly changeSort = new ListSort('opname-perubahan', sortKeys(changeColumns), () => void this.loadChanges(1));
 
 	readonly filters = new Filters([
 		{
@@ -41,14 +35,11 @@ export class IngredientCountDetailState {
 		}
 	]);
 
-	constructor(
-		readonly id: string,
-		readonly partStart: string | null = null
-	) {}
+	constructor(readonly id: string) {}
 
-	/** Bagian yang ikut tertutup tidak punya hitungan sendiri, jadi tidak bisa diubah. */
-	get ownPeriod(): boolean {
-		return this.detail?.own_period ?? this.partStart === null;
+	/** Hanya opname terakhir cabang yang bisa diubah atau dibatalkan. */
+	get latest(): boolean {
+		return this.detail?.latest ?? false;
 	}
 
 	get rows(): StockRow[] {
@@ -65,17 +56,12 @@ export class IngredientCountDetailState {
 		return this.rows.filter((row) => row.counted !== null).length;
 	}
 
-	get uncountedRows(): StockRow[] {
-		return this.rows.filter((row) => row.counted === null);
-	}
-
 	get differenceTotal(): number {
 		return this.rows.filter((row) => lineStatus(row) === 'difference').length;
 	}
 
-	/** Every ingredient with stock at the end of the period was taken back to 0 when it closed. */
-	get resetTotal(): number {
-		return this.rows.filter((row) => Number(row.closing_stock) !== 0).length;
+	get matchTotal(): number {
+		return this.rows.filter((row) => lineStatus(row) === 'match').length;
 	}
 
 	get editedCount(): number {
@@ -86,8 +72,7 @@ export class IngredientCountDetailState {
 		this.loading = true;
 		this.error = '';
 		try {
-			this.detail = await api.ingredientCounts.detail(this.id, this.partStart);
-			await this.loadChanges(this.changesPage);
+			this.detail = await api.ingredientCounts.detail(this.id);
 		} catch (error) {
 			this.error = userMessage(error, ingredientCountDetailText.loadFailed);
 		} finally {
@@ -98,17 +83,10 @@ export class IngredientCountDetailState {
 	/** Reloads quietly after a signal: what the screen shows stays until the new figures are in. */
 	async refresh(): Promise<void> {
 		try {
-			this.detail = await api.ingredientCounts.detail(this.id, this.partStart);
-			await this.loadChanges(this.changesPage);
+			this.detail = await api.ingredientCounts.detail(this.id);
 		} catch {
 			// The figures on screen stay; the next signal or a reload tries again.
 		}
-	}
-
-	async loadChanges(page: number): Promise<void> {
-		this.changesPage = page;
-		if (this.partStart !== null) return;
-		this.changes = await api.ingredientCounts.changes(this.id, this.changeSort.param, page, pageSize.value);
 	}
 
 	private async attempt<T>(work: () => Promise<T>, fallback: string): Promise<T | null> {
@@ -128,7 +106,6 @@ export class IngredientCountDetailState {
 		const result = await this.attempt(() => api.ingredientCounts.setLines(this.id, { lines }), ingredientCountDetailText.saveFailed);
 		if (!result) return false;
 		this.detail = result;
-		await this.loadChanges(1);
 		toast.show(message);
 		return true;
 	}

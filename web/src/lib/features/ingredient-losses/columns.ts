@@ -13,6 +13,12 @@ export function movementValue(row: IngredientMovement): string {
 	return row.price_estimated ? `≈ ${formatRupiah(row.total_price)}` : formatRupiah(row.total_price);
 }
 
+/** Kolom riwayat bahan yang sama di rincian satu catatan: tanpa kolom bahan, jumlah merah karena stok keluar. */
+export const relatedLossColumns = (kind: string): Column<IngredientMovement>[] =>
+	lossColumns(kind)
+		.filter((column) => column.key !== 'bahan')
+		.map((column) => ({ ...column, sort: undefined, ...(column.key === 'jumlah' ? { class: () => 'font-semibold text-danger-700' } : {}) }));
+
 export const lossColumns = (kind: string): Column<IngredientMovement>[] => [
 	{ key: 'bahan', label: termText.ingredient, align: 'left', value: (row) => row.ingredient_name, sort: 'ingredient' },
 	{ key: 'hari', label: termText.day, align: 'left', value: (row) => formatDate(row.business_day), sort: 'business_day' },

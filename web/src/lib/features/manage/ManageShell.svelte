@@ -26,6 +26,7 @@
 		filters,
 		back,
 		actions: extra,
+		leading,
 		children
 	}: {
 		manage: ManageState<T>;
@@ -36,6 +37,8 @@
 		/** A list that sits under another page returns to it; the label names that page. */
 		back?: { label: string; path: string };
 		actions?: Snippet;
+		/** Aksi yang tampil sebelum tombol Filter. */
+		leading?: Snippet;
 		children: Snippet;
 	} = $props();
 
@@ -53,6 +56,7 @@
 			{#if back}<BackButton label={back.label} href={back.path} />{/if}
 		{/snippet}
 		{#snippet actions()}
+			{@render leading?.()}
 			{#if filters}<FilterButton {filters} />{/if}
 			{@render extra?.()}
 		{/snippet}

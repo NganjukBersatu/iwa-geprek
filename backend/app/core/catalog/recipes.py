@@ -129,6 +129,7 @@ def _align(target: Ingredient, source: Ingredient) -> None:
     target.package_size = source.package_size
     target.unit_price = source.unit_price
     target.shrink_tolerance = source.shrink_tolerance
+    target.usage_spike_limit = source.usage_spike_limit
     target.minimum = source.minimum
     target.is_indirect = source.is_indirect
     if source.catalog_id:
@@ -149,6 +150,7 @@ def _copy(db: Session, source: Ingredient, outlet_id: str) -> Ingredient:
         package_size=source.package_size,
         unit_price=source.unit_price,
         shrink_tolerance=source.shrink_tolerance,
+        usage_spike_limit=source.usage_spike_limit,
         minimum=source.minimum,
         is_indirect=source.is_indirect,
         is_active=True,

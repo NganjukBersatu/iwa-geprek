@@ -1,22 +1,21 @@
-"""The one door for closing a stock count (opname): the web sheet and the tablet both record through here.
+"""The one door for recording a stock count (opname), plus the period helpers the tablet still reads.
 
-A count keeps what was physically there as a snapshot per ingredient, then starts the next period from zero: one reset card per
-ingredient with stock brings every balance of the branch to 0, counted or not.
+A count keeps what was physically there as a snapshot per ingredient and brings each counted balance to that figure;
+ingredients that were not counted keep their stock.
 """
 from dataclasses import dataclass
 from enum import StrEnum
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from app.core.clock import today
-from app.core.date_range import range_end
+from app.core.clock import local_date, today
+from app.core.money import decimal_of
 from app.core import branch_periods, stock_balances
 from app.core.errors import DomainError
 from app.core.ingredients import count_drafts, count_requests, messages
-from app.models.cash_session import CashSession, CashSessionStatus
 from app.models.outlet import Outlet
 from app.models.ingredient import INGREDIENT_ADJUSTMENT, OPENING_CAUSE, OPENING_NOTE_PREFIX, Ingredient, IngredientCard, IngredientCount, IngredientCountLine
 from app.models.user import User
@@ -26,55 +25,20 @@ CONFLICT = 409
 LOCK_PREFIX = "ingredient-count:"
 SOURCE_WEB = "web"
 SOURCE_TABLET = "tablet"
-RESET_LABEL = "Reset ke 0 · Opname {start:%d/%m}–{end:%d/%m/%Y}"
 
 
 @dataclass(frozen=True)
-class BookedLine:
-    """One counted ingredient: what the books said, what was counted, and the price and tolerance in force at that moment."""
+class CountedLine:
+    """One ingredient counted on the sheet and what was physically there."""
 
     ingredient_id: str
-    name: str
-    book_balance: Decimal
     counted: Decimal
-    unit_price: Decimal
-    shrink_tolerance: Decimal
-
-
-def closed_for(db: Session, outlet_id: str, start: date, end: date) -> bool:
-    found = db.scalar(select(IngredientCount.id).where(IngredientCount.outlet_id == outlet_id, IngredientCount.period_start == start, IngredientCount.period_end == end))
-    return found is not None
 
 
 def lock_branch(db: Session, outlet_id: str) -> None:
-    """Penutupan di satu cabang berjalan bergantian sampai commit, supaya dua penutupan bersamaan tidak sama-sama lolos pemeriksaan."""
+    """Opname di satu cabang disimpan bergantian sampai commit, supaya dua opname bersamaan tidak membaca saldo yang sama."""
     # Fungsi kunci mengembalikan void yang tidak bisa dibaca driver, jadi yang dibaca hanya angka 1.
     db.execute(text("SELECT 1 FROM pg_advisory_xact_lock(hashtext(:key))"), {"key": LOCK_PREFIX + outlet_id})
-
-
-def ensure_closable(db: Session, outlet_id: str, start: date, end: date) -> None:
-    """The end of a period may not lie in the future, since a movement arriving afterwards would change a closed period; one period closes once per branch."""
-    if end < start:
-        raise DomainError(messages.END_BEFORE_START)
-    if end > today():
-        raise DomainError(messages.PERIOD_NOT_OVER)
-    lock_branch(db, outlet_id)
-    if closed_for(db, outlet_id, start, end):
-        raise DomainError(messages.ALREADY_CLOSED, status=CONFLICT)
-    overlapping = db.scalar(
-        select(IngredientCount.id).where(IngredientCount.outlet_id == outlet_id, IngredientCount.period_start <= end, IngredientCount.period_end >= start).limit(1)
-    )
-    if overlapping is not None:
-        raise DomainError(messages.PERIOD_OVERLAPS, status=CONFLICT)
-    if open_sessions(db, outlet_id, end) > 0:
-        raise DomainError(messages.SESSION_STILL_OPEN, status=CONFLICT)
-
-
-def open_sessions(db: Session, outlet_id: str, end: date) -> int:
-    """Sesi kasir yang masih berjalan dengan hari bisnis sampai tanggal akhir: penjualannya akan jatuh ke periode yang sudah ditutup."""
-    return db.scalar(
-        select(func.count()).select_from(CashSession).where(CashSession.outlet_id == outlet_id, CashSession.status == CashSessionStatus.OPEN, CashSession.business_day <= end)
-    ) or 0
 
 
 def is_opening_marker():
@@ -214,35 +178,66 @@ def open_pieces(db: Session, outlets: list[Outlet]) -> dict[str, list[OpenPiece]
     return result
 
 
-def record(db: Session, user: User, outlet_id: str, start: date, end: date, note: str | None, lines: list[BookedLine], source: str = SOURCE_WEB) -> IngredientCount:
-    # Penutupan mengembalikan semua bahan ke 0, jadi minimal satu bahan wajib dihitung fisik supaya tidak tertutup karena salah tekan.
+def last_count_at(db: Session, outlet_id: str) -> datetime | None:
+    """Kapan opname terakhir cabang ini disimpan; lembar opname berikutnya menghitung pergerakan sejak saat itu."""
+    return db.scalar(select(func.max(IngredientCount.created_at)).where(IngredientCount.outlet_id == outlet_id))
+
+
+def record(db: Session, user: User, outlet_id: str, note: str | None, lines: list[CountedLine], source: str = SOURCE_WEB) -> IngredientCount:
+    """Stok bahan yang dihitung disamakan dengan jumlah fisiknya dan selisihnya dicatat sebagai kartu opname; bahan yang tidak dihitung tidak disentuh."""
     if not lines:
         raise DomainError(messages.NO_COUNT)
-    ensure_closable(db, outlet_id, start, end)
     ids = [line.ingredient_id for line in lines]
     if len(ids) != len(set(ids)):
         raise DomainError(messages.DUPLICATE_LINE)
-    units = dict(db.execute(select(Ingredient.id, Ingredient.unit_id).where(Ingredient.id.in_(ids))).all()) if ids else {}
+    if db.get(Outlet, outlet_id) is None:
+        raise DomainError(messages.OUTLET_NOT_FOUND, status=NOT_FOUND)
+    lock_branch(db, outlet_id)
+    stock_balances.hold(db, ids)
+    # Saldo dibaca ulang sesudah baris dikunci, supaya penjualan yang baru masuk ikut terhitung di selisihnya.
+    found = {
+        row.id: row
+        for row in db.scalars(select(Ingredient).where(Ingredient.id.in_(ids), Ingredient.outlet_id == outlet_id).execution_options(populate_existing=True)).all()
+    }
+    if len(found) != len(ids):
+        raise DomainError(messages.INGREDIENTS_NOT_FOUND, status=NOT_FOUND)
 
-    count = IngredientCount(outlet_id=outlet_id, period_start=start, period_end=end, note=(note or "").strip() or None, user_id=user.id, source=source)
+    end = today()
+    since = last_count_at(db, outlet_id)
+    start = local_date(since) if since else first_movement_days(db, [outlet_id]).get(outlet_id, end)
+    count = IngredientCount(outlet_id=outlet_id, period_start=min(start, end), period_end=end, note=(note or "").strip() or None, user_id=user.id, source=source)
     db.add(count)
     # The lines and the adjustment cards both point at the count, and without a flush the order of the inserts is not guaranteed.
     db.flush()
 
     for line in lines:
+        ingredient = found[line.ingredient_id]
+        book = decimal_of(ingredient.balance)
         db.add(
             IngredientCountLine(
                 count_id=count.id,
-                ingredient_id=line.ingredient_id,
-                ingredient_name=line.name,
-                unit_id=units.get(line.ingredient_id),
-                book_balance=line.book_balance,
+                ingredient_id=ingredient.id,
+                ingredient_name=ingredient.name,
+                unit_id=ingredient.unit_id,
+                book_balance=book,
                 counted=line.counted,
-                value=line.unit_price,
-                shrink_tolerance=line.shrink_tolerance,
+                value=decimal_of(ingredient.unit_price),
+                shrink_tolerance=decimal_of(ingredient.shrink_tolerance),
             )
         )
-    _reset_to_zero(db, user, outlet_id, end, count, RESET_LABEL.format(start=start, end=end))
+        if line.counted == book:
+            continue
+        db.add(
+            IngredientCard(
+                outlet_id=outlet_id,
+                ingredient_id=ingredient.id,
+                ingredient_name=ingredient.name,
+                kind=INGREDIENT_ADJUSTMENT,
+                qty=line.counted - book,
+                count_id=count.id,
+                user_id=user.id,
+            )
+        )
     count_requests.settle(db, user, outlet_id, count.id)
     count_drafts.discard(db, outlet_id)
     db.commit()
@@ -252,30 +247,3 @@ def record(db: Session, user: User, outlet_id: str, start: date, end: date, note
 def ingredient_total(db: Session, outlet_id: str) -> int:
     """How many active ingredients the branch has: what the confirmation says will start the next period at 0."""
     return db.scalar(select(func.count()).select_from(Ingredient).where(Ingredient.outlet_id == outlet_id, Ingredient.is_active.is_(True))) or 0
-
-
-def _reset_to_zero(db: Session, user: User, outlet_id: str, end: date, count: IngredientCount, note: str) -> None:
-    """The balance at the end of the period, read under a lock on every ingredient row, is taken back to 0 by one card stamped a second before the period ends.
-
-    The card carries the count, so the closed period's own report leaves it out and cancelling the count removes it.
-    """
-    names = dict(db.execute(select(Ingredient.id, Ingredient.name).where(Ingredient.outlet_id == outlet_id)).all())
-    stock_balances.hold(db, names.keys())
-    balances = stock_balances.balances_before(db, outlet_id, end + timedelta(days=1))
-    stamp = range_end(end) - timedelta(seconds=1)
-    for ingredient_id, balance in balances.items():
-        if balance == 0:
-            continue
-        db.add(
-            IngredientCard(
-                outlet_id=outlet_id,
-                ingredient_id=ingredient_id,
-                ingredient_name=names[ingredient_id],
-                kind=INGREDIENT_ADJUSTMENT,
-                qty=-balance,
-                count_id=count.id,
-                user_id=user.id,
-                note=note,
-                created_at=stamp,
-            )
-        )

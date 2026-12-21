@@ -1,45 +1,19 @@
-"""Menutup periode: hitungan fisik disimpan, lalu stok seluruh bahan cabang kembali 0."""
-from datetime import date
-from decimal import Decimal
-
+"""Opname: hitungan fisik disimpan dan stok bahan yang dihitung disamakan dengannya; koreksi dan pembatalan opname yang sudah tersimpan."""
 from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
+from app.core import stock_balances
 from app.core.ingredients import counts
-from app.core.ingredients import openings
-from app.core.ingredients.counts import BookedLine
-from app.models.ingredient import IngredientCard, IngredientCount, IngredientCountChange
-from app.models.outlet import Outlet
+from app.core.ingredients.counts import CountedLine
+from app.models.ingredient import INGREDIENT_ADJUSTMENT, IngredientCard, IngredientCount, IngredientCountChange, IngredientCountLine
 from app.models.user import User
 from web.management.ingredient_counts import messages, repository
-from web.management.ingredient_counts.constants import NOT_FOUND
+from web.management.ingredient_counts.constants import CONFLICT, NOT_FOUND
 from web.management.ingredient_counts.domain import CountDraft, CountLine
-from web.management.reports.inventory.ingredient_stock import service as stock
 
 
 def close(db: Session, user: User, outlet_id: str, draft: CountDraft) -> IngredientCount:
-    """The web sheet reads the books from the period's stock report; recording is the shared door's."""
-    counts.ensure_closable(db, outlet_id, draft.start, draft.end)
-    report = stock.stock_report(db, outlet_id, draft.start, draft.end)
-    system = {row.ingredient_id: row for row in report.rows}
-    lines = []
-    for line in draft.lines:
-        row = system.get(line.ingredient_id)
-        if row is None:
-            raise DomainError(messages.INGREDIENT_UNKNOWN, status=NOT_FOUND)
-        lines.append(BookedLine(row.ingredient_id, row.name, row.closing_stock, line.counted, row.unit_price, row.shrink_tolerance))
-    return counts.record(db, user, outlet_id, draft.start, draft.end, draft.note, lines)
-
-
-def set_opening(db: Session, user: User, outlet_id: str, ingredient_id: str, opening: Decimal, from_date: date) -> IngredientCard | None:
-    """Stok awal dari web memakai pintu yang sama dengan tablet; bahan yang sudah sama tetap dicatat sebagai terisi."""
-    if repository.find_ingredient(db, ingredient_id, outlet_id) is None:
-        raise DomainError(messages.OPENING_FOR_INGREDIENT_UNKNOWN, status=NOT_FOUND)
-    # Stok awal hanya dikenali di batas periode berjalan, sama dengan tablet; tanggal lain tercatat sebagai penyesuaian di tengah periode.
-    start = openings.running_start(db, outlet_id)
-    if from_date != start:
-        raise DomainError(messages.OPENING_OUTSIDE_RUNNING_PERIOD.format(start=start), field="from_date")
-    return openings.write(db, user, outlet_id, ingredient_id, opening, from_date)
+    return counts.record(db, user, outlet_id, draft.note, [CountedLine(line.ingredient_id, line.counted) for line in draft.lines])
 
 
 def get(db: Session, outlet_id: str | None, count_id: str) -> IngredientCount:
@@ -71,40 +45,56 @@ def _change(count: IngredientCount, user: User, ingredient_id: str, name: str, a
     )
 
 
+def _editable(db: Session, count: IngredientCount) -> None:
+    """Hanya opname terakhir cabang yang boleh diubah atau dibatalkan, karena opname sesudahnya sudah menyamakan stok dengan hitungan fisik baru."""
+    # Kunci cabang diambil dulu supaya opname baru tidak tersimpan di antara pemeriksaan dan perubahan.
+    counts.lock_branch(db, count.outlet_id)
+    if not repository.is_latest(db, count):
+        raise DomainError(messages.NOT_LATEST, status=CONFLICT)
+
+
 def set_lines(db: Session, user: User, outlet_id: str | None, count_id: str, lines: list[CountLine]) -> IngredientCount:
-    """Mengoreksi jumlah real bahan yang dihitung saat periode ditutup; bahan yang tidak dihitung tidak bisa ditambahkan, dan stok tidak disentuh."""
+    """Mengoreksi jumlah fisik bahan yang dihitung; kartu penyesuaian opname ikut dikoreksi sehingga stok bahan mengikuti angka baru."""
     count = _locked(db, outlet_id, count_id)
+    _editable(db, count)
+    if repository.has_reset_cards(db, count.id):
+        raise DomainError(messages.LEGACY_COUNT, status=CONFLICT)
     ids = [line.ingredient_id for line in lines]
     if len(set(ids)) != len(ids):
         raise DomainError(messages.DUPLICATE_INGREDIENT)
     existing = repository.lines_of(db, count.id, ids)
     if len(existing) != len(ids):
         raise DomainError(messages.NOT_COUNTED)
+    stock_balances.hold(db, ids)
+    cards = repository.adjustment_cards(db, count.id, ids)
     for line in lines:
         current = existing[line.ingredient_id]
         if current.counted == line.counted:
             continue
         db.add(_change(count, user, current.ingredient_id, current.ingredient_name, "set", current.counted, line.counted))
         current.counted = line.counted
+        _adjust(db, user, count, current, cards.get(line.ingredient_id))
     db.commit()
     return count
 
 
-def part_of(db: Session, outlet_id: str | None, count_id: str, start: date) -> counts.OpenPiece:
-    """Bagian waktu yang ikut tertutup oleh opname ini sebagai stok awalnya; selain itu ditolak supaya halaman tidak pernah menampilkan rentang karangan."""
-    count = get(db, outlet_id, count_id)
-    outlet = db.get(Outlet, count.outlet_id)
-    pieces = counts.absorbed_pieces(db, [outlet]).get(count.outlet_id, []) if outlet else []
-    earlier = [row.period_end for row in repository.counts_before(db, count.outlet_id, count.period_start)]
-    floor = max(earlier) if earlier else None
-    for piece in pieces:
-        if piece.start == start and piece.end is not None and piece.end < count.period_start and (floor is None or piece.start > floor):
-            return piece
-    raise DomainError(messages.PART_NOT_FOUND, status=NOT_FOUND)
+def _adjust(db: Session, user: User, count: IngredientCount, line: IngredientCountLine, card: IngredientCard | None) -> None:
+    """Kartu penyesuaian disamakan dengan selisih baru; trigger saldo memindahkan stok sebesar perubahannya."""
+    difference = line.counted - line.book_balance
+    if card is None and difference != 0:
+        db.add(IngredientCard(outlet_id=count.outlet_id, ingredient_id=line.ingredient_id, ingredient_name=line.ingredient_name, kind=INGREDIENT_ADJUSTMENT, qty=difference, count_id=count.id, user_id=user.id))
+        return
+    if card is None:
+        return
+    if difference == 0:
+        db.delete(card)
+        return
+    card.qty = difference
 
 
 def cancel(db: Session, outlet_id: str | None, count_id: str) -> None:
-    """Undoes a closing: the balances go back and the period can be closed again with a corrected count."""
-    count = get(db, outlet_id, count_id)
+    """Membatalkan opname: kartu penyesuaiannya dibuang sehingga stok kembali seperti sebelum opname disimpan."""
+    count = _locked(db, outlet_id, count_id)
+    _editable(db, count)
     repository.delete_count(db, count)
     db.commit()

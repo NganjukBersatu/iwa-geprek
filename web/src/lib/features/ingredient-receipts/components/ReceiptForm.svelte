@@ -75,7 +75,7 @@
 		() => ({
 			outlet_id: termText.branch,
 			ingredient_id: termText.ingredient,
-			...Object.fromEntries(lines.flatMap((line) => [[`qty${line.key}`, termText.quantity], [`price${line.key}`, text.unitPrice]])),
+			...Object.fromEntries(lines.flatMap((line) => [[`qty${line.key}`, text.stockIn], [`price${line.key}`, text.unitPrice]])),
 			note: termText.note
 		}),
 		() => fieldErrors
@@ -177,7 +177,7 @@
 				<div class="grid gap-2 tablet:grid-cols-2">
 					<TextField label={text.supplier} bind:value={line.supplier} suggestions={suppliers} maxlength={100} autocomplete="off" hint={text.supplierHint} />
 					<TextField label={text.purchaseDate} type="date" max={todayIso()} bind:value={line.date} />
-					<TextField label={unit ? format(controlText.quantityWithUnitBrackets, { unit }) : termText.quantity} inputmode="decimal" bind:value={line.qty} required error={errors.get(`qty${line.key}`)} />
+					<TextField label={unit ? format(text.stockInWithUnit, { unit }) : text.stockIn} inputmode="decimal" bind:value={line.qty} required error={errors.get(`qty${line.key}`)} />
 					<TextField
 						label={unit ? format(text.unitPriceWithUnit, { unit }) : text.unitPrice}
 						inputmode="decimal"

@@ -73,8 +73,8 @@
 		{/if}
 		<div class="flex flex-col gap-4 tablet:gap-6">
 			<Card flush>
-				<div class="flex flex-col gap-3 bg-brand-soft p-4">
-					<span class="text-xs font-medium text-brand-deep">{paymentMethodText.image}</span>
+				<div class="flex flex-col items-center gap-3 p-4">
+					<span class="self-start text-xs font-medium text-brand-deep">{paymentMethodText.image}</span>
 					<div class="flex aspect-4/3 w-full max-w-80 items-center justify-center overflow-hidden rounded-lg bg-brand-tint">
 						{#if method.image_url}
 							<img src={method.image_url} alt={format(paymentMethodText.imageOf, { name: method.label })} class="size-full object-contain" />

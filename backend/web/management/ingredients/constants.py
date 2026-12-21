@@ -2,16 +2,21 @@ from decimal import Decimal
 
 PERMISSION_VIEW = "stok.lihat"
 PERMISSION_MANAGE = "bahan.kelola"
+PERMISSION_ADJUST_STOCK = "stok.penyesuaian"
 
 CATEGORY_KIND = "bahan"
 PHOTO_FOLDER = "bahan"
 DORMANT_AFTER_DAYS = 30
 UNIT_PRICE_PLACES = Decimal("0.0001")
 MAX_NAME_LENGTH = 255
+MAX_STOCK_NOTE_LENGTH = 255
 MAX_SEARCH_LENGTH = 100
 DEFAULT_PAGE_SIZE = 20
 MAX_PAGE_SIZE = 100
 MAX_SHRINK_PERCENT = 100
+# Sama dengan check_ingredients_usage_spike_limit_range di migrasi m3h5j7l9g12c.
+MIN_SPIKE_PERCENT = 1
+MAX_SPIKE_PERCENT = 1000
 NOT_FOUND = 404
 CONFLICT = 409
 FORBIDDEN = 403

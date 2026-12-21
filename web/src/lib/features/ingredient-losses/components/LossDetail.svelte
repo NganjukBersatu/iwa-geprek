@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { movementValue } from '../columns';
+	import { movementValue, relatedLossColumns } from '../columns';
+	import RelatedMovements from '../../ingredients/components/RelatedMovements.svelte';
+	import CardChanges from '../../ingredients/components/CardChanges.svelte';
+	import { changeColumns } from '../../ingredients/card-changes';
+	import { ingredientText } from '$lib/text/ingredients';
 	import { termText } from '$lib/text/terms';
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api';
@@ -11,11 +15,11 @@
 	import { EMPTY_VALUE, formatNumber } from '$lib/format/currency';
 	import { formatDateTime } from '$lib/format/datetime';
 	import { STOCK_TABLES } from '$lib/live/tables';
-	import { PAGES } from '$lib/nav/pages';
+	import { PAGES, lossPath, usagePath } from '$lib/nav/pages';
 	import { recordText } from '$lib/text/record-detail';
 	import RecordDetailView from '../../record-detail/components/RecordDetailView.svelte';
 	import { RecordDetailState } from '../../record-detail/record-detail.svelte';
-	import { USE_CARD, WASTE } from '../kinds';
+	import { USE, USE_CARD, WASTE } from '../kinds';
 	import LossForm from './LossForm.svelte';
 	import { ingredientLossText } from '$lib/text/ingredient-losses';
 	import { format } from '$lib/text/format';
@@ -41,6 +45,8 @@
 	const quantity = (movement: IngredientMovement) => `${formatNumber(Math.abs(Number(movement.qty)))} ${movement.unit}`;
 	const kindLabel = (movement: IngredientMovement) =>
 		movement.kind === WASTE ? ingredientLossText.damagedIngredients : movement.kind === USE_CARD ? ingredientLossText.usedIngredients : ingredientLossText.rndIngredients;
+	// Pemakaian manual tersimpan sebagai kartu keluar, tetapi disaring dengan nilai "use".
+	const relatedKind = (movement: IngredientMovement) => (movement.kind === USE_CARD ? USE : movement.kind);
 	const hasCause = (movement: IngredientMovement) => movement.kind === WASTE || movement.kind === USE_CARD;
 </script>
 
@@ -58,8 +64,8 @@
 	{#snippet body(movement)}
 		<div class="flex flex-col gap-4 tablet:gap-6">
 			<Card flush>
-				<div class="flex flex-col gap-3 bg-brand-soft p-4">
-					<span class="text-xs font-medium text-brand-deep">{ingredientLossText.proofPhoto}</span>
+				<div class="flex flex-col items-center gap-3 p-4">
+					<span class="self-start text-xs font-medium text-brand-deep">{ingredientLossText.proofPhoto}</span>
 					<div class="flex aspect-4/3 w-full max-w-80 items-center justify-center overflow-hidden rounded-lg bg-brand-tint">
 						{#if movement.proof_url}
 							<a href={movement.proof_url} target="_blank" rel="noopener" class="size-full" aria-label={format(ingredientLossText.openProofPhoto, { name: movement.ingredient_name })}>
@@ -105,6 +111,26 @@
 					<p class="whitespace-pre-line {movement.note ? 'text-slate-700' : 'text-slate-500'}">{movement.note ?? (hasCause(movement) ? termText.noNote : termText.noRemark)}</p>
 				</section>
 			</Card>
+			<RelatedMovements
+				{movement}
+				kind={relatedKind(movement)}
+				columns={relatedLossColumns(relatedKind(movement))}
+				trailing="pencatat"
+				title={format(movement.kind === WASTE ? ingredientLossText.relatedDamagedTitle : movement.kind === USE_CARD ? ingredientLossText.relatedUsageTitle : ingredientLossText.relatedTrialTitle, { name: movement.ingredient_name })}
+				description={ingredientLossText.relatedDescription}
+				empty={ingredientLossText.relatedEmpty}
+				failed={ingredientLossText.relatedFailed}
+				path={usage ? usagePath : lossPath}
+			/>
+			<CardChanges
+				filter={{ card_id: movement.id }}
+				columns={changeColumns}
+				title={ingredientText.changesTitle}
+				description={ingredientText.changesDescription}
+				empty={ingredientText.changesEmpty}
+				failed={ingredientText.changesFailed}
+				reload={movement}
+			/>
 		</div>
 	{/snippet}
 	{#snippet form(props)}

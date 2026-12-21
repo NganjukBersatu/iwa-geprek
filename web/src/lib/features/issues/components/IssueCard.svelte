@@ -7,14 +7,12 @@
 	import { tones, type Tone } from '$lib/components/card/tone';
 	import Pager from '$lib/components/pager/Pager.svelte';
 	import { pageSize } from '$lib/components/pager/size.svelte';
-	import type { Snippet } from 'svelte';
 	import { PREVIEW_ROWS, type IssueGroup } from '../issues.svelte';
 	import { issueText } from '$lib/text/issues';
 	import { format } from '$lib/text/format';
 
 	type Row = IssueGroup['rows'][number];
-	// action: tombol perbaikan langsung di samping baris, untuk jenis temuan yang bisa dibereskan tanpa pindah halaman.
-	let { group, tone, onpage, onexpand, action }: { group: IssueGroup; tone: Tone; onpage: (page: number) => void; onexpand: () => void; action?: Snippet<[Row]> } = $props();
+	let { group, tone, onpage, onexpand }: { group: IssueGroup; tone: Tone; onpage: (page: number) => void; onexpand: () => void } = $props();
 
 	const ROW = 'flex items-center justify-between gap-3 px-4 py-3 text-sm tablet:px-5';
 </script>
@@ -36,9 +34,6 @@
 					</a>
 				{:else}
 					<div class="{ROW} min-w-0 flex-1">{@render content(row)}</div>
-				{/if}
-				{#if action}
-					<div class="shrink-0 pr-4 tablet:pr-5">{@render action(row)}</div>
 				{/if}
 			</li>
 		{/each}

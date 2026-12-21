@@ -19,6 +19,7 @@ from app.core.sorting import Sort
 from app.core.http import public_base_url
 from app.models.user import User
 from web.management.ingredient_movements import repository, service
+from web.management.ingredient_movements.messages import CHANGES_NEED_SUBJECT
 from web.management.ingredient_movements.constants import (
     DEFAULT_PAGE_SIZE,
     MAX_PAGE_SIZE,
@@ -30,9 +31,11 @@ from web.management.ingredient_movements.constants import (
     PERMISSION_VIEW,
     PROOF_GATE,
 )
-from web.management.ingredient_movements.mappers import movement_out
+from web.management.ingredient_movements.mappers import change_out, movement_out
 from web.management.ingredient_movements.schemas import (
     AdjustmentIn,
+    CardChangePageOut,
+    ChangeAction,
     CauseOut,
     DailyUseIn,
     DailyUseStateOut,
@@ -108,6 +111,24 @@ def list_movements(
         if term:
             return build()
         return cache.read("web.ingredient-movements", (kind, first, last, outlet_id, sort, page, size, base_url, ingredient_id), build, PAGE, cache.LIST_SECONDS)
+
+
+@router.get("/changes", response_model=CardChangePageOut)
+def list_changes(
+    card_id: str | None = Query(None, max_length=64, description="Changes of one record"),
+    ingredient_id: str | None = Query(None, max_length=64, description="Changes of every record of one ingredient"),
+    action: ChangeAction | None = Query(None),
+    page: int = Query(1, ge=1),
+    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+    outlet_id: str | None = Depends(readable_outlet_id),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission(PERMISSION_VIEW)),
+):
+    """Jejak tidak pernah di-cache, supaya perubahan yang baru terjadi langsung terlihat."""
+    if not card_id and not ingredient_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=CHANGES_NEED_SUBJECT)
+    rows, total = repository.changes_page(db, outlet_id, card_id, ingredient_id, action, page, size)
+    return CardChangePageOut(items=[change_out(change, name, unit) for change, name, unit in rows], total=total, page=page, size=size)
 
 
 @router.get("/causes", response_model=list[CauseOut])
