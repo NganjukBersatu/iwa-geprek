@@ -42,13 +42,13 @@
 					description={format(depositText.closesDays, { days: rangesOf(deposit.days.map((share) => share.day)), branch: deposits.allBranches ? ` · ${deposit.outlet_name}` : '', photo: deposit.user_name ? ` · dicatat ${deposit.user_name}` : '', note: deposit.note ? ` · ${deposit.note}` : '' })}
 				>
 					{#snippet actions()}
-						<Button label={deposit.photo_url ? depositText.receipt : depositText.noReceipt} icon={deposit.photo_url ? 'receipt' : 'photo-plus'} variant="tertiary" small compact onclick={() => (deposits.detail = { kind: 'deposit', id: deposit.id })} />
+						<Button label={deposit.photo_url ? depositText.receipt : depositText.noReceipt} icon={deposit.photo_url ? 'receipt' : 'photo-plus'} variant="tertiary" small onclick={() => (deposits.detail = { kind: 'deposit', id: deposit.id })} />
 					{/snippet}
 				</CardHeader>
 				<DataTable sort={deposits.shareSort} columns={shares} rows={deposit.days} rowKey={(row) => row.day} onopen={(row) => (deposits.detail = { kind: 'day', id: row.day })} trailing="dialokasikan" />
 			</Card>
 		{:else}
-			<Notice text={depositText.noDepositsInRange} />
+			<Card><Notice class="px-0!" text={depositText.noDepositsInRange} /></Card>
 		{/each}
 	</div>
 {/if}

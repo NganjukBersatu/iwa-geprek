@@ -18,7 +18,7 @@
 	{#if figures.length === 0 && empty}
 		<p class="text-xs text-slate-500">{empty}</p>
 	{:else}
-		<dl class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs">
+		<dl class="grid grid-cols-[minmax(40%,1fr)_minmax(0,auto)] gap-x-3 gap-y-1.5 text-xs">
 			{#each figures as figure (figure.label)}
 				{@const ink = figure.emphasis ? INK[figure.emphasis] : ''}
 				{@const rule = figure.emphasis ? 'border-t border-slate-200 pt-1.5' : ''}
@@ -26,7 +26,7 @@
 					{figure.label}
 					{#if figure.note}<span class="block font-normal text-slate-500">{figure.note}</span>{/if}
 				</dt>
-				<dd class="{rule} text-right {ink || 'font-semibold text-slate-700'}">{figure.value}</dd>
+				<dd class="{rule} text-right wrap-break-word {ink || 'font-semibold text-slate-700'}">{figure.value}</dd>
 			{/each}
 		</dl>
 	{/if}

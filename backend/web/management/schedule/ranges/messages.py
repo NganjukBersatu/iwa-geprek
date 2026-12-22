@@ -1,7 +1,11 @@
 """Every sentence shown to the admin scheduling one person over a date range, in one place."""
 
 NO_DAYS = "Pilih minimal satu hari untuk dijadwalkan"
-DATE_REPEATED = "Tanggal yang sama dikirim lebih dari sekali"
+SHIFT_REPEATED = "Shift yang sama dipilih lebih dari sekali pada satu hari. Pilih shift yang berbeda."
+CODE_REQUIRED = "Pilih kode shift untuk setiap hari yang dijadwalkan."
+EMPTY_WITH_SHIFT = "Satu hari tidak bisa dikosongkan sekaligus diisi shift. Pilih salah satu."
+DAY_OFF_WITH_SHIFT = "Libur tidak bisa digabung dengan shift lain pada hari yang sama."
+OVERLAP = "Jam shift {code} pada {date} bertabrakan dengan shift {other}. Pilih shift yang jamnya tidak bertabrakan."
 OTHER_BRANCH = "Karyawan ini ditempatkan di cabang lain."
 NO_BRANCH = "'{username}' belum ditempatkan di cabang mana pun."
 CODE_NOT_IN_BRANCH = "Kode shift tidak ditemukan di cabang karyawan ini"

@@ -8,6 +8,7 @@ import { branchList } from '$lib/stores/branch';
 import { ListSort, sortKeys } from '$lib/components/table/list-sort.svelte';
 import { attendanceColumns } from './columns';
 import { STATUS_LABELS } from './labels';
+import { RANGE_FILTER } from './params';
 import { termText } from '$lib/text/terms';
 import { attendanceListText } from '$lib/text/attendance-list';
 
@@ -25,12 +26,12 @@ export type MapView = { record: AttendanceRecord; side: 'in' | 'out' };
 const YES = 'yes';
 
 export class AttendanceListState extends ManageState<AttendanceRecord> {
-	override readonly tables = ['attendance_records', 'schedules'];
+	override readonly tables = ['attendance_records', 'schedules', 'leave_requests'];
 	readonly sort = new ListSort('absensi', sortKeys(attendanceColumns), () => void this.queryChanged());
 
 	readonly filters = new Filters([
 		{ kind: 'select', key: 'cabang', label: termText.branch, options: [] },
-		{ kind: 'date', key: 'rentang', label: termText.range, presets: reportPresets, reach: 'past' },
+		{ kind: 'date', key: RANGE_FILTER, label: termText.range, presets: reportPresets, reach: 'past' },
 		{ kind: 'select', key: 'status_absen', label: termText.status, options: Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })) },
 		{ kind: 'select', key: 'foto', label: termText.photo, options: [{ value: YES, label: attendanceListText.hasPhoto }, { value: 'no', label: attendanceListText.noPhoto }] },
 		{ kind: 'select', key: 'jadwal', label: termText.schedule, options: [{ value: YES, label: attendanceListText.offSchedule }, { value: 'no', label: attendanceListText.onSchedule }] }
@@ -42,7 +43,7 @@ export class AttendanceListState extends ManageState<AttendanceRecord> {
 			search: this.search || null,
 			branch: this.filters.get('cabang'),
 			status: this.filters.get('status_absen'),
-			range: this.filters.range('rentang'),
+			range: this.filters.range(RANGE_FILTER),
 			photo: this.filters.get('foto'),
 			schedule: this.filters.get('jadwal')
 		};

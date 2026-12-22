@@ -13,12 +13,10 @@ class ShiftCodeDraft:
     color: str | None
     is_day_off: bool
     sort_order: int
-    crosses_midnight: bool = False
 
 
 @dataclass(frozen=True)
 class ShiftCodeChanges:
-    """Only the fields that were sent, keyed by attribute name; [crosses_midnight] is the admin's statement about the clocks and is not stored."""
+    """Only the fields that were sent, keyed by attribute name."""
 
     values: dict
-    crosses_midnight: bool | None = None

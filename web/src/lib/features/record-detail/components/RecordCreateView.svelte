@@ -1,10 +1,11 @@
 <script lang="ts" generics="T, U, C">
 	import { goto } from '$app/navigation';
 	import { onMount, type Snippet } from 'svelte';
-	import Button from '$lib/components/button/Button.svelte';
-	import Banner from '$lib/components/card/Banner.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
 	import type { Page } from '$lib/nav/pages';
+	import { controlText } from '$lib/text/controls';
+	import { format } from '$lib/text/format';
 	import type { RecordCreateState } from '../record-create.svelte';
 
 	/** What a new-record form is handed: the same shape as an edit form, with no record yet. */
@@ -30,12 +31,7 @@
 </script>
 
 {#if create.error}
-	<Banner tone="danger" icon="alert-triangle" title={text.loadFailed}>
-		{create.error}
-		{#snippet action()}
-			<Button label={text.retry} onclick={() => void create.load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={text.loadFailed} error={create.error} back={{ label: format(controlText.backTo, { page: back.label }), href: back.path }} onretry={() => void create.load()} />
 {:else if create.loading}
 	<Notice loading text={text.loading} />
 {:else}

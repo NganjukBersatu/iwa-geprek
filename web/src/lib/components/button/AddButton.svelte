@@ -21,7 +21,6 @@
 	{label}
 	icon="plus"
 	variant="primary"
-	compact
 	{disabled}
 	{hint}
 	items={[

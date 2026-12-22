@@ -72,7 +72,7 @@
 		<DataTable sort={promotions.sort} columns={promoColumns} rows={promotions.items} rowKey={(row) => row.id} loading={promotions.loading} selection={promotions.selection} trailing="potongan" onopen={(row) => void goto(promoPath(row.id))}>
 			{#snippet first(row)}
 				{@const shown = status(row.status)}
-				<span class="inline-flex items-center gap-2">
+				<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 					<span>{row.name}</span>
 					<Badge tone={shown.tone}>{shown.label}</Badge>
 				</span>
@@ -87,7 +87,7 @@
 <Card flush>
 	<CardHeader divided title={promotionText.announcementsTitle} description={promotionText.announcementsDescription}>
 		{#snippet actions()}
-			<Button label={promotionText.addAnnouncement} icon="plus" variant="primary" compact onclick={() => void goto(announcementNewPath())} />
+			<Button label={promotionText.addAnnouncement} icon="plus" variant="primary" onclick={() => void goto(announcementNewPath())} />
 		{/snippet}
 	</CardHeader>
 	{#if promotions.announcementTotal === 0}
@@ -96,7 +96,7 @@
 		<DataTable sort={promotions.announcementSort} columns={announcementColumns} rows={promotions.announcements} rowKey={(row) => row.id} selection={promotions.announcementSelection} onopen={(row) => void goto(announcementPath(row.id))}>
 			{#snippet first(row)}
 				{@const shown = status(row.status)}
-				<span class="inline-flex items-center gap-2">
+				<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 					<span>{row.title}</span>
 					<Badge tone={shown.tone}>{shown.label}</Badge>
 					{#if row.image_url}<i class="ti ti-photo text-slate-500" aria-label={promotionText.withImage}></i>{/if}

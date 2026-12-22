@@ -54,7 +54,7 @@
 	}
 </script>
 
-<Modal {open} {title} size="sm" {busy} onclose={oncancel}>
+<Modal {open} {title} size="sm" compact {busy} onclose={oncancel}>
 	<div class="text-control leading-5 text-brand-muted">{@render children()}</div>
 	{#if typeToConfirm !== undefined}
 		<div class="mt-3">

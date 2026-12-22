@@ -28,9 +28,9 @@
 	};
 </script>
 
-<div class="rounded-lg border p-4 {surface[tone]}">
+<div class="rounded-lg border p-4 max-tablet:grid max-tablet:grid-cols-[minmax(0,1fr)_auto] max-tablet:items-center max-tablet:gap-x-3 max-tablet:px-3.5 max-tablet:py-2.5 {surface[tone]}">
 	<p class="text-xs font-semibold {tones[tone].ink}">{label}</p>
-	<p class="mt-1 text-xl font-semibold {negative ? 'text-danger-700' : 'text-slate-800'}"><NumberTicker text={value} /></p>
+	<p class="mt-1 text-xl font-semibold max-tablet:col-start-2 max-tablet:row-span-2 max-tablet:row-start-1 max-tablet:mt-0 max-tablet:text-lg {negative ? 'text-danger-700' : 'text-slate-800'}"><NumberTicker text={value} /></p>
 	{#if note}
 		<p class="text-xs text-slate-500">{note}</p>
 	{/if}

@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.attendance import Attendance
+from app.models.leave_request import LeaveRequest, LeaveStatus
 from app.models.schedule import Schedule
 from app.models.shift_code import ShiftCode
 
@@ -24,6 +25,21 @@ def schedules_between(db: Session, user_ids: list[str], first: date, last: date)
     return list(
         db.scalars(
             select(Schedule).where(Schedule.user_id.in_(user_ids), Schedule.date >= first, Schedule.date <= last)
+        ).all()
+    )
+
+
+def approved_leaves(db: Session, user_ids: list[str], first: date, last: date) -> list[LeaveRequest]:
+    return list(
+        db.scalars(
+            select(LeaveRequest)
+            .where(
+                LeaveRequest.user_id.in_(user_ids),
+                LeaveRequest.status == LeaveStatus.APPROVED,
+                LeaveRequest.start_date <= last,
+                LeaveRequest.end_date >= first,
+            )
+            .order_by(LeaveRequest.created_at)
         ).all()
     )
 

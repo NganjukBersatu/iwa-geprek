@@ -275,7 +275,7 @@
 							<div class="flex flex-wrap items-center gap-2">
 								<span class="text-xs text-slate-500">{expenseText.maybeIngredient}</span>
 								{#each row.suggestions as suggestion (suggestion.id)}
-									<Button label={suggestion.name} variant="tertiary" small compact onclick={() => pick(row, suggestion.id)} />
+									<Button label={suggestion.name} variant="tertiary" small onclick={() => pick(row, suggestion.id)} />
 								{/each}
 							</div>
 						{/if}
@@ -293,7 +293,7 @@
 			</ul>
 			{#if !current}
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<Button label={expenseText.addItem} icon="plus" variant="tertiary" small compact onclick={() => (rows = [...rows, emptyRow()])} />
+					<Button label={expenseText.addItem} icon="plus" variant="tertiary" small onclick={() => (rows = [...rows, emptyRow()])} />
 					<p class="text-sm font-semibold text-slate-800">{format(expenseText.totalWithPeriod, { period: formatRupiah(rowsTotal) })}</p>
 				</div>
 				{#if printedTotal !== null && printedTotal !== rowsTotal}
@@ -315,7 +315,7 @@
 			/>
 		</div>
 		{#if !current}
-			<SessionPicker bind:value={session} start={startSession} {outletId} onpick={(choice) => (target = choice)} noneLabel="Tanpa sesi (hanya dana lain)" hint={expenseText.sessionRequiredNote} />
+			<SessionPicker bind:value={session} start={startSession} {outletId} onpick={(choice) => (target = choice)} noneLabel={expenseText.noSession} hint={expenseText.sessionRequiredNote} />
 		{/if}
 	</FormSection>
 	<FormSection icon="receipt" title={expenseText.proof} description={expenseText.proofDescription}>

@@ -15,7 +15,7 @@ router = APIRouter(prefix="/schedule/ranges", tags=["v2-schedule"])
 
 
 def _draft(body: RangeIn) -> RangeDraft:
-    return RangeDraft(body.user_id, body.role_id, tuple(DayDraft(day.date, day.shift_code_id) for day in body.days))
+    return RangeDraft(body.user_id, body.role_id, tuple(DayDraft(day.date, day.shift_code_id) for day in body.days), body.mode)
 
 
 @router.post("/check", response_model=list[OccupiedDayOut])
@@ -24,7 +24,7 @@ def check_range(
     db: Session = Depends(get_db),
     user: User = Depends(require_permission(PERMISSION_MANAGE)),
 ):
-    """Changes nothing: the days that already hold another schedule or day off, shown before they are replaced."""
+    """Changes nothing: the days where a shift or day off has to go first, shown before anything is replaced."""
     return [occupied_day_out(day) for day in service.occupied_days(db, user.locked_outlet_id, _draft(body))]
 
 

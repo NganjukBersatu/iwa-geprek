@@ -231,7 +231,7 @@
 		<PhotoField label={ingredientText.photo} variant="chooser" current={current?.photo_url ?? null} alt={current?.name ?? ''} bind:file={photo} disabled={busy}>
 			{#snippet actions()}
 				{#if current?.photo_url && !photo}
-					<Button label={ingredientText.discardPhoto} icon="trash" variant="dangerSoft" small compact disabled={busy} onclick={onremovephoto} />
+					<Button label={ingredientText.discardPhoto} icon="trash" variant="dangerSoft" small disabled={busy} onclick={onremovephoto} />
 				{/if}
 			{/snippet}
 		</PhotoField>

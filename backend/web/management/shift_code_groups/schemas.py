@@ -15,7 +15,6 @@ class CodeGroupCreateIn(BaseModel):
     color: str | None = Field(None, pattern=COLOR_PATTERN)
     is_day_off: bool = False
     sort_order: int = 0
-    crosses_midnight: bool = Field(False, description="The admin's statement that the end clock falls on the next day; required when the end is earlier than the start")
     outlet_ids: list[str] = Field(description="Branches that use this code; an account bound to one branch gets that branch whatever it sends")
 
 
@@ -31,7 +30,6 @@ class CodeGroupUpdateIn(BaseModel):
     color: str | None = Field(None, pattern=COLOR_PATTERN)
     is_day_off: bool | None = None
     sort_order: int | None = None
-    crosses_midnight: bool | None = Field(None, description="Required as true when the new clocks put the end earlier than the start")
     outlet_ids: list[str] | None = None
 
 
@@ -52,6 +50,6 @@ class CodeGroupOut(BaseModel):
     is_day_off: bool
     sort_order: int
     crosses_midnight: bool = Field(description="The end clock falls on the next day")
-    clock_problem: Literal["same_clock", "too_long"] | None = Field(description="A saved code whose hours are not reasonable and need a look")
+    clock_problem: Literal["same_clock"] | None = Field(description="A saved code whose hours are not reasonable and need a look")
     branches: list[ShiftCodeGroupBranchOut]
     assignments: int = Field(description="Schedule entries that use the code now, which lose it if the code is deleted")

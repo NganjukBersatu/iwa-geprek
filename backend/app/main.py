@@ -17,6 +17,7 @@ from app.core.devices.layout_marker import DeviceLayoutMarker
 from app.core.client_version import ClientVersionGate
 from app.core import brand
 from app.core.orders import open_bills_visibility
+from app.employee.schedule.regular import filler as regular_shift_filler
 from app.core.error_answers import framework_refusal, unexpected_failure, validation_failed
 from app.core.errors import DomainError, error_content
 from app.core.stored_files import router as stored_files_router
@@ -45,7 +46,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     stock_balances.watch_card_writes()
     live.start_relay(settings.redis_url)
     cache.start(RedisStore(settings.redis_url) if settings.redis_url else None, Base.metadata.tables, settings.railway_deployment_id)
+    regular_shift_filler.start()
     yield
+    regular_shift_filler.stop()
 
 
 # The API documentation lists every route, so it is served only when ENABLE_API_DOCS is set (development).

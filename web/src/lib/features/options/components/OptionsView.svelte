@@ -23,7 +23,7 @@
 	<Card flush>
 		<CardHeader divided title={optionText.variantGroups} description={optionText.variantGroupsDescription}>
 			{#snippet actions()}
-				<Button label={optionText.addGroup} icon="plus" variant="primary" compact onclick={() => void goto(variantGroupNewPath())} />
+				<Button label={optionText.addGroup} icon="plus" variant="primary" onclick={() => void goto(variantGroupNewPath())} />
 			{/snippet}
 		</CardHeader>
 		{#if options.items.length === 0}
@@ -31,7 +31,7 @@
 		{:else}
 			<DataTable sort={options.sort} columns={groupColumns} rows={options.items} rowKey={(row) => row.id} loading={options.loading} selection={options.selection} onopen={(row) => void goto(variantGroupPath(row.id))}>
 				{#snippet first(row)}
-					<span class="inline-flex items-center gap-2">
+					<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 						<span>{row.name}</span>
 						{#if row.required}<Badge tone="info">{optionText.required}</Badge>{/if}
 						{#if !row.is_active}<Badge tone="neutral">{termText.inactive}</Badge>{/if}
@@ -46,7 +46,7 @@
 	<Card flush>
 		<CardHeader divided title={termText.extra} description={optionText.extrasDescription}>
 			{#snippet actions()}
-				<Button label={optionText.addExtra} icon="plus" variant="primary" compact onclick={() => void goto(extraNewPath())} />
+				<Button label={optionText.addExtra} icon="plus" variant="primary" onclick={() => void goto(extraNewPath())} />
 			{/snippet}
 		</CardHeader>
 		{#if options.extras.length === 0}
@@ -54,7 +54,7 @@
 		{:else}
 			<DataTable sort={options.extraSort} columns={extrasColumns} rows={options.extras} rowKey={(row) => row.id} selection={options.extraSelection} trailing="harga" onopen={(row) => void goto(extraPath(row.id))}>
 				{#snippet first(row)}
-					<span class="inline-flex items-center gap-2">
+					<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 						<span>{row.name}</span>
 						{#if !row.is_active}<Badge tone="neutral">{termText.inactive}</Badge>{/if}
 						<BranchPriceBadge item={row} />

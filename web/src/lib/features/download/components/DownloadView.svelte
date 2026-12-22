@@ -100,7 +100,7 @@
 								<p class="mt-3 text-sm font-semibold text-white">{group.title}</p>
 								<ul class="mt-2 grid gap-2 text-sm text-white/90">
 									{#each group.notes as note (note.text)}
-										<li class="flex items-center gap-2"><i class="ti ti-{note.icon} text-brand-accent" aria-hidden="true"></i>{note.text}</li>
+										<li class="flex items-start gap-2"><i class="ti ti-{note.icon} mt-0.5 shrink-0 text-brand-accent" aria-hidden="true"></i>{note.text}</li>
 									{/each}
 								</ul>
 							{/each}
@@ -135,7 +135,7 @@
 							<p class="text-xs font-bold uppercase tracking-widest text-brand">{format(t.updateOfVersion, { version: IOS_RELEASE.version })}</p>
 							<ul class="mt-3 grid gap-2 text-sm text-slate-700">
 								{#each IOS_RELEASE_NOTES as note (note.text)}
-									<li class="flex items-center gap-2"><i class="ti ti-{note.icon} text-brand" aria-hidden="true"></i>{note.text}</li>
+									<li class="flex items-start gap-2"><i class="ti ti-{note.icon} mt-0.5 shrink-0 text-brand" aria-hidden="true"></i>{note.text}</li>
 								{/each}
 							</ul>
 						</div>

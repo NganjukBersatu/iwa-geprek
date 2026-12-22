@@ -1,8 +1,6 @@
 PERMISSION_VIEW = "jadwal.lihat"
 PERMISSION_MANAGE = "jadwal.kelola"
 
-# The longest range one request may read; schedules are planned by week or month.
-MAX_RANGE_DAYS = 62
 DAYS_IN_WEEK = 7
 MAX_NOTE_LENGTH = 300
 
@@ -17,3 +15,10 @@ CLOCK_IN_EARLY_MINUTES = 30
 
 # Owner rule: a self-made schedule may only use a shift code starting this many minutes before or after now.
 SELF_SCHEDULE_RANGE_MINUTES = 30
+
+# How far ahead a regular shift fills the schedule; a stalled filler has this long to be noticed before anyone runs out.
+REGULAR_FILL_DAYS = 90
+REGULAR_FILL_BATCH = 50
+# Batas teknis satu penyimpanan bertanggal, supaya satu transaksi tidak menulis jadwal bertahun-tahun.
+MAX_PLANNED_DAYS = 731
+REGULAR_ROUND_SECONDS = 3600

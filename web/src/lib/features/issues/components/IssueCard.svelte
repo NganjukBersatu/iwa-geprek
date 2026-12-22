@@ -18,7 +18,7 @@
 </script>
 
 <Card flush class="flex h-full flex-col">
-	<CardHeader divided title={group.title} description={format(issueText.rowsInPeriod, { count: group.total })} {tone}>
+	<CardHeader stacked divided title={group.title} description={format(issueText.rowsInPeriod, { count: group.total })} {tone}>
 		{#snippet actions()}
 			<PageButton page={group.link} />
 		{/snippet}

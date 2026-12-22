@@ -29,7 +29,7 @@
 	{:else}
 		<DataTable {columns} rows={data.items} rowKey={(row) => row.id} trailing="selisih" loading={history.loading} sort={history.sort} onopen={(row) => void goto(sessionPath(row.id))}>
 			{#snippet first(row)}
-				<span class="inline-flex items-center gap-2">
+				<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 					<span>{row.cashier_username}</span>
 					{#if row.running}<Badge tone="success">{termText.running}</Badge>{/if}
 				</span>

@@ -22,7 +22,7 @@
 	loadingText={pageText.loadingIngredients}
 >
 	{#snippet actions()}
-		<Button label={pageText.catalog} icon="books" compact onclick={() => void ingredients.openCatalog()} />
+		<Button label={pageText.catalog} icon="books" tuck onclick={() => void ingredients.openCatalog()} />
 		<AddButton label={controlText.addIngredient} onone={() => void goto(ingredientNewPath())} onmany={() => void goto(ingredientBulkPath())} />
 		<MoreButton selection={ingredients.selection} exporter={{ title: pageText.exportTitles.ingredients, columns: ingredientColumns, rows: () => ingredients.exportRows() }} />
 	{/snippet}

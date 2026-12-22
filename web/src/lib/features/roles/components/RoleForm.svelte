@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onPhone } from '$lib/stores/screen';
 	import TextButton from '$lib/components/button/TextButton.svelte';
 	import type { Role, RoleCreate, RoleStation, RoleUpdate } from '$lib/api/types';
 	import SaveButton from '$lib/components/button/SaveButton.svelte';
@@ -66,6 +67,9 @@
 	$effect(() => {
 		if (Object.keys(fieldErrors).length > 0) void focusRefused();
 	});
+
+	// Di HP kelompok izin mulai terlipat supaya halamannya pendek; mulai tablet semuanya terbuka.
+	const unfolded = !onPhone();
 
 	const allIn = (keys: string[]) => keys.every((key) => chosen.has(key));
 
@@ -135,14 +139,18 @@
 		{/if}
 		{#each groups as group (group.name)}
 			{@const groupKeys = group.sections.flatMap((section) => section.items.map((item) => item.key))}
-			<section class="rounded-lg border border-slate-200 p-3 tablet:p-4">
-				<div class="flex items-center justify-between gap-2">
-					<h3 class="text-sm font-semibold text-slate-800">{group.name}</h3>
+			<details class="group rounded-lg border border-slate-200" open={unfolded}>
+				<summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2.5 hover:bg-brand-soft tablet:px-4">
+					<span class="text-sm font-semibold text-slate-800">{group.name}</span>
+					<span class="flex shrink-0 items-center gap-2 text-xs text-slate-500">
+						{format(roleText.paidOfDue, { paid: locked ? groupKeys.length : groupKeys.filter((key) => chosen.has(key)).length, due: groupKeys.length })}
+						<i class="ti ti-chevron-down transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true"></i>
+					</span>
+				</summary>
+				<div class="flex flex-col gap-3 border-t border-slate-100 p-3 tablet:p-4">
 					{#if !locked && !readonly}
 						<span class="text-xs"><TextButton label={allIn(groupKeys) ? roleText.clearAll : roleText.selectAll} onclick={() => toggleGroup(groupKeys)} /></span>
 					{/if}
-				</div>
-				<div class="mt-2 flex flex-col gap-3">
 					{#each group.sections as section (section.name)}
 						{@const keys = section.items.map((item) => item.key)}
 						<div>
@@ -160,7 +168,7 @@
 						</div>
 					{/each}
 				</div>
-			</section>
+			</details>
 		{/each}
 	</FormSection>
 	{#if error && errors.count === 0}

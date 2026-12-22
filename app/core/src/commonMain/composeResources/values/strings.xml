@@ -108,7 +108,7 @@
     <string name="profile_emergency_relation">Hubungan kontak darurat</string>
     <string name="profile_section_contact">Kontak</string>
     <string name="profile_menu_personal">Ubah data diri</string>
-    <string name="profile_password_hint">Kata sandi baru minimal 15 karakter. Sebuah kalimat pendek lebih aman dan lebih mudah diingat.</string>
+    <string name="profile_password_hint">Kata sandi baru minimal 8 karakter. Sebuah kalimat pendek lebih aman dan lebih mudah diingat.</string>
     <string name="profile_photo_change_short">Ubah foto</string>
     <string name="profile_logout_title">Keluar dari akun?</string>
     <string name="profile_logout_message">Anda perlu masuk lagi untuk memakai aplikasi.</string>
@@ -131,7 +131,7 @@
     <string name="password_confirm">Ulangi kata sandi baru</string>
     <string name="password_show">Tampilkan kata sandi</string>
     <string name="password_hide">Sembunyikan kata sandi</string>
-    <string name="password_too_short">Kata sandi baru minimal 15 karakter, misalnya sebuah kalimat pendek yang mudah diingat.</string>
+    <string name="password_too_short">Kata sandi baru minimal 8 karakter, misalnya sebuah kalimat pendek yang mudah diingat.</string>
     <string name="password_mismatch">Kata sandi baru dan pengulangannya tidak sama.</string>
     <string name="password_changed">Kata sandi berhasil diubah.</string>
 
@@ -156,8 +156,8 @@
     <string name="leave_start">Dari tanggal</string>
     <string name="leave_end">Sampai tanggal</string>
     <string name="leave_reason">Alasan</string>
-    <string name="leave_link">Tautan lampiran (bila tanpa foto atau PDF)</string>
-    <string name="leave_pdf_pick">Lampirkan PDF</string>
+    <string name="leave_link">Tautan lampiran (opsional)</string>
+    <string name="leave_pdf_pick">Lampirkan PDF (opsional)</string>
     <string name="leave_pdf_remove">Hapus PDF</string>
     <string name="leave_pdf_selected">PDF terpilih: %1$s. PDF ini yang dikirim sebagai lampiran, bukan foto.</string>
     <string name="leave_submit">Kirim pengajuan</string>

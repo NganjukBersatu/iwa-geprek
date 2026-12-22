@@ -14,6 +14,7 @@ from app.employee.attendance.work_time import worked_minutes
 from app.employee.overtime.ledger import merged_minutes, month_entries
 from app.employee.schedule.assignment import work_window
 from app.models.attendance import PRESENT_STATUSES, Attendance, AttendanceStatus
+from app.models.leave_request import LeaveRequest
 from app.models.schedule import Schedule
 from app.models.shift_code import ShiftCode
 from app.models.user import User
@@ -51,12 +52,14 @@ def _has_ended(schedule: Schedule, code: ShiftCode | None, today: date) -> bool:
     return window is None or as_aware(window[1]) <= now()
 
 
-def _implied_absence(schedule: Schedule) -> Day:
+def _implied_absence(schedule: Schedule, leaves: list[LeaveRequest]) -> Day:
+    """Tanpa catatan berarti alfa, kecuali izinnya sudah disetujui sebelum jadwalnya dibuat."""
     code = schedule.shift_code
+    leave = next((item for item in leaves if item.start_date <= schedule.date <= item.end_date), None)
     return Day(
         date=schedule.date,
-        status=AttendanceStatus.ABSENT,
-        automatic=True,
+        status=AttendanceStatus(leave.type.value) if leave else AttendanceStatus.ABSENT,
+        automatic=leave is None,
         record=None,
         code=code.code if code else None,
         role_name=_role_name(schedule),
@@ -98,6 +101,9 @@ def build_days_many(db: Session, user_ids: list[str], first: date, last: date, t
     codes = repository.codes_by_id(db, code_ids)
     policies = BranchPolicy.load_many(db, {record.outlet_id for record in records})
 
+    leaves_of: dict[str, list[LeaveRequest]] = {user_id: [] for user_id in user_ids}
+    for leave in repository.approved_leaves(db, user_ids, first, last):
+        leaves_of[leave.user_id].append(leave)
     records_of: dict[str, list[Attendance]] = {user_id: [] for user_id in user_ids}
     for record in records:
         records_of[record.user_id].append(record)
@@ -118,10 +124,12 @@ def build_days_many(db: Session, user_ids: list[str], first: date, last: date, t
             for record in mine
         ]
         recorded = {(record.date, record.shift_code_id) for record in mine}
+        linked = {record.schedule_id for record in mine if record.schedule_id}
         days += [
-            _implied_absence(schedule)
+            _implied_absence(schedule, leaves_of[user_id])
             for schedule in planned
             if _has_ended(schedule, codes.get(schedule.shift_code_id) if schedule.shift_code_id else None, today)
+            and schedule.id not in linked
             and (schedule.date, schedule.shift_code_id) not in recorded
         ]
         days.sort(key=lambda day: (day.date, day.code or ""))

@@ -35,7 +35,7 @@
 	{:else}
 		<DataTable sort={tasks.sort} {columns} rows={tasks.items} rowKey={(row) => row.id} loading={tasks.loading} trailing="waktu" onopen={(row) => void goto(taskPath(row.id))}>
 			{#snippet first(row)}
-				<span class="inline-flex items-center gap-2">
+				<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 					<span>{row.title}</span>
 					{#if isLate(row)}<Badge tone="danger">{taskText.overdue}</Badge>{/if}
 				</span>

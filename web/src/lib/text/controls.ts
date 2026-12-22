@@ -80,6 +80,7 @@ export const controlText = {
 	emergencyName: 'Kontak darurat: nama',
 	emergencyPhone: 'Kontak darurat: nomor HP',
 	emergencyRelation: 'Hubungan dengan kontak darurat',
+	backTo: 'Kembali ke {page}',
 	breadcrumb: 'Jejak halaman',
 	closeMenu: 'Tutup menu',
 	openMenu: 'Buka menu',
@@ -175,5 +176,7 @@ export const controlText = {
 	addOneHint: 'Isi formulir satu data',
 	addMany: 'Isi banyak',
 	addManyHint: 'Tempel beberapa data sekaligus',
-	bulkRow: 'Baris {row}'
+	bulkRow: 'Baris {row}',
+	showMoreCount: 'Lihat {count} lagi',
+	showLess: 'Tampilkan lebih sedikit'
 } as const;

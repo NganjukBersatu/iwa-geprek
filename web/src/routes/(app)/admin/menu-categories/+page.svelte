@@ -10,7 +10,7 @@
 
 <ManageShell manage={categories} title={pageText.menuCategoriesTitle} description={pageText.menuCategoriesDescription} loadingText={pageText.loadingMenuCategories}>
 	{#snippet actions()}
-		<Button label={pageText.addCategory} icon="plus" variant="primary" compact onclick={() => categories.openNew()} />
+		<Button label={pageText.addCategory} icon="plus" variant="primary" onclick={() => categories.openNew()} />
 	{/snippet}
 	{#snippet children()}
 		<MenuCategoriesView {categories} />

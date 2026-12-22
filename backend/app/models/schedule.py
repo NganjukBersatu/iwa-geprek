@@ -27,6 +27,8 @@ class Schedule(Base):
     note: Mapped[str | None] = mapped_column(String, nullable=True)
     # Set once by the first clock-in on this assignment; the single mark that an assignment is used.
     clock_in_used: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Filled by the person's regular shift; a change by hand clears it, so the rule leaves that day alone.
+    is_regular: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now, onupdate=_utc_now)
 

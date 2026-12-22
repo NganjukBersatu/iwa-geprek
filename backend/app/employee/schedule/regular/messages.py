@@ -1,0 +1,12 @@
+"""Every sentence about regular shifts shown to the admin, in one place."""
+
+DATES_REVERSED = "Tanggal selesai harus sama dengan atau setelah tanggal mulai."
+DATES_TOO_LONG = "Rentang terlalu panjang untuk disimpan sekaligus. Bagi menjadi paling lama {days} hari, atau pilih terus sampai diganti."
+NO_PEOPLE = "Pilih minimal satu karyawan."
+PERSON_NOT_FOUND = "Ada karyawan yang tidak ditemukan. Muat ulang halaman, lalu pilih lagi."
+PERSON_INACTIVE = "Akun {name} sudah tidak aktif, jadi tidak bisa diberi shift tetap."
+OTHER_BRANCH = "{name} ditempatkan di cabang lain. Pilih karyawan dan shift dari cabang yang sama."
+CODE_NOT_FOUND = "Kode shift tidak ditemukan. Muat ulang halaman, lalu pilih lagi."
+CODE_IS_DAY_OFF = "{code} adalah kode libur. Pilih kode shift kerja."
+CODES_OVERLAP = "Jam shift {first} dan {second} bertabrakan. Pilih shift yang jamnya tidak bertabrakan."
+NO_WORKING_DAY = "Sisakan minimal satu hari masuk untuk {name}."

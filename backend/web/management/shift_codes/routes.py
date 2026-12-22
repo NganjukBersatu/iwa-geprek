@@ -36,8 +36,7 @@ def _draft(body: ShiftCodeCreateIn) -> ShiftCodeDraft:
 
 
 def _changes(body: ShiftCodeUpdateIn) -> ShiftCodeChanges:
-    values = body.model_dump(exclude_unset=True)
-    return ShiftCodeChanges(values=values, crosses_midnight=values.pop("crosses_midnight", None))
+    return ShiftCodeChanges(values=body.model_dump(exclude_unset=True))
 
 
 @router.get("", response_model=list[ShiftCodeOut])

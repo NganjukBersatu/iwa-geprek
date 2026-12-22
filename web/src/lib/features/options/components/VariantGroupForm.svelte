@@ -102,14 +102,14 @@
 	</FormSection>
 	<FormSection icon="list-check" title={optionText.choices} description={optionText.choicesDescription}>
 		{#each choices as choice, index (index)}
-			<div class="grid items-end gap-2 tablet:grid-cols-[1fr_8rem_auto_auto]">
+			<div class="grid items-end gap-2 max-tablet:grid-cols-[1fr_auto] max-tablet:[&>:nth-child(-n+2)]:col-span-2 tablet:grid-cols-[1fr_8rem_auto_auto]">
 				<TextField label={format(optionText.choiceNumber, { number: index + 1 })} bind:value={choice.name} maxlength={60} error={errors.get(`choice_name_${index}`)} />
 				<TextField label={optionText.color} bind:value={choice.color} error={errors.get(`color_${index}`)} />
 				<CheckRow label={termText.active} checked={choice.is_active} onchange={() => (choice.is_active = !choice.is_active)} />
 				<DeleteButton small disabled={choices.length === 1} onclick={() => removeChoice(index)} />
 			</div>
 		{/each}
-		<Button label={optionText.addChoice} icon="plus" variant="tertiary" small compact onclick={addChoice} class="w-fit" />
+		<Button label={optionText.addChoice} icon="plus" variant="tertiary" small onclick={addChoice} class="w-fit" />
 	</FormSection>
 	<FormSection icon="cup" title={termText.menu} description={optionText.groupMenusDescription}>
 		<MenuPicker {menus} {chosen} label={optionText.usedOnMenus} />

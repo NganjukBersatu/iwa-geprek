@@ -3,6 +3,7 @@
 	import { controlSize, secondaryStyle } from '../button/button-style';
 	import { unfold } from '$lib/motion/transitions';
 	import { DATE_PRESETS } from '$lib/date/range';
+	import { joinButtonRow } from '../button/button-row.svelte';
 	import SearchBox from './SearchBox.svelte';
 	import DateRangePanel from './DateRangePanel.svelte';
 	import type { Filters } from './filters.svelte';
@@ -11,6 +12,8 @@
 	import { format } from '$lib/text/format';
 
 	let { filters, label = controlText.filter }: { filters: Filters; label?: string } = $props();
+
+	joinButtonRow({ iconic: true });
 
 	let open = $state(false);
 	let term = $state('');
@@ -99,10 +102,13 @@
 
 <Popover {open} onOpenChange={handleOpenChange} positioning={{ placement: 'bottom-end' }}>
 	<Popover.Trigger
+		data-iconic=""
+		title={label}
+		aria-label={filters.count > 0 ? `${label} (${filters.count})` : label}
 		class="btn btn-sm shrink-0 font-semibold hover:brightness-100 {controlSize} {secondaryStyle}"
 	>
 		<i class="ti ti-filter text-sm" aria-hidden="true"></i>
-		<span>{label}</span>
+		<span data-label>{label}</span>
 		{#if filters.count > 0}
 			<span class="rounded-full bg-brand px-2 text-xs leading-5 text-white">{filters.count}</span>
 		{/if}

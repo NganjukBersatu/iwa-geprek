@@ -1,12 +1,12 @@
 <script lang="ts" module>
 	/** A column of the matrix; `head` styles its heading, `pin` keeps it on screen at the right edge (offset and width classes). */
-	export type MatrixColumn = { key: string; label: string; head?: string; pin?: string; strong?: boolean };
+	export type MatrixColumn = { key: string; label: string; head?: string; pin?: string; strong?: boolean; /** The column shown first when the table is wider than the screen. */ first?: boolean };
 	/** A heading spanning several columns above them, such as Pemasukan over Tunai, Non Tunai and Total. */
 	export type MatrixGroup = { key: string; label: string; span: number; head: string; pin?: string };
 </script>
 
 <script lang="ts" generics="T">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 
 	/**
 	 * The one table that may scroll sideways: a grid whose two axes are both data (days by money parts, people by dates), where
@@ -42,9 +42,25 @@
 		/** A minimum width class when the columns need more room than the screen gives. */
 		minWidth?: string;
 	} = $props();
+
+	/** Brings the marked column next to the pinned one; earlier columns stay reachable by scrolling back. */
+	function startAt(box: HTMLElement, key: string | undefined) {
+		const show = (): void => {
+			const head = box.querySelector<HTMLElement>('th[data-first]');
+			const pinned = box.querySelector<HTMLElement>('thead th');
+			if (head && pinned) box.scrollLeft = head.offsetLeft - pinned.offsetWidth;
+		};
+		show();
+		return {
+			update(next: string | undefined): void {
+				if (next !== key) void tick().then(show);
+				key = next;
+			}
+		};
+	}
 </script>
 
-<div class="relative overflow-x-auto">
+<div class="relative overflow-x-auto" use:startAt={columns.find((column) => column.first) && columns[0]?.key}>
 	<table class="w-full border-collapse text-right text-xs {minWidth}">
 		<thead>
 			{#if groups}
@@ -60,7 +76,7 @@
 					<th class="sticky left-0 z-10 min-w-32 bg-brand px-3 py-2 text-left font-medium">{leadLabel}</th>
 				{/if}
 				{#each columns as column (column.key)}
-					<th class="px-3 py-1.5 {column.strong ? 'font-semibold' : 'font-medium'} {column.pin ? `sticky z-10 ${groups ? 'bg-slate-50' : 'bg-brand'} ${column.pin}` : ''} {column.head ?? ''}">{column.label}</th>
+					<th data-first={column.first ? true : undefined} class="px-3 py-1.5 {column.strong ? 'font-semibold' : 'font-medium'} {column.pin ? `sticky z-10 ${groups ? 'bg-slate-50' : 'bg-brand'} ${column.pin}` : ''} {column.head ?? ''}">{column.label}</th>
 				{/each}
 			</tr>
 		</thead>

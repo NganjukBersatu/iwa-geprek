@@ -1,10 +1,12 @@
 <script lang="ts">
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
+	import { controlText } from '$lib/text/controls';
+	import { format } from '$lib/text/format';
 	import { menuText } from '$lib/text/menu';
 	import { termText } from '$lib/text/terms';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import PageIntro from '$lib/components/header/PageIntro.svelte';
-	import Button from '$lib/components/button/Button.svelte';
 	import Badge from '$lib/components/card/Badge.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
@@ -22,7 +24,6 @@
 	import MenuProfile from './MenuProfile.svelte';
 	import MenuRecipes from './MenuRecipes.svelte';
 	import MenuSummary from './MenuSummary.svelte';
-	import { actionText } from '$lib/text/actions';
 	import { menuDetailText } from '$lib/text/menu-detail';
 
 	let { menu }: { menu: MenuDetailState } = $props();
@@ -43,12 +44,7 @@
 </script>
 
 {#if menu.error}
-	<Banner tone="danger" icon="alert-triangle" title={menuDetailText.loadFailedTitle}>
-		{menu.error}
-		{#snippet action()}
-			<Button label={actionText.retry} onclick={() => void menu.load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={menuDetailText.loadFailedTitle} error={menu.error} back={{ label: format(controlText.backTo, { page: PAGES.menu.label }), href: PAGES.menu.path }} onretry={() => void menu.load()} />
 {:else if item && address.editing}
 	<MenuForm {item} categories={menu.categories} outlets={menu.outlets} busy={menu.busy} error={menu.actionError} fieldErrors={menu.fieldErrors} onsave={(body, photo) => void saveAndReturn(body, photo)} onclose={() => void goto(address.recordPath)} />
 {:else if item}

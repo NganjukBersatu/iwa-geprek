@@ -10,7 +10,6 @@ export type LeaveQuery = { search: string | null; status: string | null };
 
 export const LEAVE_STATUS_LABELS: Record<LeaveStatus, string> = { menunggu: leaveRequestText.pending, disetujui: leaveRequestText.approved, ditolak: leaveRequestText.rejected };
 
-const DEFAULT_STATUS: LeaveStatus = 'menunggu';
 const ALL = 'all';
 
 export class LeaveRequestsState extends ManageState<LeaveRequest> {
@@ -23,7 +22,8 @@ export class LeaveRequestsState extends ManageState<LeaveRequest> {
 				key: 'status_izin',
 				label: termText.status,
 				options: [...Object.entries(LEAVE_STATUS_LABELS).map(([value, label]) => ({ value, label })), { value: ALL, label: leaveRequestText.all }],
-				empty: DEFAULT_STATUS
+				// Bawaannya semua, supaya izin yang sudah diputuskan tidak hilang dari daftar.
+				empty: ALL
 			}
 		]
 	);

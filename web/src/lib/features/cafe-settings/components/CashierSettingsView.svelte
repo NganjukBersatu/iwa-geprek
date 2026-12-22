@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { CafeSettings } from '$lib/api/types';
-	import Button from '$lib/components/button/Button.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
+	import SettingsForm from '$lib/components/form/SettingsForm.svelte';
 	import SelectField from '$lib/components/form/SelectField.svelte';
-	import { actionText } from '$lib/text/actions';
 	import { cafeSettingsText as text } from '$lib/text/cafe-settings';
 	import type { CafeSettingsState } from '../cafe-settings.svelte';
 
@@ -37,16 +36,12 @@
 {/if}
 
 {#if cafe.settings}
-	{#if cafe.actionError}
-		<Banner tone="danger" icon="alert-triangle">{cafe.actionError}</Banner>
-	{/if}
-
-	<Card>
-		<CardHeader title={text.cashierSettings} description={text.cashierSettingsDescription} />
-		<div class="mt-4 grid gap-4 tablet:grid-cols-2">
-			<SelectField label={text.defaultOrderType} bind:value={orderType} {options} hint={text.defaultOrderTypeHint} />
-		</div>
-	</Card>
-
-	<div><Button label={cafe.busy ? actionText.saving : text.saveCashier} icon="device-floppy" variant="primary" disabled={cafe.busy} onclick={submit} /></div>
+	<SettingsForm busy={cafe.busy} error={cafe.actionError} onsave={submit}>
+		<Card>
+			<CardHeader title={text.cashierSettings} description={text.cashierSettingsDescription} />
+			<div class="mt-4 grid gap-4 tablet:grid-cols-2">
+				<SelectField label={text.defaultOrderType} bind:value={orderType} {options} hint={text.defaultOrderTypeHint} />
+			</div>
+		</Card>
+	</SettingsForm>
 {/if}

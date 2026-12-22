@@ -52,11 +52,9 @@ export const cafeSettingsText = {
 	marginTargetInvalid: 'Target margin harus di antara 0 dan {max} persen.',
 	receiptSaved: 'Pengaturan struk tersimpan.',
 	receiptSaveFailed: 'Gagal menyimpan pengaturan struk.',
-	saveReceipt: 'Simpan pengaturan struk',
 	receiptLoading: 'Memuat pengaturan struk...',
 	pricesSaved: 'Harga dan margin tersimpan.',
 	pricesSaveFailed: 'Gagal menyimpan harga dan margin.',
-	savePrices: 'Simpan harga dan margin',
 	pricesLoading: 'Memuat harga dan margin...',
 	pricesDefaultsDescription: 'Bawaan Master Resep dan harga final menu di cabang ini. Resep bisa memakai nilainya sendiri.',
 	branchFilter: 'Cabang',
@@ -67,6 +65,5 @@ export const cafeSettingsText = {
 	orderTypes: { free_table: 'Makan di tempat (Free Table)', take_away: 'Dibawa pulang (Take Away)' },
 	cashierLoading: 'Memuat pengaturan kasir...',
 	cashierSaved: 'Pengaturan kasir tersimpan. Perangkat kasir memakainya mulai pesanan berikutnya.',
-	cashierSaveFailed: 'Pengaturan kasir belum tersimpan. Coba lagi.',
-	saveCashier: 'Simpan pengaturan kasir'
+	cashierSaveFailed: 'Pengaturan kasir belum tersimpan. Coba lagi.'
 } as const;

@@ -22,7 +22,7 @@
 	loadingText={pageText.loadingShiftCodes}
 >
 	{#snippet actions()}
-		<Button label={shiftCodeText.categorySettings} icon="adjustments" variant="tertiary" onclick={() => (shiftCodes.categoriesOpen = true)} />
+		<Button label={shiftCodeText.categorySettings} icon="adjustments" variant="tertiary" tuck onclick={() => (shiftCodes.categoriesOpen = true)} />
 		<AddButton label={pageText.addCode} onone={() => void goto(shiftCodeNewPath())} onmany={() => void goto(shiftCodeBulkPath())} />
 		<MoreButton selection={shiftCodes.selection} exporter={{ title: pageText.exportTitles.shiftCodes, columns: shiftCodeColumns, rows: () => shiftCodes.exportRows() }} />
 	{/snippet}

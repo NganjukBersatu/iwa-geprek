@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api';
-	import type { Assignment, AttendanceRecord, AttendanceStatus, Role, ShiftCode } from '$lib/api/types';
+	import type { Assignment, AttendanceRecord, AttendanceStatus, Role, ScheduledLeave, ShiftCode } from '$lib/api/types';
 	import { access } from '$lib/auth/access.svelte';
 	import Button from '$lib/components/button/Button.svelte';
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import ConfirmDialog from '$lib/components/dialog/ConfirmDialog.svelte';
@@ -17,6 +18,7 @@
 	import { ServerClock } from '$lib/time/server-clock';
 	import RecordDetailView from '../../record-detail/components/RecordDetailView.svelte';
 	import { RecordDetailState } from '../../record-detail/record-detail.svelte';
+	import { isMissed } from '../missed';
 	import AttendanceMark from './AttendanceMark.svelte';
 	import ShiftCodeBadge from '$lib/components/card/ShiftCodeBadge.svelte';
 	import AssignmentForm, { type AssignmentEdit } from './AssignmentForm.svelte';
@@ -27,7 +29,7 @@
 	import RichText from '$lib/components/text/RichText.svelte';
 
 	/** What the page reads besides the assignment: the codes, the roles, and the attendance of that day. */
-	type DetailContext = { codes: ShiftCode[]; roles: Role[]; attendance: AttendanceRecord[]; attendanceFailed: boolean };
+	type DetailContext = { codes: ShiftCode[]; roles: Role[]; attendance: AttendanceRecord[]; attendanceFailed: boolean; leave: ScheduledLeave | undefined };
 
 	const STATUSES = [
 		{ status: 'hadir', label: scheduleText.markPresent, icon: 'login', variant: 'successSoft' },
@@ -55,7 +57,7 @@
 		load: (assignmentId) => api.schedule.assignments.get(assignmentId),
 		context: async () => {
 			const assignment = await api.schedule.assignments.get(untrack(() => id));
-			const [codes, roles, attendance] = await Promise.all([
+			const [codes, roles, attendance, leaves] = await Promise.all([
 				api.schedule.codes(),
 				api.roles.list(),
 				canMark
@@ -63,9 +65,10 @@
 							(records) => ({ records, failed: false }),
 							() => ({ records: [] as AttendanceRecord[], failed: true })
 						)
-					: Promise.resolve({ records: [] as AttendanceRecord[], failed: false })
+					: Promise.resolve({ records: [] as AttendanceRecord[], failed: false }),
+				api.schedule.leaves({ start: assignment.date, end: assignment.date })
 			]);
-			return { codes, roles, attendance: attendance.records, attendanceFailed: attendance.failed };
+			return { codes, roles, attendance: attendance.records, attendanceFailed: attendance.failed, leave: leaves.find((leave) => leave.user_id === assignment.user_id) };
 		},
 		update: canArrange
 			? async (assignment, { changes, times }) => {
@@ -89,7 +92,7 @@
 				}
 			: undefined,
 		remove: canArrange ? (assignment) => api.schedule.assignments.remove(assignment.id) : undefined,
-		name: (assignment) => assignment.user_username,
+		name: (assignment) => assignment.user_name,
 		text: recordText('jadwal', PAGES.schedule.label)
 	});
 
@@ -118,14 +121,15 @@
 <RecordDetailView
 	{detail}
 	back={PAGES.schedule}
-	trail={(assignment) => [{ label: PAGES.schedule.label, href: PAGES.schedule.path }, { label: `${assignment.user_username} · ${formatDate(assignment.date)}` }]}
+	trail={(assignment) => [{ label: PAGES.schedule.label, href: PAGES.schedule.path }, { label: `${assignment.user_name} · ${formatDate(assignment.date)}` }]}
 	tables={['schedules', 'attendance_records', 'shift_codes']}
-	title={(assignment) => assignment.user_username}
+	title={(assignment) => assignment.user_name}
 	description={(assignment) => formatDate(assignment.date)}
 >
 	{#snippet body(assignment, context)}
 		{@const code = codeOf(assignment, context)}
 		{@const record = recordOf(assignment, context)}
+		{@const missed = !!context && !context.attendanceFailed && isMissed(assignment, record, context.leave)}
 		{@const hours = code?.is_day_off ? termText.dayOff : code ? formatClockRange(code.start_clock, code.end_clock) : ''}
 		<Card flush>
 			<div class="flex flex-col gap-4 border-b border-slate-100 p-4 tablet:p-5">
@@ -139,7 +143,7 @@
 				<div class="border-t border-slate-100 pt-4">
 					<FigureList
 						figures={[
-							{ label: termText.employee, value: assignment.user_username },
+							{ label: termText.employee, value: assignment.user_name },
 							{ label: scheduleText.dayRole, value: assignment.role_name ?? EMPTY_VALUE },
 							{ label: termText.note, value: assignment.note ?? EMPTY_VALUE }
 						]}
@@ -150,7 +154,7 @@
 				<div class="flex flex-col gap-4 p-4 tablet:p-5">
 					<div class="flex items-center justify-between gap-2">
 						<h2 class="font-semibold text-slate-800">{scheduleText.attendance}</h2>
-						{#if record}<AttendanceMark {record} />{:else}<span class="text-xs text-slate-500">{scheduleText.notRecorded}</span>{/if}
+						{#if record || context?.leave || missed}<AttendanceMark {record} leave={context?.leave} {missed} />{:else}<span class="text-xs text-slate-500">{scheduleText.notRecorded}</span>{/if}
 					</div>
 					<FigureList
 						figures={[
@@ -161,18 +165,19 @@
 					{#if context?.attendanceFailed}
 						<Banner tone="warning" icon="alert-triangle">{scheduleText.attendanceUnavailableWarning}</Banner>
 					{:else}
-						<div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+						<ButtonRow class="border-t border-slate-100 pt-4">
 							{#each STATUSES as option (option.status)}
 								<Button label={option.label} icon={option.icon} variant={option.variant} disabled={detail.busy} onclick={() => choose(assignment, option.status)} />
 							{/each}
-						</div>
+						</ButtonRow>
 						{#if record}
-							<div class="flex flex-wrap gap-2">
+							<!-- Di HP tanpa ikon seperti deretan status di atasnya, supaya kedua tulisan muat utuh. -->
+							<ButtonRow class="max-tablet:[&>.btn>i]:hidden">
 								{#if record.clock_in_at && !record.clock_out_at}
 									<Button label={scheduleText.clockOutNow} icon="logout" disabled={detail.busy} onclick={() => void clockOut(record)} />
 								{/if}
 								<Button label={scheduleText.removeRecord} icon="trash" variant="dangerSoft" disabled={detail.busy} onclick={() => void removeRecord(record)} />
-							</div>
+							</ButtonRow>
 						{/if}
 					{/if}
 				</div>
@@ -180,14 +185,14 @@
 		</Card>
 		<ConfirmDialog
 			open={confirmingAbsent}
-			title={format(scheduleText.markAbsentTitle, { name: assignment.user_username })}
+			title={format(scheduleText.markAbsentTitle, { name: assignment.user_name })}
 			confirmLabel={scheduleText.markAbsentConfirm}
 			danger
 			busy={detail.busy}
 			onconfirm={() => void mark(assignment, 'alfa').then(() => (confirmingAbsent = false))}
 			oncancel={() => (confirmingAbsent = false)}
 		>
-			{format(scheduleText.markAbsentNote, { name: assignment.user_username, hours: hours || EMPTY_VALUE, date: formatDate(assignment.date) })}
+			{format(scheduleText.markAbsentNote, { name: assignment.user_name, hours: hours || EMPTY_VALUE, date: formatDate(assignment.date) })}
 		</ConfirmDialog>
 	{/snippet}
 	{#snippet form(props)}
@@ -205,6 +210,6 @@
 		/>
 	{/snippet}
 	{#snippet removeNote(assignment)}
-		<RichText template={scheduleText.unassignNote} values={{ name: assignment.user_username, date: formatDate(assignment.date) }} />
+		<RichText template={scheduleText.unassignNote} values={{ name: assignment.user_name, date: formatDate(assignment.date) }} />
 	{/snippet}
 </RecordDetailView>

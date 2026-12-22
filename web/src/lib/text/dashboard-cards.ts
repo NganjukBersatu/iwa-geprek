@@ -54,7 +54,7 @@ export const dashboardCardText = {
 	visitorsCaption: 'Jumlah struk yang tidak dibatalkan',
 	receiptsCount: '{count} struk',
 	businessDayNote: 'Laporan dihitung per hari bisnis, yaitu tanggal sesi kasir dibuka. Struk yang dibuat setelah lewat tengah malam tetap masuk hari sesinya.',
-	shiftsClosed: '{count} shift ditutup',
+	shiftsClosed: '{count} sesi kas ditutup',
 	voidedCount: '{count} batal',
 	cashAndNonCashLower: 'tunai {cash} · non-tunai {nonCash}',
 	seeListAt: 'Lihat daftarnya di {page}',

@@ -1,12 +1,12 @@
 """Database reads and small writes for the admin's leave request screen."""
 from datetime import date
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.search import contains
 from app.models.attendance import Attendance, AttendanceStatus
-from app.models.leave_request import LeaveRequest
+from app.models.leave_request import LeaveRequest, LeaveStatus
 from app.models.schedule import Schedule
 from app.models.user import User
 from web.management.leave_requests.domain import LeaveFilter
@@ -26,11 +26,13 @@ def _conditions(filter: LeaveFilter) -> list:
 
 def page_of(db: Session, filter: LeaveFilter, page: int, size: int) -> tuple[list[LeaveRequest], int]:
     conditions = _conditions(filter)
+    # Yang menunggu di atas, mulai dari yang paling dekat; sisanya dari yang terbaru.
+    pending_start = case((LeaveRequest.status == LeaveStatus.PENDING, LeaveRequest.start_date))
     total = db.scalar(select(func.count()).select_from(LeaveRequest).where(*conditions)) or 0
     rows = db.scalars(
         select(LeaveRequest)
         .where(*conditions)
-        .order_by(LeaveRequest.start_date, LeaveRequest.created_at, LeaveRequest.id)
+        .order_by(pending_start.asc().nulls_last(), LeaveRequest.start_date.desc(), LeaveRequest.created_at.desc(), LeaveRequest.id)
         .offset((page - 1) * size)
         .limit(size)
     ).all()

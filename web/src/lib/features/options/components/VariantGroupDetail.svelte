@@ -81,7 +81,7 @@
 								</span>
 								<span class="text-xs text-slate-500">{recipeText(choice)}</span>
 							</span>
-							<Button label={termText.recipe} icon="flask" variant="tertiary" small compact onclick={() => editor.open({ kind: 'varian', id: choice.id, title: `${group.name} · ${choice.name}`, lines: asLines(choice.recipe) })} />
+							<Button label={termText.recipe} icon="flask" variant="tertiary" small onclick={() => editor.open({ kind: 'varian', id: choice.id, title: `${group.name} · ${choice.name}`, lines: asLines(choice.recipe) })} />
 						</li>
 					{/each}
 				</ul>

@@ -45,14 +45,14 @@
 	});
 </script>
 
-<div class="grid grid-cols-[minmax(0,1fr)_8rem] items-start gap-2">
+<div class="grid items-start gap-2 {base ? 'grid-cols-[minmax(0,1fr)_8rem]' : ''}">
 	<TextField {label} inputmode="decimal" bind:value hint={preview || hint} {error} {required} />
 	{#if choices.length > 1}
 		<SelectField label={formText.quantityUnit} value={chosen?.id ?? ''} options={choices.map((unit) => ({ value: unit.id, label: unit.name }))} onchange={(next) => (unitId = next === baseUnitId ? '' : next)} />
-	{:else}
+	{:else if base}
 		<div class="flex flex-col gap-1">
 			<span class="text-xs font-semibold text-slate-600">{formText.quantityUnit}</span>
-			<span class="flex h-10 items-center text-sm text-slate-600">{base?.name ?? ''}</span>
+			<span class="flex h-10 items-center text-sm text-slate-600">{base.name}</span>
 		</div>
 	{/if}
 </div>

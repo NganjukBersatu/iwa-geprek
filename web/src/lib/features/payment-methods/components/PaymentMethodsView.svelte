@@ -37,10 +37,12 @@
 	{:else}
 		<DataTable sort={methods.sort} {columns} rows={methods.items} rowKey={(row) => row.id} trailing="status" loading={methods.loading} onopen={(row) => void goto(paymentMethodPath(row.id))}>
 			{#snippet first(row)}
-				<span class="inline-flex items-center gap-2">
-					<i class="ti {row.icon} text-xl text-slate-500" aria-hidden="true"></i>
-					<span>{row.label}</span>
-					<span class="font-mono text-xs whitespace-nowrap text-slate-500">{row.code}</span>
+				<span class="inline-flex items-start gap-2 tablet:items-center">
+					<i class="ti {row.icon} shrink-0 text-xl text-slate-500" aria-hidden="true"></i>
+					<span class="flex min-w-0 flex-wrap items-center gap-x-2">
+						<span>{row.label}</span>
+						<span class="font-mono text-xs whitespace-nowrap text-slate-500">{row.code}</span>
+					</span>
 				</span>
 			{/snippet}
 			{#snippet cell(row, column)}

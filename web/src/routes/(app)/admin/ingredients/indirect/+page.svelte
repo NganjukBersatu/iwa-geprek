@@ -15,8 +15,8 @@
 
 <ManageShell manage={ingredients} filters={ingredients.filters} title={pageText.indirectTitle} description={pageText.indirectDescription} loadingText={pageText.loadingIndirect}>
 	{#snippet actions()}
-		<Button label={pageText.catalog} icon="books" compact onclick={() => void ingredients.openCatalog()} />
-		<Button label={controlText.addIngredient} icon="plus" variant="primary" compact onclick={() => void goto(ingredientNewPath(true))} />
+		<Button label={pageText.catalog} icon="books" tuck onclick={() => void ingredients.openCatalog()} />
+		<Button label={controlText.addIngredient} icon="plus" variant="primary" onclick={() => void goto(ingredientNewPath(true))} />
 		<MoreButton selection={ingredients.selection} exporter={{ title: pageText.exportTitles.indirect, columns: ingredientColumns, rows: () => ingredients.exportRows() }} />
 	{/snippet}
 	{#snippet children()}

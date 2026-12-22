@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
+	import { controlText } from '$lib/text/controls';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount, type Snippet } from 'svelte';
@@ -10,10 +13,9 @@
 	import Notice from '$lib/components/card/Notice.svelte';
 	import ConfirmDialog from '$lib/components/dialog/ConfirmDialog.svelte';
 	import PageIntro from '$lib/components/header/PageIntro.svelte';
-	import Tabs from '$lib/components/tabs/Tabs.svelte';
+	import SectionTabs from '$lib/components/tabs/SectionTabs.svelte';
 	import { live } from '$lib/live/live';
-	import { enter } from '$lib/motion/transitions';
-	import { BRANCH_TABS, PAGES, branchPath, type BranchTab } from '$lib/nav/pages';
+	import { PAGES, branchPath, type BranchTab } from '$lib/nav/pages';
 	import { memoryKey, remember } from '$lib/stores/memory';
 	import { branchDetailText as text } from '$lib/text/branch-detail';
 	import { actionText } from '$lib/text/actions';
@@ -30,27 +32,24 @@
 	}: {
 		detail: BranchDetailState;
 		/** Hanya bagian yang boleh dibuka peran ini; yang pertama dibuka bila alamat tidak menyebut tab. */
-		tabs?: { key: BranchTab; label: string }[];
+		tabs?: { key: BranchTab; label: string; icon: string }[];
 		children?: Snippet<[BranchTab]>;
 	} = $props();
 
 	const branch = $derived(detail.branch);
 	const address = editAddress();
+	/** Di HP satu bagian adalah halaman tersendiri; di layar lebar bagian hanya tab. */
+	const phone = new MediaQuery('width < 40rem');
+	const section = $derived(page.url.searchParams.get('tab'));
 	const canRemove = $derived(access.allows('remove_branches'));
 	const removalStarted = $derived(branch?.removal_started_at != null);
 	const removalPercent = $derived(detail.removal ? Math.round((detail.removal.finished_parts / Math.max(detail.removal.total_parts, 1)) * 100) : 0);
-	const tab = $derived(tabs.find((item) => item.key === page.url.searchParams.get('tab'))?.key ?? tabs[0]?.key);
 
 	// Membuka detail sebuah cabang sama dengan memilih cabang itu, jadi setiap bagian di bawahnya dan halaman lain ikut cabang ini.
 	remember(memoryKey.filter('cabang'), untrack(() => detail.id));
 
 	async function saveAndReturn(body: BranchUpdate): Promise<void> {
 		if (await detail.save(body)) void goto(address.recordPath);
-	}
-
-	function pick(key: string): void {
-		const next = tabs.find((item) => item.key === key);
-		if (next) void goto(branchPath(detail.id, next.key), { replaceState: true, noScroll: true, keepFocus: true });
 	}
 
 	$effect(() => {
@@ -64,12 +63,7 @@
 </script>
 
 {#if detail.error}
-	<Banner tone="danger" icon="alert-triangle" title={text.loadFailed}>
-		{detail.error}
-		{#snippet action()}
-			<Button label={actionText.retry} onclick={() => void detail.load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={text.loadFailed} error={detail.error} back={{ label: format(controlText.backTo, { page: PAGES.branches.label }), href: PAGES.branches.path }} onretry={() => void detail.load()} />
 {:else if branch && address.editing}
 	<BranchForm {branch} busy={detail.busy} error={detail.actionError} fieldErrors={detail.fieldErrors} onsave={(body) => void saveAndReturn(body as BranchUpdate)} onclose={() => void goto(address.recordPath)} />
 {:else if branch}
@@ -78,6 +72,7 @@
 			title={branch.name}
 			description={[branch.code, branch.receipt_number ? format(text.numberLabel, { number: branch.receipt_number }) : ''].filter(Boolean).join(' · ') || text.noCode}
 			items={[{ label: PAGES.branches.label, href: PAGES.branches.path }, { label: branch.name }]}
+			back={section && phone.current ? { label: format(text.backToSections, { name: branch.name }), href: branchPath(detail.id) } : undefined}
 		>
 			{#snippet badge()}
 				<Badge tone={branch.is_active ? 'success' : 'neutral'}>{branch.is_active ? text.open : text.closed}</Badge>
@@ -89,6 +84,7 @@
 						label={branch.is_active ? text.close : text.reopen}
 						icon={branch.is_active ? 'building-off' : 'building-store'}
 						variant={branch.is_active ? 'dangerOutline' : 'tertiary'}
+						tuck
 						disabled={detail.busy}
 						onclick={() => detail.askToggle()}
 					/>
@@ -114,13 +110,14 @@
 			<Banner tone="danger" icon="alert-triangle">{detail.actionError}</Banner>
 		{/if}
 
-		{#if tab && children}
-			<Tabs {tabs} label={text.tabsLabel} variant="pill" bind:value={() => tab, pick} />
-			{#key tab}
-				<div class="flex flex-col gap-4 tablet:gap-6" in:enter>
-					{@render children(tab)}
-				</div>
-			{/key}
+		{#if children}
+			<SectionTabs
+				sections={tabs}
+				opened={section}
+				label={text.tabsLabel}
+				href={(key) => branchPath(detail.id, key)}
+				{children}
+			/>
 		{/if}
 	</div>
 

@@ -8,6 +8,7 @@ from app.core.auth import AnyOf
 from app.core.catalog import recipe_costing, recipes
 from app.core.errors import DomainError
 from app.core.money import decimal_of
+from app.core.orders.lines import is_sold_at
 from app.core.orders.recipes import cost_of, of_menus_many
 from app.core.pricing import price_map_many
 from app.core.search import contains
@@ -138,13 +139,14 @@ def list_recipes(db: Session, user: User, outlet_id: str | None, search: str | N
 
 def recipe_of(db: Session, user: User, outlet_id: str, menu_id: str) -> RecipeOut:
     found = _menus(db, menu_id)
-    if not found:
+    if not found or not is_sold_at(found[0][0], outlet_id):
         raise DomainError(MENU_NOT_FOUND, status=NOT_FOUND)
     return _recipes(db, user, outlet_id, found)[0]
 
 
 def save(db: Session, user: User, outlet_id: str, menu_id: str, body: RecipeSaveIn) -> RecipeSaveOut:
-    if db.get(MenuItem, menu_id) is None:
+    item = db.get(MenuItem, menu_id)
+    if item is None or not is_sold_at(item, outlet_id):
         raise DomainError(MENU_NOT_FOUND, status=NOT_FOUND)
     lines = [recipes.RecipeInput(line.ingredient_id, line.qty) for line in body.lines]
     sent = body.model_fields_set

@@ -62,6 +62,7 @@
 			label={method.is_active ? paymentMethodText.deactivate : paymentMethodText.activate}
 			icon={method.is_active ? 'eye-off' : 'eye'}
 			variant="tertiary"
+			tuck
 			disabled={detail.busy || (!method.is_active && method.missing.length > 0)}
 			hint={!method.is_active && method.missing.length > 0 ? paymentMethodText.activateNeedsComplete : undefined}
 			onclick={() => (method.is_active ? (deactivating = method) : setActive(true))}

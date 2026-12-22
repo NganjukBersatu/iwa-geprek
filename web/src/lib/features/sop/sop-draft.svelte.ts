@@ -61,7 +61,8 @@ export class SopDraftState {
 	}
 
 	get dirty(): boolean {
-		return this.snapshot !== this.state();
+		// SOP yang gagal dimuat tampak kosong, dan kosongnya tidak boleh tersimpan sebagai draf.
+		return this.error === '' && this.snapshot !== this.state();
 	}
 
 	/** Something typed that is neither saved as the procedure nor yet written to the draft. */

@@ -54,7 +54,7 @@
 		aria-label={label}
 		{value}
 		oninput={handleInput}
-		class="w-full rounded-md border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm outline-none focus:border-brand"
+		class="w-full rounded-md border border-slate-200 bg-white py-2 pl-9 text-sm outline-none placeholder:text-sm focus:border-brand {value ? 'pr-9' : 'pr-3'}"
 	/>
 	{#if value}
 		<button

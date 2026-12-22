@@ -1,4 +1,4 @@
-"""Everything counted as overtime for one person: scheduled hours on days worked, and unplanned entries."""
+"""Everything counted as overtime for one person: scheduled hours on days worked, and recorded entries of the shifts they came to."""
 from dataclasses import dataclass
 from datetime import date, datetime
 
@@ -24,10 +24,10 @@ def unplanned_entry(item: Overtime) -> Entry:
     return Entry(item.id, item.date, as_aware(item.start_at), as_aware(item.end_at), False, item.note)
 
 
-def month_entries_many(db: Session, user_ids: list[str], first: date, last: date) -> dict[str, list[Entry]]:
-    """The entries of every person asked for, in two queries however many people."""
+def month_entries_many(db: Session, user_ids: list[str], first: date, last: date, *, include_missed: bool = False) -> dict[str, list[Entry]]:
+    """The entries that count for every person asked for, in a fixed number of queries; `include_missed` also lists recorded ones of shifts the person has not come to."""
     found: dict[str, list[Entry]] = {user_id: [] for user_id in user_ids}
-    for item in repository.between(db, user_ids, first, last):
+    for item in repository.between(db, user_ids, first, last, include_missed=include_missed):
         if item.end_at:
             found[item.user_id].append(unplanned_entry(item))
     for schedule in repository.worked_schedules(db, user_ids, first, last):
@@ -55,12 +55,3 @@ def merged_minutes(entries: list[Entry]) -> int:
             total_seconds += (end - covered_until).total_seconds()
             covered_until = end
     return int(total_seconds // SECONDS_PER_MINUTE)
-
-
-def scheduled_on(db: Session, user_id: str, day: date) -> Entry | None:
-    """The overtime hours the schedule already holds for that day, whether or not the person has worked yet."""
-    for schedule in repository.schedules_on(db, user_id, day):
-        window = overtime_window(schedule)
-        if window is not None:
-            return Entry(schedule.id, schedule.date, window[0], window[1], True, None)
-    return None

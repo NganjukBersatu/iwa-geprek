@@ -45,7 +45,6 @@ def _changes(body: CodeGroupUpdateIn) -> GroupChanges:
         values={field: sent[field] for field in ROW_FIELDS if field in sent},
         category=sent.get("category"),
         outlet_ids=tuple(sent["outlet_ids"]) if sent.get("outlet_ids") is not None else None,
-        crosses_midnight=sent.get("crosses_midnight"),
     )
 
 

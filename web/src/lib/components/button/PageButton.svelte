@@ -10,5 +10,5 @@
 </script>
 
 {#if access.opens(page.screen)}
-	<Button href={page.path} label={format(controlText.openPage, { name: page.label })} {icon} variant="primary" compact />
+	<Button href={page.path} label={format(controlText.openPage, { name: page.label })} {icon} variant="primary" />
 {/if}

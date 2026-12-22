@@ -28,11 +28,11 @@ class RecipeSaveIn(BaseModel):
     @model_validator(mode="after")
     def _limits(self):
         if self.add_cost_kind and self.add_cost_value is None:
-            raise ValueError("Isi nilai add cost.")
+            raise ValueError("Isi nilai biaya tambahan.")
         if self.add_cost_kind == "persen" and (self.add_cost_value or 0) > MAX_ADD_COST_PERCENT:
-            raise ValueError("Add cost persen maksimal 500.")
+            raise ValueError("Biaya tambahan maksimal 500 persen.")
         if self.add_cost_kind == "rupiah" and (self.add_cost_value or 0) > MAX_RUPIAH:
-            raise ValueError("Add cost rupiah terlalu besar.")
+            raise ValueError("Biaya tambahan dalam rupiah terlalu besar.")
         return self
 
 

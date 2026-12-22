@@ -33,6 +33,7 @@ export const branchDetailText = {
 	numberLabel: 'No. {number}',
 	radiusMeters: '{meters} m',
 	tabsLabel: 'Bagian cabang',
+	backToSections: 'Kembali ke bagian {name}',
 	tabs: { summary: 'Ringkasan', periods: 'Periode', receipt: 'Pengaturan Struk', pricing: 'Harga dan Margin', cashier: 'Pengaturan Kasir', rules: 'Aturan Absensi', devices: 'Perangkat', printers: 'Stasiun dan Printer' },
 	removePermanently: 'Hapus permanen',
 	removalUnfinishedTitle: 'Penghapusan permanen belum selesai',

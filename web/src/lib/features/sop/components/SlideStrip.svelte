@@ -10,7 +10,7 @@
 </script>
 
 <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3 tablet:px-5">
-	<div role="tablist" aria-label={sopText.slide} class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1">
+	<div role="tablist" aria-label={sopText.slide} class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 max-tablet:basis-full">
 		{#each draft.slides as slide, index (slide.uid)}
 			<button
 				type="button"
@@ -29,6 +29,6 @@
 		<IconButton icon="arrow-left" label={sopText.moveSlideLeft} disabled={draft.selected === 0} onclick={() => draft.move(draft.selected, -1)} />
 		<IconButton icon="arrow-right" label={sopText.moveSlideRight} disabled={draft.selected >= draft.slides.length - 1} onclick={() => draft.move(draft.selected, 1)} />
 		<IconButton icon="trash" label={sopText.removeSlide} tone="danger" disabled={draft.slides.length <= 1} onclick={() => draft.remove(draft.selected)} />
-		<Button label={sopText.addSlide} icon="plus" variant="tertiary" small compact onclick={() => draft.add()} />
+		<Button label={sopText.addSlide} icon="plus" variant="tertiary" small onclick={() => draft.add()} />
 	</div>
 </div>

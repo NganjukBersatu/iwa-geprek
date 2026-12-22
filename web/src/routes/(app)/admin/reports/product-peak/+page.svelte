@@ -22,7 +22,7 @@
 	{#snippet children(data)}
 		<OrdersWithoutLinesNotice count={data.orders_without_lines} revenue={data.revenue_without_lines} />
 		{#if data.total_qty === 0}
-			<Notice title={pageText.noSales} text={pageText.noProductSalesHint} />
+			<Card><Notice class="px-0!" title={pageText.noSales} text={pageText.noProductSalesHint} /></Card>
 		{:else}
 			<Card flush>
 				<ListSearch value={peak.search} placeholder={pageText.searchProductPlaceholder} label={pageText.searchProduct} divided={false} onsearch={(query) => peak.setSearch(query)} />

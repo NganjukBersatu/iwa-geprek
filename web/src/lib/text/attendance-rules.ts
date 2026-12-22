@@ -20,7 +20,6 @@ export const attendanceRulesText = {
 	deductionHint: 'Dikenakan hanya untuk menit di atas toleransi.',
 	autoCloseHours: 'Tutup otomatis (jam)',
 	autoCloseHint: 'Absen datang yang lupa ditutup dipulangkan otomatis sekian jam setelah shift selesai.',
-	saveRules: 'Simpan aturan',
 	lateToleranceInvalid: 'Isi toleransi telat dengan bilangan bulat 0 sampai {max} menit.',
 	autoCloseInvalid: 'Isi batas tutup otomatis dengan bilangan bulat {min} sampai {max} jam.',
 	deductionExample: 'Misalnya datang {minutes} menit setelah jam mulai: 10 menit melewati toleransi dipotong {amount}.',

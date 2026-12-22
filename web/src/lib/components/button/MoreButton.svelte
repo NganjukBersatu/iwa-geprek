@@ -8,7 +8,7 @@
 	import { controlText } from '$lib/text/controls';
 	import { format as fillText } from '$lib/text/format';
 
-	/** The three-dot menu of a list screen: downloads of the list and the switch for picking several rows. */
+	/** The named menu of a list screen: downloads of the list and the switch for picking several rows. */
 	let { selection, extra = [], exporter }: { selection?: Selection | Selection[]; extra?: Action[]; exporter?: Exporter<T> } = $props();
 
 	/** A screen with two lists passes both selections; they switch together. */
@@ -39,4 +39,4 @@
 	]);
 </script>
 
-<MenuButton label={controlText.otherActions} icon="dots" iconOnly {items} />
+<MenuButton label={controlText.otherActions} icon="dots" {items} iconic />

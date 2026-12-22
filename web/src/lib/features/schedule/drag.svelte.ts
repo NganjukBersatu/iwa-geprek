@@ -2,11 +2,12 @@ export type DragItem = { kind: 'pool'; userId: string; label: string } | { kind:
 export type DropTarget = { kind: 'date'; date: string } | { kind: 'assignment'; id: string; date: string | null } | { kind: 'pool' };
 
 const MOVE_THRESHOLD = 6;
+const HOLD_MILLISECONDS = 400;
 const EDGE_PIXELS = 72;
 const SCROLL_STEP = 14;
 
 /**
- * Drag with pointer events, so it works the same with a mouse and a finger; no library.
+ * Drag with pointer events: a mouse drags at once, a finger has to hold first, so scrolling the board never moves a schedule.
  * Drop targets mark themselves with data-drop="date|assignment|pool" and the matching data-date or data-id.
  */
 export class Drag {
@@ -15,6 +16,10 @@ export class Drag {
 	y = $state(0);
 	over = $state<DropTarget | null>(null);
 
+	/** True when the latest press is answered here (a mouse, or a finger that dragged), so the element ignores its click. */
+	handled = false;
+	private touch = false;
+	private hold: ReturnType<typeof setTimeout> | undefined;
 	private pending: DragItem | null = null;
 	private frame = 0;
 	private startX = 0;
@@ -26,14 +31,36 @@ export class Drag {
 	) {}
 
 	start = (event: PointerEvent, item: DragItem): void => {
-		if (event.button !== 0) return;
+		this.touch = event.pointerType !== 'mouse';
+		this.handled = !this.touch;
+		if (event.button !== 0 || !event.isPrimary) return;
 		this.pending = item;
 		this.startX = event.clientX;
 		this.startY = event.clientY;
+		if (this.touch) {
+			this.hold = setTimeout(this.pick, HOLD_MILLISECONDS);
+			window.addEventListener('touchmove', this.keepStill, { passive: false });
+			window.addEventListener('contextmenu', this.block);
+		}
 		window.addEventListener('pointermove', this.move);
 		window.addEventListener('pointerup', this.end);
 		window.addEventListener('pointercancel', this.cancel);
 	};
+
+	private pick = (): void => {
+		this.item = this.pending;
+		this.handled = true;
+		this.x = this.startX;
+		this.y = this.startY;
+		this.frame = requestAnimationFrame(this.scroll);
+	};
+
+	/** Once a finger holds a card the page must not scroll with it; before that it scrolls as usual. */
+	private keepStill = (event: TouchEvent): void => {
+		if (this.item) event.preventDefault();
+	};
+
+	private block = (event: Event): void => event.preventDefault();
 
 	private target(x: number, y: number): DropTarget | null {
 		const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]');
@@ -49,8 +76,8 @@ export class Drag {
 		if (!this.pending) return;
 		if (!this.item) {
 			if (Math.hypot(event.clientX - this.startX, event.clientY - this.startY) < MOVE_THRESHOLD) return;
-			this.item = this.pending;
-			this.frame = requestAnimationFrame(this.scroll);
+			if (this.touch) return this.cancel();
+			this.pick();
 		}
 		this.x = event.clientX;
 		this.y = event.clientY;
@@ -91,13 +118,16 @@ export class Drag {
 		if (!pending) return;
 		if (dragging) {
 			if (target) this.ondrop(dragging, target);
-		} else {
+		} else if (!this.touch) {
 			this.onclick(pending);
 		}
 	};
 
 	private cancel = (): void => {
+		clearTimeout(this.hold);
 		cancelAnimationFrame(this.frame);
+		window.removeEventListener('touchmove', this.keepStill);
+		window.removeEventListener('contextmenu', this.block);
 		window.removeEventListener('pointermove', this.move);
 		window.removeEventListener('pointerup', this.end);
 		window.removeEventListener('pointercancel', this.cancel);

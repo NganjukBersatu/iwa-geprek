@@ -1,11 +1,10 @@
 <script lang="ts">
-	import Button from '$lib/components/button/Button.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
+	import SettingsForm from '$lib/components/form/SettingsForm.svelte';
 	import TextField from '$lib/components/form/TextField.svelte';
 	import { numberInput, parseNumber } from '$lib/format/number';
-	import { actionText } from '$lib/text/actions';
 	import { cafeSettingsText as text } from '$lib/text/cafe-settings';
 	import { format } from '$lib/text/format';
 	import type { CafeSettingsState } from '../cafe-settings.svelte';
@@ -60,20 +59,15 @@
 {/if}
 
 {#if cafe.settings}
-	{#if cafe.actionError}
-		<Banner tone="danger" icon="alert-triangle">{cafe.actionError}</Banner>
-	{/if}
-
-	<Card>
-		<CardHeader title={text.pricesAndMargin} description={text.pricesDefaultsDescription} />
-		<div class="mt-4 grid gap-4 tablet:grid-cols-2 laptop:grid-cols-4">
-			<TextField label={text.costMarkupPercent} inputmode="decimal" bind:value={markup} hint={text.costMarkupHint} />
-			<TextField label={text.marginTargetPercent} inputmode="decimal" bind:value={margin} hint={text.marginTargetHint} />
-			<TextField label={text.taxPercent} inputmode="decimal" bind:value={tax} hint={text.zeroMeansUnused} />
-			<TextField label={text.servicePercent} inputmode="decimal" bind:value={service} hint={text.zeroMeansUnused} />
-		</div>
-	</Card>
-
-	{#if problem}<Banner tone="danger" icon="alert-triangle">{problem}</Banner>{/if}
-	<div><Button label={cafe.busy ? actionText.saving : text.savePrices} icon="device-floppy" variant="primary" disabled={cafe.busy} onclick={submit} /></div>
+	<SettingsForm busy={cafe.busy} error={problem || cafe.actionError} onsave={submit}>
+		<Card>
+			<CardHeader title={text.pricesAndMargin} description={text.pricesDefaultsDescription} />
+			<div class="mt-4 grid gap-4 tablet:grid-cols-2 laptop:grid-cols-4">
+				<TextField label={text.costMarkupPercent} inputmode="decimal" bind:value={markup} hint={text.costMarkupHint} />
+				<TextField label={text.marginTargetPercent} inputmode="decimal" bind:value={margin} hint={text.marginTargetHint} />
+				<TextField label={text.taxPercent} inputmode="decimal" bind:value={tax} hint={text.zeroMeansUnused} />
+				<TextField label={text.servicePercent} inputmode="decimal" bind:value={service} hint={text.zeroMeansUnused} />
+			</div>
+		</Card>
+	</SettingsForm>
 {/if}

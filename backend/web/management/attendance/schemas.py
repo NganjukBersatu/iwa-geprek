@@ -52,6 +52,8 @@ class BranchPointOut(BaseModel):
 
 class AttendanceOut(BaseModel):
     id: str
+    # False for a shift that ended without a record; the id is then the assignment's.
+    recorded: bool
     user_id: str
     username: str
     name: str | None

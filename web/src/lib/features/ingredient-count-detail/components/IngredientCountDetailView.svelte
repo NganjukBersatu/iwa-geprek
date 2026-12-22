@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import { controlText } from '$lib/text/controls';
 	import { onMount } from 'svelte';
 	import { access } from '$lib/auth/access.svelte';
@@ -45,18 +47,10 @@
 </script>
 
 {#if count.error}
-	<Banner tone="danger" icon="alert-triangle" title={ingredientCountDetailText.loadFailedTitle}>
-		{count.error}
-		{#snippet action()}
-			<Button label={actionText.retry} variant="danger" onclick={() => void count.load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={ingredientCountDetailText.loadFailedTitle} error={count.error} back={{ label: format(controlText.backTo, { page: PAGES.ingredientCounts.label }), href: LIST_PATH }} onretry={() => void count.load()} />
 {:else if detail}
 	<div class="flex flex-col gap-4 tablet:gap-6">
-		<PageHeader title={format(ingredientCountDetailText.countTitle, { time: time })} description={format(ingredientCountDetailText.savedBy, { user: detail.user_name ?? EMPTY_VALUE, source: detail.source === 'tablet' ? ingredientCountText.sourceTablet : ingredientCountText.sourceWeb })}>
-			{#snippet leading()}
-				<Button label={ingredientCountDetailText.stockCount} icon="arrow-left" compact href={LIST_PATH} />
-			{/snippet}
+		<PageHeader title={format(ingredientCountDetailText.countTitle, { time: time })} description={format(ingredientCountDetailText.savedBy, { user: detail.user_name ?? EMPTY_VALUE, source: detail.source === 'tablet' ? ingredientCountText.sourceTablet : ingredientCountText.sourceWeb })} back={{ label: ingredientCountDetailText.stockCount, href: LIST_PATH }}>
 			{#snippet actions()}
 				{#if canCorrect && count.latest}
 					<Button label={actionText.edit} icon="pencil" active={count.bulk} disabled={count.busy} onclick={() => (count.bulk ? count.stopBulk() : count.startBulk())} />
@@ -121,10 +115,12 @@
 				<Pager page={shown.page} total={count.visibleRows.length} unit="bahan" list="rincian-opname" disabled={count.loading} onchange={(next) => (page = next)} />
 			</div>
 			{#if count.bulk}
-				<div class="flex flex-wrap items-center gap-3 border-t border-slate-100 px-4 py-4 tablet:px-5">
-					<span class="mr-auto text-xs text-slate-500">{format(ingredientCountDetailText.ingredientsChanged, { count: formatNumber(count.editedCount, 0) })}</span>
-					<Button label={actionText.cancel} disabled={count.busy} onclick={() => count.stopBulk()} />
+				<div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 tablet:flex-row tablet:items-center tablet:justify-between tablet:px-5">
+					<span class="text-xs text-slate-500">{format(ingredientCountDetailText.ingredientsChanged, { count: formatNumber(count.editedCount, 0) })}</span>
+					<ButtonRow>
+						<Button label={actionText.cancel} disabled={count.busy} onclick={() => count.stopBulk()} />
 					<Button label={count.busy ? actionText.saving : ingredientCountDetailText.saveChanges} variant="primary" disabled={count.busy || count.editedCount === 0} onclick={() => void count.saveBulk()} />
+					</ButtonRow>
 				</div>
 			{/if}
 		</Card>

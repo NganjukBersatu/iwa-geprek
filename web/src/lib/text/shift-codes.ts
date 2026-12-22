@@ -29,7 +29,7 @@ export const shiftCodeText = {
 	categoryExample: 'Pagi',
 	categoryHint: 'Pilih kategori, atau tambah kategori baru lewat baris terakhir.',
 	dayOffCode: 'Kode libur (tidak punya jam kerja)',
-	endTimeHint: 'Bila lebih awal dari jam mulai, centang "Melewati tengah malam".',
+	endsNextDay: 'Selesai di hari berikutnya.',
 	overtimeStartOptional: 'Lembur mulai (opsional)',
 	overtimeEndOptional: 'Lembur selesai (opsional)',
 	display: 'Tampilan',
@@ -91,12 +91,7 @@ export const shiftCodeText = {
 	deleteCategoryConfirm: 'Ya, hapus kategori',
 	categoryRemoved: 'Kategori {name} dihapus.',
 	categoryRemoveFailed: 'Kategori gagal dihapus.',
-	crossesMidnight: 'Melewati tengah malam',
-	crossesMidnightHint: 'Centang bila shift berakhir di hari berikutnya, misalnya 19:00 sampai 03:00.',
 	endSameAsStart: 'Jam selesai sama dengan jam mulai, jadi shift berdurasi 0 atau 24 jam. Ubah salah satunya.',
-	needsMidnight: 'Jam selesai lebih awal dari jam mulai. Jika shift berakhir di hari berikutnya, centang "Melewati tengah malam". Jika tidak, perbaiki jamnya.',
-	midnightUnneeded: 'Jam selesai lebih akhir dari jam mulai, jadi shift tidak melewati tengah malam. Hapus tandanya, atau ubah jamnya.',
 	clockProblemSame: 'Jam selesai sama dengan jam mulai',
-	clockProblemTooLong: 'Shift terlalu panjang',
-	clockProblemsNote: '{count} kode shift berjam tidak wajar (jam selesai sama dengan jam mulai, atau shift terlalu panjang). Periksa kodenya lewat Ubah.'
+	clockProblemsNote: '{count} kode shift berjam tidak wajar (jam selesai sama dengan jam mulai). Periksa kodenya lewat Ubah.'
 } as const;

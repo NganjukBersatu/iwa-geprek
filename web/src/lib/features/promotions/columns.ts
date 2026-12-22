@@ -4,14 +4,14 @@ import { branches } from '$lib/stores/branch';
 import { controlText } from '$lib/text/controls';
 import type { Announcement, Promo } from '$lib/api/types';
 import type { Column } from '$lib/components/table/types';
-import { formatDate } from '$lib/date/range';
+import { formatShortRange } from '$lib/date/range';
 import { formatNumber, formatRupiah } from '$lib/format/currency';
 import { KIND_LABELS } from './labels';
 import { termText } from '$lib/text/terms';
 import { promotionText } from '$lib/text/promotions';
 import { format } from '$lib/text/format';
 
-const period = (row: { starts_on: string; ends_on: string }) => `${formatDate(row.starts_on)} – ${formatDate(row.ends_on)}`;
+const period = (row: { starts_on: string; ends_on: string }) => formatShortRange({ from: row.starts_on, to: row.ends_on });
 const cut = (row: Promo) => (row.discount_type === 'persen' ? `${formatNumber(row.value)}%` : formatRupiah(row.value));
 const target = (row: Promo) => {
 	if (row.kind === 'produk') return format(controlText.menusCount, { count: formatNumber(row.product_ids.length, 0) });

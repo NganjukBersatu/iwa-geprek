@@ -17,6 +17,7 @@
 	import BranchField from '$lib/components/form/BranchField.svelte';
 	import CheckRow from '$lib/components/form/CheckRow.svelte';
 	import TextField from '$lib/components/form/TextField.svelte';
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
 	import PageIntro from '$lib/components/header/PageIntro.svelte';
 	import PhonePreview from '$lib/components/preview/PhonePreview.svelte';
 	import Tabs from '$lib/components/tabs/Tabs.svelte';
@@ -27,6 +28,7 @@
 	import { actionText } from '$lib/text/actions';
 	import { sopReadersText } from '$lib/text/sop-readers';
 	import { sopText } from '$lib/text/sop';
+	import { controlText } from '$lib/text/controls';
 	import { format } from '$lib/text/format';
 	import RichText from '$lib/components/text/RichText.svelte';
 
@@ -100,6 +102,9 @@
 
 <svelte:window onbeforeunload={leave} />
 
+{#if draft.error}
+	<LoadFailedPage title={sopText.openFailedTitle} error={draft.error} back={{ label: format(controlText.backTo, { page: PAGES.sop.label }), href: LIST_PATH }} onretry={() => void draft.load()} />
+{:else}
 <div class="flex flex-col gap-4 tablet:gap-6">
 	<PageIntro
 		title={draft.id ? sopText.editSop : sopText.addSop}
@@ -115,24 +120,17 @@
 				</span>
 			{/if}
 			{#if draft.id}
-				<Button label={sopReadersText.readers} icon="users" href={sopReadersPath(draft.id)} />
-				<DeleteButton label={sopText.removeSop} disabled={draft.saving || draft.loading} onclick={() => { removeError = ''; removing = true; }} />
+				<Button label={sopReadersText.readers} icon="users" tuck href={sopReadersPath(draft.id)} />
+				<DeleteButton label={sopText.removeSop} tuck disabled={draft.saving || draft.loading} onclick={() => { removeError = ''; removing = true; }} />
 			{:else if draft.hasDraft}
-				<DeleteButton label={sopText.discardDraft} disabled={draft.saving || draft.loading} onclick={() => void discard()} />
+				<DeleteButton label={sopText.discardDraft} tuck disabled={draft.saving || draft.loading} onclick={() => void discard()} />
 			{/if}
 			<CancelButton href={LIST_PATH} />
 			<SaveButton label={sopText.saveSop} icon="device-floppy" busy={draft.saving} disabled={draft.loading || draft.pending !== null} onclick={() => void save()} />
 		{/snippet}
 	</PageIntro>
 
-	{#if draft.error}
-		<Banner tone="danger" icon="alert-triangle" title={sopText.openFailedTitle}>
-			{draft.error}
-			{#snippet action()}
-				<Button label={actionText.retry} onclick={() => void draft.load()} />
-			{/snippet}
-		</Banner>
-	{:else if draft.loading}
+	{#if draft.loading}
 		<Notice loading text={sopText.loading} />
 	{:else}
 		{#if draft.pending}
@@ -164,8 +162,8 @@
 			<Tabs tabs={TABS} bind:value={tab} label={sopText.editorView}>
 				{#snippet actions()}
 					{#if tab === 'tulis'}
-						<Button label={sopText.perSlide} icon="square" compact active={draft.mode === 'one'} onclick={() => (draft.mode = 'one')} />
-						<Button label={sopText.allSlides} icon="layout-list" compact active={draft.mode === 'all'} onclick={() => (draft.mode = 'all')} />
+						<Button label={sopText.perSlide} icon="square" active={draft.mode === 'one'} onclick={() => (draft.mode = 'one')} />
+						<Button label={sopText.allSlides} icon="layout-list" active={draft.mode === 'all'} onclick={() => (draft.mode = 'all')} />
 					{/if}
 				{/snippet}
 			</Tabs>
@@ -204,6 +202,7 @@
 		</Card>
 	{/if}
 </div>
+{/if}
 
 <ConfirmDialog open={removing} title={sopText.removeTitle} confirmLabel="Hapus" danger busy={removeBusy} error={removeError} onconfirm={() => void remove()} oncancel={() => (removing = false)}>
 	<RichText template={sopText.sopRemoveNote} values={{ title: draft.title }} />

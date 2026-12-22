@@ -6,7 +6,7 @@ import { t } from '$lib/text/t';
 type ProfileResponse = Schemas['ProfileOut'];
 
 const PROFILE = '/v2/profile';
-export const MIN_PASSWORD_LENGTH = 15;
+export const MIN_PASSWORD_LENGTH = 8;
 const PHOTO_FIELD = 'file';
 const PHOTO_NAME = 'foto.jpg';
 

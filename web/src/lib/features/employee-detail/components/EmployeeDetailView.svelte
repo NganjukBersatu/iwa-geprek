@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
 	import { controlText } from '$lib/text/controls';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -47,12 +48,7 @@
 </script>
 
 {#if detail.error}
-	<Banner tone="danger" icon="alert-triangle" title={text.loadFailed}>
-		{detail.error}
-		{#snippet action()}
-			<Button label={actionText.retry} onclick={() => void detail.load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={text.loadFailed} error={detail.error} back={{ label: format(controlText.backTo, { page: PAGES.user.label }), href: PAGES.user.path }} onretry={() => void detail.load()} />
 {:else if employee && address.editing && !employee.locked}
 	<EmployeeForm
 		{employee}

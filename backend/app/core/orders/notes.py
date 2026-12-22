@@ -100,9 +100,9 @@ def _row(db: Session, note_id: str, outlet_scope: str | None) -> Category:
     return row
 
 
-def get(db: Session, note_id: str) -> Category:
-    """One note for its page; an unknown ID answers as missing."""
-    return _row(db, note_id, None)
+def get(db: Session, note_id: str, outlet_scope: str | None = None) -> Category:
+    """One note for its page; an unknown ID, or another branch's note, answers as missing."""
+    return _row(db, note_id, outlet_scope)
 
 
 def rename(db: Session, note_id: str, name: str, outlet_scope: str | None = None) -> Category:

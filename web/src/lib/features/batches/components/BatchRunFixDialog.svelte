@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import { untrack } from 'svelte';
 	import type { RunAnswerInput } from '$lib/api/batches';
 	import type { StoredRun } from '$lib/api/types';
@@ -50,11 +51,11 @@
 			{#if item.kind === TOGGLE_KIND}
 				<div>
 					<span class="text-xs font-semibold text-slate-600">{label}</span>
-					<div class="mt-1 flex flex-wrap gap-2">
+					<ButtonRow class="mt-1">
 						{#each TOGGLE_OPTIONS as option (option.value)}
 							<Button label={option.label} active={values[item.id] === option.value} disabled={busy} onclick={() => (values[item.id] = option.value)} />
 						{/each}
-					</div>
+					</ButtonRow>
 				</div>
 			{:else if item.kind === PHOTO_KIND}
 				<PhotoField {label} current={keptPhoto(item.id)} alt={item.label} bind:file={files[item.id]} disabled={busy} />

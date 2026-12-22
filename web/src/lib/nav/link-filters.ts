@@ -1,3 +1,6 @@
+import { RANGE_FILTER as ATTENDANCE_RANGE } from '$lib/features/attendance-list/params';
+import { RANGE_FILTER as SCHEDULE_RANGE } from '$lib/features/schedule/params';
+import { PAGES } from '$lib/nav/pages';
 import { memoryKey, remember } from '$lib/stores/memory';
 
 // Tautan dari halaman lain membawa saringan lewat alamat; halaman tujuan membacanya dari memori filter yang sama.
@@ -7,6 +10,9 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 // day kosong ('') berarti rentang dikosongkan, supaya halaman tujuan memakai rentang bawaannya, bukan sisa pilihan halaman lain; null berarti tidak dikirim.
 // until hanya berarti bersama day: rentang day sampai until untuk temuan yang mencakup beberapa hari.
 export type LinkFilters = { branch?: string | null; search?: string | null; day?: string | null; until?: string | null };
+
+// Halaman yang mengingat tanggalnya sendiri, terpisah dari tanggal laporan.
+const OWN_RANGE: Record<string, string> = { [PAGES.schedule.path]: SCHEDULE_RANGE, [PAGES.attendance.path]: ATTENDANCE_RANGE };
 
 // Alamat dasar hanya untuk mengurai jalur relatif; yang dikembalikan tetap jalur, query, dan hash milik tautan itu.
 const PARSE_BASE = 'http://link.invalid';
@@ -33,7 +39,8 @@ export function applyFilters(url: URL): void {
 	const until = url.searchParams.get(PARAM.until);
 	if (branch) remember(memoryKey.filter('cabang'), branch);
 	if (search !== null) remember(memoryKey.search(url.pathname), search.trim().slice(0, 100) || null);
-	if (day !== null) remember(memoryKey.filter('rentang'), DAY.test(day) ? { from: day, to: until !== null && DAY.test(until) && until > day ? until : day } : null);
+	const range = OWN_RANGE[url.pathname] ?? 'rentang';
+	if (day !== null) remember(memoryKey.filter(range), DAY.test(day) ? { from: day, to: until !== null && DAY.test(until) && until > day ? until : day } : null);
 }
 
 export function withoutFilters(url: URL): URL {

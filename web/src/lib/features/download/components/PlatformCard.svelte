@@ -85,7 +85,7 @@
 			{/each}
 		</ol>
 		{#if note}
-			<p class="mt-4 flex items-center gap-2 text-sm {brand ? 'text-white/80' : 'text-slate-500'}"><i class="ti ti-{note.icon}" aria-hidden="true"></i>{note.text}</p>
+			<p class="mt-4 flex items-start gap-2 text-sm {brand ? 'text-white/80' : 'text-slate-500'}"><i class="ti ti-{note.icon} mt-0.5 shrink-0" aria-hidden="true"></i>{note.text}</p>
 		{/if}
 	</div>
 

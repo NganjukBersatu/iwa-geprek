@@ -68,17 +68,17 @@
 
 <ManageShell manage={tasks} {filters} title={pageText.tasksTitle} description={batchRunText.tasksDescription} loadingText={batchRunText.tasksLoading}>
 	{#snippet actions()}
-		<Button label={batchRunText.guide} icon="help-circle" compact onclick={() => showGuide(true)} />
+		<Button label={batchRunText.guide} icon="help-circle" iconic onclick={() => showGuide(true)} />
 		{#if tab === 'routine'}
 			{#if canManage}
-				<Button label={batchText.kinds.routine.add} icon="plus" variant="primary" compact onclick={() => void goto(batchNewPath('routine'))} />
+				<Button label={batchText.kinds.routine.add} icon="plus" variant="primary" onclick={() => void goto(batchNewPath('routine'))} />
 			{/if}
 		{:else if tab === 'outlet'}
 			{#if canManage}
-				<Button label={batchText.kinds.outlet.add} icon="plus" variant="primary" compact onclick={() => void goto(batchNewPath('outlet'))} />
+				<Button label={batchText.kinds.outlet.add} icon="plus" variant="primary" onclick={() => void goto(batchNewPath('outlet'))} />
 			{/if}
 		{:else if tab === 'employee'}
-			<Button label={pageText.addTask} icon="plus" variant="primary" compact onclick={() => void goto(taskNewPath())} />
+			<Button label={pageText.addTask} icon="plus" variant="primary" onclick={() => void goto(taskNewPath())} />
 		{/if}
 	{/snippet}
 	{#snippet children()}

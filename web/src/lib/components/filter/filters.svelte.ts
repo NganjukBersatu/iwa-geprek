@@ -1,4 +1,3 @@
-import { parseDate } from '@internationalized/date';
 import { DATE_PRESETS, formatRange, lastPickable, presetRange, type DateRange } from '$lib/date/range';
 import { memoryKey, recall, remember, type MemoryValue } from '$lib/stores/memory';
 import type { ActiveFilter, FilterDef, FilterOption, FilterValue, FilterValues } from './types';
@@ -30,7 +29,7 @@ export class Filters {
 	get active(): ActiveFilter[] {
 		const result: ActiveFilter[] = [];
 		for (const def of this.defs) {
-			const text = this.text(def.key);
+			const text = def.onPage ? null : this.text(def.key);
 			if (text !== null) result.push({ key: def.key, label: def.label, text, loading: this.labelPending(def.key) });
 		}
 		return result;
@@ -132,10 +131,6 @@ export class Filters {
 		const last = lastPickable(def.reach);
 		// Rentang yang melewati hari terakhir yang boleh dipangkas ke hari itu, sehingga tanggal dari tautan tetap terlihat di chip, tidak hilang ke rentang bawaan.
 		if (last !== null && value.to > last) return { from: value.from > last ? last : value.from, to: last };
-		// Rentang yang lebih panjang dari batas halaman dipangkas di ujungnya, dengan alasan yang sama seperti hari terakhir di atas.
-		if (def.maxDays && parseDate(value.from).add({ days: def.maxDays }).compare(parseDate(value.to)) <= 0) {
-			return { from: value.from, to: parseDate(value.from).add({ days: def.maxDays - 1 }).toString() };
-		}
 		return value;
 	}
 }

@@ -2,7 +2,6 @@
 	import { whenChanged } from '$lib/stores/when-changed.svelte';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
-	import BackButton from '$lib/components/button/BackButton.svelte';
 	import Button from '$lib/components/button/Button.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import SkeletonPage from '$lib/components/skeleton/SkeletonPage.svelte';
@@ -51,10 +50,7 @@
 </script>
 
 <div class="flex flex-col gap-4 tablet:gap-6">
-	<PageHeader {title} {description}>
-		{#snippet leading()}
-			{#if back}<BackButton label={back.label} href={back.path} />{/if}
-		{/snippet}
+	<PageHeader {title} {description} back={back && { label: back.label, href: back.path }}>
 		{#snippet actions()}
 			{@render leading?.()}
 			{#if filters}<FilterButton {filters} />{/if}

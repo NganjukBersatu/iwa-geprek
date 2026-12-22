@@ -19,7 +19,7 @@
 	loadingText={pageText.loadingPaymentMethods}
 >
 	{#snippet actions()}
-		<Button label={pageText.addMethod} icon="plus" variant="primary" compact onclick={() => void goto(paymentMethodNewPath())} />
+		<Button label={pageText.addMethod} icon="plus" variant="primary" onclick={() => void goto(paymentMethodNewPath())} />
 	{/snippet}
 	{#snippet children()}
 		<PaymentMethodsView {methods} />

@@ -10,6 +10,7 @@ from app.core.errors import DomainError
 from app.core.messages import NAME_CHARACTERS
 from app.core.password_policy import ensure_acceptable
 from app.core.security import hash_password
+from app.employee.schedule.regular import service as regular_shifts
 from app.models.role import FULL_ACCESS_ROLE_IDS, Role
 from app.models.user import User
 from web.management.users import deletion, messages, repository
@@ -97,6 +98,8 @@ def update(db: Session, actor: User, user_id: str, changes: UserChanges) -> User
             end_all_sessions(db, user.id)
     for field, value in changes.personal.items():
         setattr(user, field, value)
+    db.flush()
+    regular_shifts.follow_user(db, user, now())
 
     db.commit()
     db.refresh(user)
@@ -110,6 +113,8 @@ def delete(db: Session, actor: User, user_id: str) -> None:
     if user.id == actor.id:
         raise DomainError(messages.CANNOT_DELETE_SELF)
     deletion.delete_user(db, user)
+    db.flush()
+    regular_shifts.follow_user(db, user, now())
     db.commit()
 
 

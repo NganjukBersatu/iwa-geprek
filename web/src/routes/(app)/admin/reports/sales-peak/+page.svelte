@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Card from '$lib/components/card/Card.svelte';
 	import MoreButton from '$lib/components/button/MoreButton.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
 	import ReportShell from '$lib/features/report/ReportShell.svelte';
@@ -19,7 +20,7 @@
 	{/snippet}
 	{#snippet children(data)}
 		{#if data.total_transactions === 0}
-			<Notice title={pageText.noSales} text={pageText.noTransactionsHint} />
+			<Card><Notice class="px-0!" title={pageText.noSales} text={pageText.noTransactionsHint} /></Card>
 		{:else}
 			<PeakInsights {peak} />
 			<PeakCharts {peak} />

@@ -50,7 +50,7 @@ export const stationText = {
 	setupNotice: 'Stasiun yang belum diatur di cabang dianggap tidak dipakai. Pesanan selesai di stasiun terakhir yang dipakai cabang; tanpa stasiun yang dipakai, pesanan selesai saat dibayar.',
 	setupLoading: 'Memuat pengaturan stasiun',
 	setupLoadFailedTitle: 'Pengaturan gagal dimuat',
-	new: 'Baru',
+	new: 'Tambah stasiun',
 	setupDescription: 'Stasiun yang dipakai, target, dan arah kategori menu. Nilai bawaan berlaku di semua cabang; cabang boleh berbeda.',
 	setupTitle: 'Pengaturan Stasiun',
 	inUse: 'Dipakai',

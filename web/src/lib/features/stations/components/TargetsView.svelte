@@ -28,10 +28,9 @@
 	];
 </script>
 
-<ListSearch value={targets.search} placeholder={stationText.searchMenuPlaceholder} label={controlText.searchMenu} onsearch={(query) => targets.setSearch(query)} />
-
 <Card flush>
 	<CardHeader divided title={termText.menu} description={stationText.targetsDescription} icon="target-arrow" />
+	<ListSearch value={targets.search} placeholder={stationText.searchMenuPlaceholder} label={controlText.searchMenu} onsearch={(query) => targets.setSearch(query)} />
 	{#if targets.items.length === 0}
 		<Notice text={noMatchText('menu', targets.search !== '', targets.filters.count > 0) ?? stationText.noRoutedMenus} />
 	{:else}

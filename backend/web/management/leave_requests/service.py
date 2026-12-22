@@ -60,11 +60,11 @@ def _withdraw_marks(db: Session, request: LeaveRequest) -> None:
 
 
 def _mark_leave(db: Session, request: LeaveRequest) -> None:
-    """A record already present or late is not overwritten: the person really came."""
+    """A record that is present, late or holds a clock-in is not overwritten: the person really came."""
     status = AttendanceStatus(request.type.value)
     for schedule in repository.schedules_in(db, request.user_id, request.start_date, request.end_date):
         record = repository.attendance_in_slot(db, schedule)
-        if record is not None and record.status in PRESENT_STATUSES:
+        if record is not None and (record.status in PRESENT_STATUSES or record.clock_in_at is not None):
             continue
         if record is None:
             record = Attendance(
@@ -76,6 +76,4 @@ def _mark_leave(db: Session, request: LeaveRequest) -> None:
             )
             db.add(record)
         record.status = status
-        record.clock_in_at = None
-        record.clock_out_at = None
         record.note = request.reason[:MAX_ATTENDANCE_NOTE_LENGTH]

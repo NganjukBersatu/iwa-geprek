@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api';
 	import type { Task, TaskAttachment } from '$lib/api/types';
@@ -109,12 +110,12 @@
 					<p class="text-xs text-slate-600">
 						<RichText template={taskText.followUpOf} values={{ number: task.follow_up_number ?? 1, total: task.follow_up_total ?? 1, name: task.source_run.batch_name, day: formatDate(task.source_run.day) }} />
 					</p>
-					<div class="flex flex-wrap gap-2">
-						<Button label={taskText.viewSourceRun} icon="clipboard-check" compact onclick={() => void goto(batchRunPath(task.source_run!.id))} />
+					<ButtonRow>
+						<Button label={taskText.viewSourceRun} icon="clipboard-check" onclick={() => void goto(batchRunPath(task.source_run!.id))} />
 						{#if task.can_edit}
-							<Button label={taskText.followUpAgain} icon="user-plus" compact onclick={() => void goto(taskNewPath(task.source_run!.id))} />
+							<Button label={taskText.followUpAgain} icon="user-plus" onclick={() => void goto(taskNewPath(task.source_run!.id))} />
 						{/if}
-					</div>
+					</ButtonRow>
 				</section>
 			</Card>
 		{/if}

@@ -10,6 +10,7 @@
 		description,
 		size = 'md',
 		busy = false,
+		compact = false,
 		onclose,
 		children,
 		footer
@@ -19,6 +20,8 @@
 		description?: string;
 		size?: 'sm' | 'md' | 'lg';
 		busy?: boolean;
+		/** As tall as its content on a phone too, for a short question; without it a phone shows the dialog on the whole screen. */
+		compact?: boolean;
 		onclose: () => void;
 		children: Snippet;
 		footer?: Snippet;
@@ -33,9 +36,9 @@
 <Dialog open onOpenChange={(details) => !details.open && !busy && onclose()}>
 	<Portal>
 		<Dialog.Backdrop class="backdrop-in fixed inset-0 z-50 bg-slate-700/40" />
-		<Dialog.Positioner class="fixed inset-0 z-50 flex items-stretch justify-center tablet:items-center tablet:p-6">
-			<Dialog.Content class="modal-in flex h-dvh w-full flex-col bg-white outline-none tablet:h-auto tablet:max-h-[90dvh] tablet:rounded-xl tablet:shadow-xl {width[size]}">
-				<header bind:this={head} data-scroll-head class="flex items-start justify-between gap-3 border-b border-slate-100 bg-white px-4 py-3 tablet:rounded-t-xl tablet:px-6 tablet:py-4">
+		<Dialog.Positioner class="fixed inset-0 z-50 flex items-stretch justify-center tablet:items-center tablet:p-6 {compact ? 'max-tablet:items-center max-tablet:p-4' : ''}">
+			<Dialog.Content class="modal-in flex w-full flex-col bg-white outline-none {compact ? 'max-h-[calc(100dvh-2rem)] rounded-xl shadow-xl' : 'h-dvh'} tablet:h-auto tablet:max-h-[90dvh] tablet:rounded-xl tablet:shadow-xl {width[size]}">
+				<header bind:this={head} data-scroll-head class="flex {description ? 'items-start' : 'items-center'} justify-between gap-3 border-b border-slate-100 bg-white px-4 py-3 {compact ? 'rounded-t-xl' : ''} tablet:rounded-t-xl tablet:px-6 tablet:py-4">
 					<div class="min-w-0">
 						<Dialog.Title class="text-base font-semibold text-brand-ink">{title}</Dialog.Title>
 						{#if description}
@@ -50,7 +53,7 @@
 					{@render children()}
 				</div>
 				{#if footer}
-					<footer class="flex flex-col-reverse gap-2 border-t border-slate-100 px-4 py-3 tablet:flex-row tablet:items-center tablet:justify-end tablet:px-6">
+					<footer class="flex flex-col-reverse gap-2 border-t border-slate-100 px-4 py-3 tablet:flex-row tablet:flex-wrap tablet:items-center tablet:justify-end tablet:px-6">
 						{@render footer()}
 					</footer>
 				{/if}

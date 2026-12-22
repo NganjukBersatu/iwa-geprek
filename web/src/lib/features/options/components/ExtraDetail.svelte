@@ -50,7 +50,7 @@
 		{#if !extra.is_active}<Badge tone="neutral">{termText.inactive}</Badge>{/if}
 	{/snippet}
 	{#snippet extraActions(extra)}
-		<Button label={termText.recipe} icon="flask" variant="tertiary" disabled={detail.busy} onclick={() => editor.open({ kind: 'ekstra', id: extra.id, title: extra.name, lines: asLines(extra.recipe) })} />
+		<Button label={termText.recipe} icon="flask" variant="tertiary" tuck disabled={detail.busy} onclick={() => editor.open({ kind: 'ekstra', id: extra.id, title: extra.name, lines: asLines(extra.recipe) })} />
 	{/snippet}
 	{#snippet body(extra, context)}
 		<Card flush>

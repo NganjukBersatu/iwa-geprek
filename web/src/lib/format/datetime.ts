@@ -31,7 +31,7 @@ export function formatDateTime(iso: string): string {
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
-function clockMinutes(clock: string): number {
+export function clockMinutes(clock: string): number {
 	const [hour, minute] = clock.split(':').map(Number);
 	return (hour ?? 0) * MINUTES_PER_HOUR + (minute ?? 0);
 }

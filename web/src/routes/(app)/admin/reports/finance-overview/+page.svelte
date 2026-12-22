@@ -70,9 +70,9 @@
 		{#snippet actions()}
 			<FilterButton filters={overview.filters} />
 			{#if deposits.canView}
-				<Button label={pageText.depositColumns} icon="columns-3" compact active={deposits.columns} onclick={() => deposits.setColumns(!deposits.columns)} />
+				<Button label={pageText.depositColumns} icon="columns-3" tuck active={deposits.columns} onclick={() => deposits.setColumns(!deposits.columns)} />
 				{#if deposits.canManage}
-					<Button label={pageText.recordDeposit} icon="plus" variant="primary" compact onclick={() => deposits.openCreate()} />
+					<Button label={pageText.recordDeposit} icon="plus" variant="primary" onclick={() => deposits.openCreate()} />
 					<MoreButton selection={deposits.selection} />
 				{/if}
 			{/if}
@@ -101,7 +101,7 @@
 		<DepositHistory {deposits} />
 	{:else if data}
 		<Reveal>
-			<div class="grid grid-cols-1 gap-4 tablet:grid-cols-3">
+			<div class="grid grid-cols-1 gap-2 tablet:grid-cols-3 tablet:gap-4">
 				<SummaryCard
 					label={termText.income}
 					caption={format(pageText.cashAndNonCash, { cash: formatRupiah(data.total.cash_income), nonCash: formatRupiah(data.total.non_cash_income) })}

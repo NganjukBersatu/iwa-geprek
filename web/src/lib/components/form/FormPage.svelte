@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Button from '$lib/components/button/Button.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import PageIntro from '$lib/components/header/PageIntro.svelte';
 	import PageHeader from '$lib/components/header/PageHeader.svelte';
 	import { formPageText } from '$lib/text/form';
+	import FormActions from './FormActions.svelte';
 	import { unsavedChanges } from './unsaved-changes.svelte';
 
 	/** A form on a page of its own: back arrow and title above, groups of fields (FormSection) in one card that uses the width, and the actions in a bar that stays at the bottom edge. */
@@ -26,7 +26,7 @@
 		stacked?: boolean;
 		/** The card and the action bar use the whole width instead of stopping at the form width. */
 		wide?: boolean;
-		/** The trail to this page; with it the top is the trail, the title and the explanation, and there is no back arrow. */
+		/** The trail to this page; with it the arrow leads to the page above in the trail. */
 		trail?: { label: string; href?: string }[];
 		/** Kept so the forms moved from dialogs read the same; a page is as wide as the screen allows. */
 		size?: 'sm' | 'md' | 'lg';
@@ -45,11 +45,7 @@
 	{#if trail}
 		<PageIntro {title} {description} items={trail} />
 	{:else}
-		<PageHeader {title} {description}>
-			{#snippet leading()}
-				<Button label={formPageText.back} icon="arrow-left" variant="tertiary" small compact iconOnly disabled={busy} onclick={onclose} />
-			{/snippet}
-		</PageHeader>
+		<PageHeader {title} {description} back={{ label: formPageText.back, onclick: onclose, disabled: busy }} />
 	{/if}
 
 	{#if stacked}
@@ -59,6 +55,6 @@
 	{/if}
 
 	{#if footer}
-		<div class="sticky bottom-0 z-10 -mx-3 flex {stacked || wide ? '' : 'max-w-6xl'} flex-row flex-wrap items-center gap-2 border-t border-slate-100 bg-white px-4 py-3 hp-besar:-mx-4 tablet:mx-0 tablet:rounded-xl tablet:border">{@render footer()}</div>
+		<FormActions class={stacked || wide ? '' : 'max-w-6xl'}>{@render footer()}</FormActions>
 	{/if}
 </div>

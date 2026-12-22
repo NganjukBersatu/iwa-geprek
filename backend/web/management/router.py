@@ -66,7 +66,10 @@ from web.management.roles import routes as roles
 from web.management.screens import routes as screens
 from web.management.schedule.assignments import routes as schedule_assignments
 from web.management.schedule.days_off import routes as schedule_days_off
+from web.management.schedule.leaves import routes as schedule_leaves
+from web.management.schedule.overtime import routes as schedule_overtime
 from web.management.schedule.ranges import routes as schedule_ranges
+from web.management.schedule.regular_shifts import routes as schedule_regular_shifts
 from web.management.schedule.user_pool import routes as schedule_user_pool
 from web.management.session_history import routes as session_history
 from web.management.sessions import routes as sessions
@@ -123,7 +126,10 @@ router.include_router(leave_requests.router)
 router.include_router(sop.router)
 router.include_router(schedule_assignments.router)
 router.include_router(schedule_days_off.router)
+router.include_router(schedule_leaves.router)
+router.include_router(schedule_overtime.router)
 router.include_router(schedule_ranges.router)
+router.include_router(schedule_regular_shifts.router)
 router.include_router(schedule_user_pool.router)
 router.include_router(summary_report.router)
 router.include_router(trend_report.router)

@@ -14,6 +14,7 @@ export const memoryKey = {
 	pageSize: 'baris',
 	page: (path: string, list: string): string => `halaman.${path}.${list}`,
 	sort: (list: string): string => `urut.${list}`,
+	view: (screen: string): string => `tampilan.${screen}`,
 	guide: (id: string): string => `panduan.${id}`
 };
 

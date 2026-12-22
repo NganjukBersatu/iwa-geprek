@@ -1,10 +1,13 @@
 """Database reads for assignments."""
-from datetime import date
+from collections.abc import Collection
+from datetime import date, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.sorting import SqlSorting
+from app.models.attendance import Attendance
+from app.models.day_off import DayOff
 from app.models.role import Role
 from app.models.schedule import Schedule
 from app.models.shift_code import ShiftCode
@@ -21,7 +24,7 @@ SORTING = SqlSorting(
         "role": select(Role.name).where(Role.id == Schedule.role_id).scalar_subquery(),
         "note": Schedule.note,
     },
-    default=(Schedule.date, func.lower(_USER)),
+    default=(Schedule.date, func.lower(_USER), Schedule.starts_at),
     tiebreak=Schedule.id,
 )
 
@@ -51,3 +54,33 @@ def same_slot(db: Session, day: date, shift_code_id: str | None, user_id: str) -
     return db.scalar(
         select(Schedule).where(Schedule.date == day, Schedule.shift_code_id == shift_code_id, Schedule.user_id == user_id)
     )
+
+
+def around(db: Session, day: date, user_id: str, except_ids: Collection[str]) -> list[Schedule]:
+    """The person's other assignments on the day and the days next to it, since a night shift reaches the next day."""
+    return list(
+        db.scalars(
+            select(Schedule).where(
+                Schedule.user_id == user_id,
+                Schedule.date >= day - timedelta(days=1),
+                Schedule.date <= day + timedelta(days=1),
+                Schedule.id.not_in(except_ids),
+            )
+        ).all()
+    )
+
+
+def works_on(db: Session, day: date, user_id: str, except_id: str) -> bool:
+    return db.scalar(select(Schedule.id).where(Schedule.date == day, Schedule.user_id == user_id, Schedule.id != except_id).limit(1)) is not None
+
+
+def days_off_on(db: Session, day: date, user_id: str) -> list[DayOff]:
+    return list(db.scalars(select(DayOff).where(DayOff.date == day, DayOff.user_id == user_id)).all())
+
+
+def records_of(db: Session, schedule_id: str) -> list[Attendance]:
+    return list(db.scalars(select(Attendance).where(Attendance.schedule_id == schedule_id)).all())
+
+
+def has_clock_in(db: Session, schedule_id: str) -> bool:
+    return db.scalar(select(Attendance.id).where(Attendance.schedule_id == schedule_id, Attendance.clock_in_at.is_not(None)).limit(1)) is not None

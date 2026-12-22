@@ -6,7 +6,6 @@
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
 	import SummaryCard from '$lib/components/card/SummaryCard.svelte';
-	import BackButton from '$lib/components/button/BackButton.svelte';
 	import SaveButton from '$lib/components/button/SaveButton.svelte';
 	import Button from '$lib/components/button/Button.svelte';
 	import SelectField from '$lib/components/form/SelectField.svelte';
@@ -51,11 +50,7 @@
 </script>
 
 <div class="flex flex-col gap-4 tablet:gap-6">
-	<PageHeader title={data?.name ?? stationText.menuTarget} description={data ? format(stationText.targetFromStartToFinish, { station: data.station_name ?? stationText.noMakerStation }) : ''}>
-		{#snippet leading()}
-			<BackButton label={stationText.timeTarget} href={PAGES.stationTargets.path} />
-		{/snippet}
-	</PageHeader>
+	<PageHeader title={data?.name ?? stationText.menuTarget} description={data ? format(stationText.targetFromStartToFinish, { station: data.station_name ?? stationText.noMakerStation }) : ''} back={{ label: stationText.timeTarget, href: PAGES.stationTargets.path }} />
 
 	{#if target.error}
 		<Banner tone="danger" icon="alert-triangle" title={stationText.targetLoadFailedTitle}>

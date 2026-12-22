@@ -17,7 +17,6 @@ class GroupDraft:
     is_day_off: bool
     sort_order: int
     outlet_ids: tuple[str, ...]
-    crosses_midnight: bool = False
 
 
 @dataclass(frozen=True)
@@ -27,7 +26,6 @@ class GroupChanges:
     values: dict
     category: str | None = None
     outlet_ids: tuple[str, ...] | None = None
-    crosses_midnight: bool | None = None
 
 
 @dataclass(frozen=True)

@@ -23,6 +23,13 @@ class AssignmentUpdateIn(BaseModel):
     role_id: str | None = None
 
 
+class AssignmentHandOverIn(BaseModel):
+    """Another person, another date, or both; what is left out stays."""
+
+    user_id: str | None = None
+    date: dt.date | None = None
+
+
 class AssignmentSwapIn(BaseModel):
     first_id: str
     second_id: str
@@ -33,10 +40,12 @@ class AssignmentOut(BaseModel):
     date: dt.date
     user_id: str
     user_username: str
+    user_name: str = Field(description="The full name, or the username of someone without one")
     note: str | None
     shift_code_id: str | None
     role_id: str | None
     role_name: str | None
+    ends_at: dt.datetime | None = Field(description="When the shift ends; empty for a code without clock times")
     created_at: dt.datetime
     updated_at: dt.datetime
 

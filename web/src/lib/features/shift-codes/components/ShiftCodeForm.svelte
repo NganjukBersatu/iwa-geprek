@@ -57,7 +57,6 @@
 	const categoryOptions = $derived([...categories.map((name) => ({ value: name, label: name })), { value: ADD_CATEGORY, label: shiftCodeText.addCategoryOption }]);
 	const chosenCategory = $derived((addingCategory ? newCategory : categoryChoice).trim());
 	let dayOff = $state(current?.is_day_off ?? false);
-	let crossesMidnight = $state(current?.crosses_midnight ?? false);
 	let start = $state(current?.start_clock ?? '');
 	let end = $state(current?.end_clock ?? '');
 	let overtimeStart = $state(current?.overtime_start_clock ?? '');
@@ -66,7 +65,7 @@
 	let order = $state(String(current?.sort_order ?? 0));
 	const branches = new SvelteSet<string>(current ? current.branches.map((branch) => branch.id) : initial.soleOutlet ? [initial.soleOutlet] : []);
 	const errors = new FieldErrors(
-		{ code: termText.code, category: termText.category, start_clock: shiftCodeText.startTime, end_clock: shiftCodeText.endTime, overtime_start_clock: shiftCodeText.overtimeStart, overtime_end_clock: shiftCodeText.overtimeEnd, crosses_midnight: shiftCodeText.crossesMidnight, outlet_ids: termText.branch },
+		{ code: termText.code, category: termText.category, start_clock: shiftCodeText.startTime, end_clock: shiftCodeText.endTime, overtime_start_clock: shiftCodeText.overtimeStart, overtime_end_clock: shiftCodeText.overtimeEnd, outlet_ids: termText.branch },
 		() => fieldErrors
 	);
 
@@ -87,11 +86,7 @@
 		if (!dayOff && overtimeStart && !overtimeEnd) found.overtime_end_clock = shiftCodeText.overtimeEndRequired;
 		if (!dayOff && overtimeEnd && !overtimeStart) found.overtime_start_clock = shiftCodeText.overtimeStartRequired;
 		// Sama dengan aturan server, supaya admin tahu sebelum mengirim; server tetap yang memutuskan.
-		if (!dayOff && start && end) {
-			if (end === start) found.end_clock = shiftCodeText.endSameAsStart;
-			else if (end < start && !crossesMidnight) found.crosses_midnight = shiftCodeText.needsMidnight;
-			else if (end > start && crossesMidnight) found.crosses_midnight = shiftCodeText.midnightUnneeded;
-		}
+		if (!dayOff && start && end === start) found.end_clock = shiftCodeText.endSameAsStart;
 		if (branches.size === 0) found.outlet_ids = shiftCodeText.branchRequired;
 		if (!errors.check(found)) return;
 		onsave({
@@ -103,7 +98,6 @@
 			overtime_end_clock: dayOff ? null : overtimeEnd || null,
 			color,
 			is_day_off: dayOff,
-			crosses_midnight: dayOff ? false : crossesMidnight,
 			sort_order: Math.max(0, Math.trunc(Number(order) || 0)),
 			outlet_ids: [...branches]
 		});
@@ -125,12 +119,10 @@
 		{#if !dayOff}
 			<div class="grid gap-2 tablet:grid-cols-2">
 				<TextField label={shiftCodeText.startTime} type="time" bind:value={start} required error={errors.get('start_clock')} />
-				<TextField label={shiftCodeText.endTime} type="time" bind:value={end} required hint={shiftCodeText.endTimeHint} error={errors.get('end_clock')} />
+				<TextField label={shiftCodeText.endTime} type="time" bind:value={end} required hint={start && end && end < start ? shiftCodeText.endsNextDay : undefined} error={errors.get('end_clock')} />
 				<TextField label={shiftCodeText.overtimeStartOptional} type="time" bind:value={overtimeStart} error={errors.get('overtime_start_clock')} />
 				<TextField label={shiftCodeText.overtimeEndOptional} type="time" bind:value={overtimeEnd} error={errors.get('overtime_end_clock')} />
 			</div>
-			<CheckRow label={shiftCodeText.crossesMidnight} hint={shiftCodeText.crossesMidnightHint} checked={crossesMidnight} onchange={() => (crossesMidnight = !crossesMidnight)} />
-			{#if errors.get('crosses_midnight')}<p class="text-xs text-danger-700" role="alert">{errors.get('crosses_midnight')}</p>{/if}
 		{/if}
 	</FormSection>
 	<FormSection icon="palette" title={shiftCodeText.display} description={shiftCodeText.displayDescription}>

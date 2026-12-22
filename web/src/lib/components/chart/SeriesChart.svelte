@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onPhone } from '$lib/stores/screen';
 	import { axisTooltip, baseChartOptions, barSeries, chartInk, emphasisBars, lineSeries, peakIndex } from '$lib/charts/theme';
 	import { formatRupiahShort } from '$lib/format/currency';
 	import Chart from './Chart.svelte';
@@ -11,6 +12,9 @@
 		emphasize?: boolean;
 		stack?: string;
 	};
+
+	// Tiga nama deret turun ke baris kedua di HP, jadi grafik mulai lebih rendah.
+	const WRAPPED_LEGEND_TOP = 52;
 
 	let {
 		labels,
@@ -41,7 +45,7 @@
 		return {
 			...base,
 			legend: { ...base.legend, show: legend },
-			grid: { ...base.grid, top: legend ? 28 : 24 },
+			grid: { ...base.grid, top: legend ? (series.length > 2 && onPhone() ? WRAPPED_LEGEND_TOP : 28) : 24 },
 			xAxis: { ...base.xAxis, data: labels, axisLabel: { ...base.xAxis.axisLabel, interval: labels.length > 40 ? 'auto' : 0, hideOverlap: true } },
 			yAxis: { ...base.yAxis, axisLabel: { color: chartInk.muted, fontSize: 11, formatter: format }, splitNumber: 3 },
 			series: series.map((item) =>

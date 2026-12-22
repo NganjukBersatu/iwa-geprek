@@ -16,10 +16,10 @@
 	} = $props();
 </script>
 
-<div class="flex flex-nowrap items-center gap-2">
+<div class="flex flex-wrap items-center gap-2">
 	{#each secondary as action (action.label)}
 		{#if action.items}
-			<MenuButton label={action.label} icon={action.icon} items={action.items} disabled={action.disabled} hint={action.hint} compact />
+			<MenuButton label={action.label} icon={action.icon} items={action.items} disabled={action.disabled} hint={action.hint} />
 		{:else}
 			<Button
 				label={action.label}
@@ -29,7 +29,6 @@
 				disabled={action.disabled}
 				hint={action.hint}
 				onclick={action.onclick}
-				compact
 			/>
 		{/if}
 	{/each}

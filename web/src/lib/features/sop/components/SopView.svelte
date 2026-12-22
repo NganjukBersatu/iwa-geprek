@@ -49,10 +49,10 @@
 	<CardHeader divided title={sopText.listTitle} description={sop.ordering ? sopText.orderDescription : sopText.listDescription}>
 		{#snippet actions()}
 			{#if sop.ordering}
-				<CancelButton small compact onclick={() => sop.cancelOrdering()} />
-				<Button label={sopText.saveOrder} icon="device-floppy" variant="primary" compact disabled={sop.busy} onclick={() => void sop.saveOrder()} />
+				<CancelButton small onclick={() => sop.cancelOrdering()} />
+				<Button label={sopText.saveOrder} icon="device-floppy" variant="primary" disabled={sop.busy} onclick={() => void sop.saveOrder()} />
 			{:else if sop.canOrder && sop.items.length > 1}
-				<Button label={sopText.arrange} icon="arrows-sort" variant="tertiary" small compact onclick={() => void sop.startOrdering()} />
+				<Button label={sopText.arrange} icon="arrows-sort" variant="tertiary" small onclick={() => void sop.startOrdering()} />
 			{/if}
 		{/snippet}
 	</CardHeader>

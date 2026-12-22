@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.employee.schedule.constants import LOOKBACK_DAYS
+from app.employee.overtime.repository import HAS_SHIFT
 from app.models.overtime import Overtime
 from app.models.schedule import Schedule
 
@@ -26,6 +27,7 @@ def unplanned_around(db: Session, user_id: str, day: date) -> list[Overtime]:
         db.scalars(
             select(Overtime).where(
                 Overtime.user_id == user_id,
+                HAS_SHIFT,
                 Overtime.end_at.is_not(None),
                 Overtime.date >= day - timedelta(days=LOOKBACK_DAYS),
             )

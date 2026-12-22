@@ -105,7 +105,7 @@
 
 <Card flush>
 	<CardHeader divided title={visitorText.perDate} description={visitor.sort.param ? undefined : visitorText.newestFirst} />
-	<DataTable sort={visitor.sort} columns={days} rows={data.table} rowKey={(row) => row.date} rowClass={(row) => (row.transactions === 0 ? QUIET_VALUE : '')}>
+	<DataTable fold={7} sort={visitor.sort} columns={days} rows={data.table} rowKey={(row) => row.date} rowClass={(row) => (row.transactions === 0 ? QUIET_VALUE : '')}>
 		{#snippet first(row)}
 			{@const label = dayLabel(row.date)}
 			<span class={label.sunday ? 'text-danger-500' : ''}>{label.weekday}</span>

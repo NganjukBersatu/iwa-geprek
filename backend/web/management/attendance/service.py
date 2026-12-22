@@ -10,17 +10,17 @@ from app.employee.attendance.policy import BranchPolicy
 from app.employee.attendance.status_rules import refresh_status
 from app.employee.attendance.work_time import worked_minutes
 from app.employee.schedule.assignment import work_window
-from app.models.attendance import PRESENT_STATUSES, Attendance
+from app.models.attendance import PRESENT_STATUSES, Attendance, AttendanceStatus
 from app.models.user import User
 from web.management.attendance import messages, repository
-from web.management.attendance.constants import DAYS_IN_WEEK, MAX_RANGE_DAYS, NOT_FOUND
+from web.management.attendance.constants import DAYS_IN_WEEK, NOT_FOUND
 from web.management.attendance.domain import AttendanceChanges, AttendanceEntry, AttendanceFilter, AttendancePage, MarkDraft
 
 
 def list_page(db: Session, filter: AttendanceFilter, sort: str | None, page: int, size: int) -> AttendancePage:
-    """Only reads. A clock-in left open too long is closed when that employee next opens the app (app/employee/attendance/service.py), never from here."""
-    rows, total = repository.page_of(db, filter, sort, page, size)
-    return AttendancePage(entries=_entries(db, rows), total=total, page=page, size=size)
+    """Only reads; a shift that ended without a record is listed as absent, or as the approved leave of that day. A clock-in left open too long is closed when that employee next opens the app (app/employee/attendance/service.py), never from here."""
+    found = repository.page_of(db, filter, sort, page, size)
+    return AttendancePage(entries=_entries(db, found.rows, found.implied), total=found.total, page=page, size=size)
 
 
 def list_range(db: Session, filter: AttendanceFilter) -> list[AttendanceEntry]:
@@ -41,8 +41,6 @@ def mark(db: Session, admin: User, draft: MarkDraft) -> AttendanceEntry:
     if record is None:
         record = Attendance(outlet_id=user.outlet_id, user_id=draft.user_id, date=draft.date, shift_code_id=draft.shift_code_id)
         db.add(record)
-    elif draft.status not in PRESENT_STATUSES and record.clock_in_at is not None:
-        raise DomainError(messages.LEAVE_KEEPS_CLOCK_IN.format(username=user.username))
 
     record.status = draft.status
     if draft.schedule_id is not None:
@@ -53,17 +51,17 @@ def mark(db: Session, admin: User, draft: MarkDraft) -> AttendanceEntry:
     if draft.note is not None:
         record.note = draft.note.strip() or None
 
-    if draft.clock_in_at is not None:
-        record.clock_in_at = draft.clock_in_at
-    elif draft.status in PRESENT_STATUSES and record.clock_in_at is None:
-        record.clock_in_at = now()
     if draft.status not in PRESENT_STATUSES:
-        record.clock_in_at = None
-        record.clock_out_at = None
+        _apply_leave(db, record, user.username)
+    elif draft.clock_in_at is not None:
+        record.clock_in_at = draft.clock_in_at
+    elif record.clock_in_at is None:
+        _fill_clocks(db, record)
     if draft.clock_out_at is not None:
         record.clock_out_at = draft.clock_out_at
     _check_clocks(record)
     refresh_status(db, record)
+    _sync_schedule_use(db, record, used=record.clock_in_at is not None)
     db.commit()
     return _entry_of(db, record.id)
 
@@ -77,14 +75,11 @@ def get(db: Session, admin: User, record_id: str) -> AttendanceEntry:
 def edit(db: Session, admin: User, record_id: str, changes: AttendanceChanges) -> AttendanceEntry:
     record = _owned(db, admin, record_id)
     if changes.status is not None:
-        if changes.status not in PRESENT_STATUSES and record.clock_in_at is not None:
-            raise DomainError(messages.LEAVE_KEEPS_CLOCK_IN.format(username=_username(db, record)))
         record.status = changes.status
         if changes.status not in PRESENT_STATUSES:
-            record.clock_in_at = None
-            record.clock_out_at = None
+            _apply_leave(db, record, _username(db, record))
         elif record.clock_in_at is None:
-            record.clock_in_at = now()
+            _fill_clocks(db, record)
     if "clock_in_at" in changes.given:
         record.clock_in_at = changes.clock_in_at
     if "clock_out_at" in changes.given:
@@ -96,6 +91,7 @@ def edit(db: Session, admin: User, record_id: str, changes: AttendanceChanges) -
         raise DomainError(messages.PRESENT_NEEDS_CLOCK_IN)
     _check_clocks(record)
     refresh_status(db, record)
+    _sync_schedule_use(db, record, used=record.clock_in_at is not None)
     db.commit()
     return _entry_of(db, record.id)
 
@@ -104,6 +100,7 @@ def delete(db: Session, admin: User, record_id: str) -> None:
     record = _owned(db, admin, record_id)
     # Kejadian pengiriman milik absen ini ikut dihapus dalam transaksi yang sama, karena absen yang dirujuknya tidak ada lagi.
     repository.delete_events(db, record.id)
+    _sync_schedule_use(db, record, used=False)
     db.delete(record)
     db.commit()
 
@@ -122,6 +119,37 @@ def _username(db: Session, record: Attendance) -> str:
     return user.username if user else record.user_id
 
 
+def _apply_leave(db: Session, record: Attendance, username: str) -> None:
+    """Someone who came and then left sick or on leave keeps the clock-in, closed now or at the end of the shift; absent is only for who never came."""
+    if record.clock_in_at is None:
+        record.clock_out_at = None
+        return
+    if record.status is AttendanceStatus.ABSENT:
+        raise DomainError(messages.ABSENT_BUT_CAME.format(username=username))
+    if record.clock_out_at is None:
+        window = work_window(record.date, repository.find_schedule(db, record.schedule_id), repository.find_code(db, record.shift_code_id))
+        left_at = min(now(), window[1]) if window else now()
+        record.clock_out_at = max(left_at, as_aware(record.clock_in_at))
+
+
+def _fill_clocks(db: Session, record: Attendance) -> None:
+    """Marked present without hours: the clock decides while the shift runs, and a shift already over counts as worked in full."""
+    current = now()
+    schedule = repository.find_schedule(db, record.schedule_id)
+    window = work_window(record.date, schedule, repository.find_code(db, record.shift_code_id))
+    if window is None or current <= window[1]:
+        record.clock_in_at = current
+        return
+    record.clock_in_at, record.clock_out_at = window
+
+
+def _sync_schedule_use(db: Session, record: Attendance, *, used: bool) -> None:
+    """The schedule takes a clock-in only while its record has none, so a marked shift is not clocked twice and a removed one opens again."""
+    schedule = repository.find_schedule(db, record.schedule_id)
+    if schedule is not None and schedule.user_id == record.user_id:
+        schedule.clock_in_used = used
+
+
 def _check_clocks(record: Attendance) -> None:
     if record.clock_in_at is None or record.clock_out_at is None:
         return
@@ -130,7 +158,7 @@ def _check_clocks(record: Attendance) -> None:
 
 
 def _week_or_range(start: date | None, end: date | None) -> tuple[date, date]:
-    """The week of [end] (or of today) unless a range is given; two months at most."""
+    """The week of [end] (or of today) unless a range is given."""
     if start is None:
         anchor = end or today()
         start = anchor - timedelta(days=anchor.weekday())
@@ -138,8 +166,6 @@ def _week_or_range(start: date | None, end: date | None) -> tuple[date, date]:
         end = start + timedelta(days=DAYS_IN_WEEK - 1)
     if end < start:
         raise DomainError(messages.RANGE_BACKWARDS)
-    if (end - start).days + 1 > MAX_RANGE_DAYS:
-        raise DomainError(messages.RANGE_TOO_LONG)
     return start, end
 
 
@@ -155,7 +181,7 @@ def _entry_of(db: Session, record_id: str) -> AttendanceEntry:
     return _entries(db, [found])[0]
 
 
-def _entries(db: Session, rows: list[tuple[Attendance, User]]) -> list[AttendanceEntry]:
+def _entries(db: Session, rows: list[tuple[Attendance, User]], implied: frozenset[str] = frozenset()) -> list[AttendanceEntry]:
     schedules = repository.schedules_by_id(db, (record.schedule_id for record, _ in rows))
     codes = repository.codes_by_id(
         db,
@@ -192,6 +218,7 @@ def _entries(db: Session, rows: list[tuple[Attendance, User]]) -> list[Attendanc
                 penalty=penalty,
                 work_minutes=worked,
                 events=tuple(events.get(record.id, ())),
+                recorded=record.id not in implied,
             )
         )
     return entries

@@ -12,7 +12,7 @@
 
 <ManageShell manage={channels} filters={channels.filters} title={PAGES.salesChannels.label} description={salesChannelText.description} loadingText={salesChannelText.loading}>
 	{#snippet actions()}
-		<Button label={salesChannelText.add} icon="plus" variant="primary" compact onclick={() => void goto(salesChannelNewPath())} />
+		<Button label={salesChannelText.add} icon="plus" variant="primary" onclick={() => void goto(salesChannelNewPath())} />
 	{/snippet}
 	{#snippet children()}
 		<SalesChannelsView {channels} />

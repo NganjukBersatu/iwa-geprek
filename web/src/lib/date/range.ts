@@ -98,15 +98,56 @@ export function formatDayMonth(iso: string): string {
 	return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 }
 
+/** The short form for a card or a table cell: the year is written once when both days share it. */
+export function formatShortRange(range: DateRange): string {
+	if (range.from === range.to) return formatDate(range.from);
+	const sameYear = range.from.slice(0, 4) === range.to.slice(0, 4);
+	return `${sameYear ? formatDayMonth(range.from) : formatDate(range.from)} – ${formatDate(range.to)}`;
+}
+
 export function formatMonthYear(iso: string): string {
 	return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** Every day of the range in order, at most `limit` of them. */
-export function datesIn(range: DateRange, limit: number): string[] {
+/** The stretch of the same length right before or after; whole calendar months move by whole months. */
+export function neighbourRange(range: DateRange, direction: 1 | -1): DateRange {
+	const wholeMonths = range.from.endsWith('-01') && shiftDays(range.to, 1).endsWith('-01');
+	if (!wholeMonths) {
+		const step = datesIn(range).length * direction;
+		return { from: shiftDays(range.from, step), to: shiftDays(range.to, step) };
+	}
+	const [year, month] = range.from.split('-').map(Number) as [number, number];
+	const [endYear, endMonth] = range.to.split('-').map(Number) as [number, number];
+	const months = (endYear - year) * 12 + endMonth - month + 1;
+	const firstOf = (offset: number): string => new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 10);
+	return { from: firstOf(months * direction), to: shiftDays(firstOf(months * direction + months), -1) };
+}
+
+/** Every day of the range in order. */
+export function datesIn(range: DateRange): string[] {
 	const days: string[] = [];
-	for (let day = range.from; day <= range.to && days.length < limit; day = shiftDays(day, 1)) days.push(day);
+	for (let day = range.from; day <= range.to; day = shiftDays(day, 1)) days.push(day);
 	return days;
+}
+
+/** The day number in a list of dates; the month is named where it starts when the list spans several. */
+export function dayInList(iso: string, dates: string[]): string {
+	const severalMonths = dates[0]?.slice(0, 7) !== dates.at(-1)?.slice(0, 7);
+	return severalMonths && (iso === dates[0] || iso.endsWith('-01')) ? formatDayMonth(iso) : String(Number(iso.slice(8)));
+}
+
+/** Joins neighbouring days that read the same, so a long list stays as short as what it says. */
+export function dateRuns(dates: string[], keyOf: (date: string) => string): string[][] {
+	const runs: string[][] = [];
+	let lastKey = '';
+	for (const date of dates) {
+		const key = keyOf(date);
+		const run = runs.at(-1);
+		if (run && key === lastKey && shiftDays(run.at(-1)!, 1) === date) run.push(date);
+		else runs.push([date]);
+		lastKey = key;
+	}
+	return runs;
 }
 
 export function weekdayName(iso: string): string {

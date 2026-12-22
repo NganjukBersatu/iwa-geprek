@@ -9,6 +9,8 @@ type FilterDefBase = {
 	key: string;
 	label: string;
 	requires?: FilterRequirement;
+	/** The page shows the value in a field of its own, so no chip repeats it. */
+	onPage?: boolean;
 };
 
 export type SelectFilterDef = FilterDefBase & {
@@ -22,7 +24,6 @@ export type DateFilterDef = FilterDefBase & {
 	kind: 'date';
 	presets?: DatePreset[];
 	reach: DateReach;
-	maxDays?: number;
 	/** The preset the list shows while no range is picked; never shown as a chip or remembered. */
 	empty?: string;
 };

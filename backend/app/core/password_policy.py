@@ -4,8 +4,8 @@ import re
 from app.core import brand, messages
 from app.core.errors import DomainError
 
-# Tanpa MFA, panjang minimal 15 karakter; tidak ada aturan campuran jenis karakter dan tidak ada pergantian berkala.
-MIN_PASSWORD_LENGTH = 15
+# Panjang minimal 8 karakter (keputusan pemilik); tidak ada aturan campuran jenis karakter dan tidak ada pergantian berkala.
+MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 128
 
 # Kata sandi dengan lebih sedikit karakter berbeda daripada ini hampir pasti pengulangan.

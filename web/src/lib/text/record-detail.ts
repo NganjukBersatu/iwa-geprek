@@ -3,7 +3,6 @@ export type RecordText = {
 	back: string;
 	loading: string;
 	loadFailed: string;
-	retry: string;
 	edit: string;
 	remove: string;
 	locked: string;
@@ -21,7 +20,6 @@ export function recordText(noun: string, backTo: string): RecordText {
 		back: `Kembali ke ${backTo}`,
 		loading: `Memuat ${noun}...`,
 		loadFailed: `${capital(noun)} gagal dimuat`,
-		retry: 'Coba lagi',
 		edit: 'Ubah',
 		remove: 'Hapus',
 		locked: 'Tidak bisa diubah',
@@ -36,7 +34,6 @@ export function recordText(noun: string, backTo: string): RecordText {
 export type CreateText = {
 	loading: string;
 	loadFailed: string;
-	retry: string;
 	created: string;
 	createFailed: string;
 };
@@ -45,7 +42,6 @@ export function createText(noun: string): CreateText {
 	return {
 		loading: 'Menyiapkan formulir...',
 		loadFailed: 'Formulir gagal dimuat',
-		retry: 'Coba lagi',
 		created: `${capital(noun)} {name} ditambahkan.`,
 		createFailed: `Gagal menyimpan ${noun}.`
 	};

@@ -66,7 +66,7 @@
 	const look = (pressed: boolean) => (pressed ? `${base} bg-brand-soft text-brand` : `${base} text-slate-600 hover:bg-brand-soft hover:text-brand`);
 </script>
 
-<div role="toolbar" aria-label={controlText.textFormat} class="flex flex-wrap items-center gap-x-1 gap-y-0.5 border-b border-slate-100 bg-slate-50 px-2 py-1">
+<div role="toolbar" aria-label={controlText.textFormat} class="flex items-center gap-x-1 gap-y-0.5 border-b max-tablet:overflow-x-auto max-tablet:[&>*]:shrink-0 tablet:flex-wrap border-slate-100 bg-slate-50 px-2 py-1">
 	{#key version}
 		{#each groups as group, index (group.name)}
 			{#if index > 0}<span class="mx-1 h-5 w-px bg-slate-200" aria-hidden="true"></span>{/if}

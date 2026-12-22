@@ -92,7 +92,7 @@
 {#if !denied}
 	<PickerField label={termText.cashierSession} {summary} chosen={picked !== null} bind:open {hint}>
 		<SearchBox bind:value={search} label={expenseText.searchSession} onsearch={(query) => sessions.search(query)} />
-		<div class="flex flex-wrap items-center gap-1.5">
+		<div class="flex items-center gap-1.5 max-tablet:overflow-x-auto max-tablet:py-1 max-tablet:[scrollbar-width:none]! tablet:flex-wrap">
 			<Button label={expenseText.newest} active={range === null} onclick={() => setRange(null)} />
 			{#each presets as preset (preset.value)}
 				<Button label={preset.label} active={activePreset === preset.value} onclick={() => setRange(presetRange(preset.value, todayIso()))} />

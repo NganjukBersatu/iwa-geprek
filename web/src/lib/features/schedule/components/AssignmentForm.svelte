@@ -55,7 +55,7 @@
 	const current = untrack(() => assignment);
 	const trail = [
 		{ label: PAGES.schedule.label, href: PAGES.schedule.path },
-		{ label: `${current.user_username} · ${formatDate(current.date)}`, href: assignmentPath(current.id) },
+		{ label: `${current.user_name} · ${formatDate(current.date)}`, href: assignmentPath(current.id) },
 		{ label: actionText.edit }
 	];
 
@@ -101,7 +101,7 @@
 </script>
 
 <FormPage
-	title={format(scheduleText.editAssignmentTitle, { name: current.user_username })}
+	title={format(scheduleText.editAssignmentTitle, { name: current.user_name })}
 	description={formatDate(current.date)}
 	stacked
 	{trail}

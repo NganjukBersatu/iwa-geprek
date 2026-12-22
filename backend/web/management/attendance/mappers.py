@@ -63,6 +63,7 @@ def attendance_out(entry: AttendanceEntry, base_url: str) -> AttendanceOut:
     user = entry.user
     return AttendanceOut(
         id=record.id,
+        recorded=entry.recorded,
         user_id=record.user_id,
         username=user.username,
         name=user.name,

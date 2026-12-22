@@ -153,6 +153,8 @@
 		if (choice.value === value) return;
 		value = choice.value;
 		onchange?.(choice.value);
+		// Tombol tidak memancarkan change sendiri, padahal penjaga isian belum tersimpan mendengarkannya.
+		button?.dispatchEvent(new Event('change', { bubbles: true }));
 	}
 
 	function move(step: 1 | -1): void {

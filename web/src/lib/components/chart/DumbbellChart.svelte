@@ -31,7 +31,7 @@
 				type: 'value' as const,
 				axisLine: { show: false },
 				axisTick: { show: false },
-				axisLabel: { color: chartInk.muted, fontSize: 11, formatter: format },
+				axisLabel: { color: chartInk.muted, fontSize: 11, formatter: format, hideOverlap: true },
 				splitLine: base.yAxis.splitLine
 			},
 			yAxis: {

@@ -20,7 +20,7 @@
 		disabled?: boolean;
 		onpick?: (file: File) => void;
 		actions?: Snippet;
-		/** drop: a picture with a drop area. chooser: one line, a button and the name of the chosen file. */
+		/** drop: a picture with a drop area. chooser: one line from tablet up, the drop area on a phone. */
 		variant?: 'drop' | 'chooser';
 	} = $props();
 
@@ -84,17 +84,17 @@
 <section class="flex flex-col gap-2">
 	<h3 class="text-xs font-semibold text-slate-600">{label}</h3>
 	{#if variant === 'chooser'}
-		<label class="flex h-10 w-full max-w-md overflow-hidden rounded-md border border-slate-200 bg-white focus-within:border-brand-focus focus-within:ring-2 focus-within:ring-brand-line {locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}" ondragover={dragover} ondragleave={() => (dragging = false)} ondrop={drop}>
+		<label class="hidden h-10 w-full max-w-md tablet:flex overflow-hidden rounded-md border border-slate-200 bg-white focus-within:border-brand-focus focus-within:ring-2 focus-within:ring-brand-line {locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}" ondragover={dragover} ondragleave={() => (dragging = false)} ondrop={drop}>
 			<span class="flex items-center border-r border-slate-200 bg-brand-page px-4 text-sm font-semibold whitespace-nowrap text-brand transition-colors duration-(--duration-instant) hover:bg-brand-tint motion-reduce:transition-none">{preparing ? formText.preparingPhoto : formText.chooseFile}</span>
 			<span class="flex min-w-0 flex-1 items-center truncate px-3 text-sm {file ? 'text-slate-800' : 'text-slate-500'} {dragging ? 'bg-brand-soft' : ''}" title={file?.name}>{file ? file.name : current ? formText.savedPhoto : formText.noFile}</span>
 			<input type="file" accept="image/*" class="sr-only" disabled={locked} onchange={pick} />
 		</label>
-		<p class="text-xs text-slate-500">{formText.photoHint}</p>
-	{:else}
+		<p class="hidden text-xs text-slate-500 tablet:block">{formText.photoHint}</p>
+	{/if}
 	<label
 		class="flex cursor-pointer items-center rounded-lg border border-brand-line transition-colors motion-reduce:transition-none {shown && !unreadable
 			? 'gap-3 bg-white p-2'
-			: 'flex-col justify-center gap-1 border-dashed px-4 py-5 text-center'} {dragging ? 'border-brand bg-brand-soft' : shown && !unreadable ? 'hover:border-brand' : 'bg-brand-soft hover:border-brand'} {locked ? 'cursor-not-allowed opacity-60' : ''}"
+			: 'flex-col justify-center gap-1 border-dashed px-4 py-5 text-center'} {dragging ? 'border-brand bg-brand-soft' : shown && !unreadable ? 'hover:border-brand' : 'bg-brand-soft hover:border-brand'} {locked ? 'cursor-not-allowed opacity-60' : ''} {variant === 'chooser' ? 'tablet:hidden' : ''}"
 		ondragover={dragover}
 		ondragleave={() => (dragging = false)}
 		ondrop={drop}
@@ -115,7 +115,6 @@
 		{/if}
 		<input type="file" accept="image/*" class="sr-only" disabled={locked} onchange={pick} />
 	</label>
-	{/if}
 	{#if actions}
 		<div class="flex flex-wrap items-center gap-2">{@render actions()}</div>
 	{/if}

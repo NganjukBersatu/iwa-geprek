@@ -15,13 +15,14 @@ const advice = (row: TurnoverRow) => (Number(row.suggested_purchase) > 0 ? `${qt
 
 export const turnoverColumns: Column<TurnoverRow>[] = [
 	{ key: 'nama', label: termText.ingredient, align: 'left', value: (row) => row.name, sort: 'name' },
-	{ key: 'satuan', label: termText.unit, align: 'left', value: (row) => row.unit, class: () => 'text-slate-500', sort: 'unit' },
-	{ key: 'stok', label: termText.stock, value: (row) => qty(row.closing_stock), class: (row) => (Number(row.closing_stock) <= 0 ? 'font-semibold text-danger-700' : 'font-semibold'), sort: 'stock' },
+	{ key: 'satuan', label: termText.unit, brief: true, align: 'left', value: (row) => row.unit, class: () => 'text-slate-500', sort: 'unit' },
+	{ key: 'stok', label: termText.stock, brief: true, value: (row) => qty(row.closing_stock), class: (row) => (Number(row.closing_stock) <= 0 ? 'font-semibold text-danger-700' : 'font-semibold'), sort: 'stock' },
 	{ key: 'terjual', label: turnoverText.sold, value: (row) => qty(row.sold), sort: 'sold' },
 	{ key: 'susut', label: turnoverText.shrinkage, value: (row) => qty(row.shrinkage), class: (row) => (Number(row.shrinkage) > 0 ? 'text-warning-700' : QUIET_VALUE), sort: 'shrinkage' },
 	{ key: 'harian', label: 'Pakai/Hari', value: (row) => qty(row.daily_usage), sort: 'daily_usage' },
 	{
 		key: 'sisa',
+		brief: true,
 		label: termText.remaining,
 		value: left,
 		class: (row) => (row.status === 'out' ? 'font-semibold text-danger-700' : row.status === 'urgent' ? 'font-semibold text-warning-700' : 'font-semibold'),
@@ -36,6 +37,6 @@ export const turnoverColumns: Column<TurnoverRow>[] = [
 	},
 	{ key: 'gerak', label: turnoverText.lastMovement, value: moved, class: (row) => (row.status === 'dormant' ? 'font-medium text-category-700' : 'text-slate-500'), sort: 'idle_days' },
 	{ key: 'nilai', label: turnoverText.value, value: (row) => formatRupiah(row.stock_value), sort: 'value' },
-	{ key: 'saran', label: turnoverText.purchaseAdvice, value: advice, class: (row) => (Number(row.suggested_purchase) > 0 ? 'font-bold text-brand' : QUIET_VALUE), sort: 'suggested' },
+	{ key: 'saran', label: turnoverText.purchaseAdvice, brief: true, value: advice, class: (row) => (Number(row.suggested_purchase) > 0 ? 'font-bold text-brand' : QUIET_VALUE), sort: 'suggested' },
 	{ key: 'status', label: termText.status, align: 'left', value: (row) => statusLabels[row.status], sort: 'status' }
 ];

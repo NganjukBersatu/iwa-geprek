@@ -74,6 +74,7 @@
 				label={channel.is_active ? salesChannelText.deactivate : salesChannelText.activate}
 				icon={channel.is_active ? 'eye-off' : 'eye'}
 				variant="tertiary"
+				tuck
 				disabled={detail.busy}
 				onclick={() => (channel.is_active ? (deactivating = channel) : setActive(true))}
 			/>

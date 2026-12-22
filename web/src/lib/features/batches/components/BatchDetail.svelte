@@ -151,8 +151,8 @@
 		{/if}
 	{/snippet}
 	{#snippet extraActions(batch)}
-		<Button label={batch.is_active ? batchText.deactivate : batchText.activate} icon={batch.is_active ? 'eye-off' : 'eye'} disabled={detail.busy} onclick={() => void setActive(batch, !batch.is_active)} />
-		<Button label={batchText.copyToBranches} icon="copy" disabled={detail.busy} onclick={() => void openCopy()} />
+		<Button label={batch.is_active ? batchText.deactivate : batchText.activate} icon={batch.is_active ? 'eye-off' : 'eye'} tuck disabled={detail.busy} onclick={() => void setActive(batch, !batch.is_active)} />
+		<Button label={batchText.copyToBranches} icon="copy" tuck disabled={detail.busy} onclick={() => void openCopy()} />
 	{/snippet}
 	{#snippet body(batch)}
 		{#if batch.target === TARGET_USER && batch.user.length === 0}

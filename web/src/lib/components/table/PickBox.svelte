@@ -3,4 +3,4 @@
 	let { label, checked, disabled = false, onchange }: { label: string; checked: boolean; disabled?: boolean; onchange: () => void } = $props();
 </script>
 
-<input type="checkbox" {checked} {disabled} {onchange} onclick={(event) => event.stopPropagation()} aria-label={label} class="size-4 shrink-0 accent-brand" />
+<input type="checkbox" {checked} {disabled} {onchange} onclick={(event) => event.stopPropagation()} aria-label={label} class="size-4 shrink-0 accent-brand max-tablet:size-6" />

@@ -1,10 +1,8 @@
 <script lang="ts">
-	import SaveButton from '$lib/components/button/SaveButton.svelte';
-	import Button from '$lib/components/button/Button.svelte';
-	import Banner from '$lib/components/card/Banner.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
 	import { FieldErrors, focusRefused } from '$lib/components/form/field-errors.svelte';
+	import SettingsForm from '$lib/components/form/SettingsForm.svelte';
 	import TextField from '$lib/components/form/TextField.svelte';
 	import MoneyField from '$lib/components/form/MoneyField.svelte';
 	import { formatRupiah } from '$lib/format/currency';
@@ -13,7 +11,6 @@
 	import { format } from '$lib/text/format';
 
 	let { rules }: { rules: AttendanceRulesState } = $props();
-
 
 	const MAX_TOLERANCE = 180;
 	const MAX_PENALTY = 1_000_000;
@@ -62,17 +59,15 @@
 </script>
 
 {#if rules.rules}
-	<Card>
-		<CardHeader title={attendanceRulesText.latenessRules} description={attendanceRulesText.latenessRulesDescription} />
-		<div class="mt-4 grid gap-4 tablet:grid-cols-3">
-			<TextField label={attendanceRulesText.lateToleranceMinutes} inputmode="numeric" bind:value={tolerance} hint={attendanceRulesText.lateToleranceHint} error={errors.get('late_tolerance_minutes')} />
-			<MoneyField label={attendanceRulesText.deductionPerMinuteRupiah} bind:value={penalty} hint={attendanceRulesText.deductionHint} error={errors.get('late_penalty_per_minute')} />
-			<TextField label={attendanceRulesText.autoCloseHours} inputmode="numeric" bind:value={hours} hint={attendanceRulesText.autoCloseHint} error={errors.get('auto_close_after_hours')} />
-		</div>
-		{#if example}<p class="mt-3 rounded-lg bg-brand-page px-3 py-2 text-xs text-slate-600">{example}</p>{/if}
-		{#if rules.actionError && errors.count === 0}<div class="mt-3"><Banner tone="danger" icon="alert-triangle">{rules.actionError}</Banner></div>{/if}
-		<div class="mt-4">
-			<SaveButton label={attendanceRulesText.saveRules} icon="device-floppy" busy={rules.busy} onclick={submit} />
-		</div>
-	</Card>
+	<SettingsForm busy={rules.busy} error={errors.count === 0 ? rules.actionError : ''} onsave={submit}>
+		<Card>
+			<CardHeader title={attendanceRulesText.latenessRules} description={attendanceRulesText.latenessRulesDescription} />
+			<div class="mt-4 grid gap-4 tablet:grid-cols-3">
+				<TextField label={attendanceRulesText.lateToleranceMinutes} inputmode="numeric" bind:value={tolerance} hint={attendanceRulesText.lateToleranceHint} error={errors.get('late_tolerance_minutes')} />
+				<MoneyField label={attendanceRulesText.deductionPerMinuteRupiah} bind:value={penalty} hint={attendanceRulesText.deductionHint} error={errors.get('late_penalty_per_minute')} />
+				<TextField label={attendanceRulesText.autoCloseHours} inputmode="numeric" bind:value={hours} hint={attendanceRulesText.autoCloseHint} error={errors.get('auto_close_after_hours')} />
+			</div>
+			{#if example}<p class="mt-3 rounded-lg bg-brand-page px-3 py-2 text-xs text-slate-600">{example}</p>{/if}
+		</Card>
+	</SettingsForm>
 {/if}

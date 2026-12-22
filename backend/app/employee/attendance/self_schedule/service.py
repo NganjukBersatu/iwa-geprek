@@ -9,7 +9,7 @@ from app.core.errors import DomainError
 from app.employee.attendance import messages
 from app.employee.attendance.self_schedule import repository
 from app.employee.attendance.self_schedule.domain import Options, Suggestion
-from app.employee.schedule.assignment import Window, work_window
+from app.employee.schedule.assignment import Window, overlaps, work_window
 from app.employee.schedule.constants import SELF_SCHEDULE_RANGE_MINUTES
 from app.employee.schedule.lookup import around, nearby_days
 from app.models.outlet import Outlet
@@ -29,7 +29,7 @@ def _windows(db: Session, user: User, at: datetime) -> list[Window]:
 
 
 def _free(suggestion: Suggestion, windows: list[Window]) -> bool:
-    return all(not (suggestion.starts_at < end and start < suggestion.ends_at) for start, end in windows)
+    return not any(overlaps((suggestion.starts_at, suggestion.ends_at), window) for window in windows)
 
 
 def can_make(db: Session, user: User, at: datetime) -> bool:

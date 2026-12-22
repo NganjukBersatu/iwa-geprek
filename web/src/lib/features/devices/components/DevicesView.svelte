@@ -25,7 +25,7 @@
 	<CardHeader divided title={deviceText.listTitle} description={deviceText.listDescription}>
 		{#snippet actions()}
 			{#if devices.items.length > 0}
-				<Button label={deviceText.addDevice} icon="plus" variant="primary" compact onclick={() => void goto(deviceNewPath())} />
+				<Button label={deviceText.addDevice} icon="plus" variant="primary" onclick={() => void goto(deviceNewPath())} />
 			{/if}
 		{/snippet}
 	</CardHeader>

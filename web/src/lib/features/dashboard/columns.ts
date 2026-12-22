@@ -8,7 +8,7 @@ import { dashboardCardText } from '$lib/text/dashboard-cards';
 
 export type SessionKind = 'income' | 'expense' | 'profit';
 
-const NOT_CLOSED = 'belum tutup shift';
+const NOT_CLOSED = 'belum tutup sesi kas';
 
 export const sessionValue = (kind: SessionKind, row: SessionRow): number => (kind === 'income' ? row.income : kind === 'expense' ? row.expense : row.income - row.expense);
 

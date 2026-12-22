@@ -19,6 +19,7 @@ from web.management.schedule.assignments.mappers import assignment_out
 from web.management.schedule.assignments.schemas import (
     AssignmentCreateIn,
     AssignmentOut,
+    AssignmentHandOverIn,
     AssignmentSwapIn,
     AssignmentSwapOut,
     AssignmentUpdateIn,
@@ -100,6 +101,17 @@ def swap_assignments(
     with _domain_errors():
         first, second = service.swap(db, user.locked_outlet_id, body.first_id, body.second_id)
     return AssignmentSwapOut(first=assignment_out(first), second=assignment_out(second))
+
+
+@router.post("/{schedule_id}/hand-over", response_model=AssignmentOut)
+def hand_over_assignment(
+    schedule_id: str,
+    body: AssignmentHandOverIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_permission(PERMISSION_MANAGE)),
+):
+    with _domain_errors():
+        return assignment_out(service.hand_over(db, user.locked_outlet_id, schedule_id, body.user_id, body.date))
 
 
 @router.patch("/{schedule_id}", response_model=AssignmentOut)

@@ -19,19 +19,19 @@
 	const detail = $derived(new BranchDetailState(page.params['id'] as string));
 
 	// Bagian yang izinnya tidak dimiliki peran ini tidak ditampilkan sama sekali.
-	const tabs = $derived<{ key: BranchTab; label: string }[]>([
-		{ key: BRANCH_TABS.summary, label: branchDetailText.tabs.summary },
-		{ key: BRANCH_TABS.periods, label: branchDetailText.tabs.periods },
+	const tabs = $derived<{ key: BranchTab; label: string; icon: string }[]>([
+		{ key: BRANCH_TABS.summary, label: branchDetailText.tabs.summary, icon: 'info-circle' },
+		{ key: BRANCH_TABS.periods, label: branchDetailText.tabs.periods, icon: 'calendar' },
 		...(access.opens(PAGES.cafeSettings.screen)
 			? [
-					{ key: BRANCH_TABS.receipt, label: branchDetailText.tabs.receipt },
-					{ key: BRANCH_TABS.pricing, label: branchDetailText.tabs.pricing },
-					{ key: BRANCH_TABS.cashier, label: branchDetailText.tabs.cashier }
+					{ key: BRANCH_TABS.receipt, label: branchDetailText.tabs.receipt, icon: 'receipt' },
+					{ key: BRANCH_TABS.pricing, label: branchDetailText.tabs.pricing, icon: 'percentage' },
+					{ key: BRANCH_TABS.cashier, label: branchDetailText.tabs.cashier, icon: 'cash-register' }
 				]
 			: []),
-		...(access.opens(PAGES.attendanceRules.screen) ? [{ key: BRANCH_TABS.rules, label: branchDetailText.tabs.rules }] : []),
-		...(access.opens(PAGES.devices.screen) ? [{ key: BRANCH_TABS.devices, label: branchDetailText.tabs.devices }] : []),
-		...(access.opens(PAGES.printers.screen) ? [{ key: BRANCH_TABS.printers, label: branchDetailText.tabs.printers }] : [])
+		...(access.opens(PAGES.attendanceRules.screen) ? [{ key: BRANCH_TABS.rules, label: branchDetailText.tabs.rules, icon: 'clock' }] : []),
+		...(access.opens(PAGES.devices.screen) ? [{ key: BRANCH_TABS.devices, label: branchDetailText.tabs.devices, icon: 'device-tablet' }] : []),
+		...(access.opens(PAGES.printers.screen) ? [{ key: BRANCH_TABS.printers, label: branchDetailText.tabs.printers, icon: 'printer' }] : [])
 	]);
 
 	// Periode berjalan diubah lewat halaman edit cabang, tempat pola tanggal tutup bukunya diatur.

@@ -56,7 +56,7 @@ def update_group(db: Session, admin: User, key: str, changes: GroupChanges) -> C
         _ensure_rename_free(db, rows, new_code)
 
     for row in rows:
-        row_service.update(db, admin, row.id, ShiftCodeChanges(values=dict(values), crosses_midnight=changes.crosses_midnight))
+        row_service.update(db, admin, row.id, ShiftCodeChanges(values=dict(values)))
 
     if changes.outlet_ids is not None and not admin.locked_outlet_id:
         _set_branches(db, admin, key, rows, changes.outlet_ids)
@@ -111,7 +111,6 @@ def _row_draft(draft: GroupDraft, category_id: str, code: str) -> ShiftCodeDraft
         color=draft.color,
         is_day_off=draft.is_day_off,
         sort_order=draft.sort_order,
-        crosses_midnight=draft.crosses_midnight,
     )
 
 

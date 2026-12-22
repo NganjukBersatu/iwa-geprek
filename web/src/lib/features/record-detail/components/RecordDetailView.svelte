@@ -1,7 +1,7 @@
 <script lang="ts" generics="T, U, C">
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
 	import { goto } from '$app/navigation';
 	import { onMount, type Snippet } from 'svelte';
-	import BackButton from '$lib/components/button/BackButton.svelte';
 	import Button from '$lib/components/button/Button.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
@@ -81,12 +81,7 @@
 </script>
 
 {#if detail.error}
-	<Banner tone="danger" icon="alert-triangle" title={text.loadFailed}>
-		{detail.error}
-		{#snippet action()}
-			<Button label={text.retry} onclick={() => void detail.load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={text.loadFailed} error={detail.error} back={{ label: text.back, href: back.path }} onretry={() => void detail.load()} />
 {:else if record && address.editing && form && detail.config.update && editable(record)}
 	{@render form({
 		record,
@@ -118,10 +113,7 @@
 				{/snippet}
 			</PageIntro>
 		{:else}
-			<PageHeader title={title(record)} description={description?.(record, detail.context)}>
-				{#snippet leading()}
-					<BackButton label={text.back} href={back.path} />
-				{/snippet}
+			<PageHeader title={title(record)} description={description?.(record, detail.context)} back={{ label: text.back, href: back.path }}>
 				{#snippet actions()}
 					{#if badgeOf}{@render badgeOf(record)}{/if}
 					{@render controls()}

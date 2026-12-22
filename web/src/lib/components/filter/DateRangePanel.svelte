@@ -3,6 +3,7 @@
 	import { DatePicker } from '@skeletonlabs/skeleton-svelte';
 	import { parseDate, type DateValue } from '@internationalized/date';
 	import { lastPickable, type DateRange, type DateReach } from '$lib/date/range';
+	import { WIB_ZONE } from '$lib/date/zone';
 	import { controlText } from '$lib/text/controls';
 
 	let {
@@ -34,6 +35,7 @@
 	inline
 	selectionMode="range"
 	locale="id-ID"
+	timeZone={WIB_ZONE}
 	startOfWeek={1}
 	max={last !== null ? parseDate(last) : undefined}
 	defaultValue={initial}

@@ -7312,6 +7312,11 @@ export interface components {
             user_id: string;
             /** User Username */
             user_username: string;
+            /**
+             * User Name
+             * @description The full name, or the username of someone without one
+             */
+            user_name: string;
             /** Note */
             note: string | null;
             /** Shift Code Id */
@@ -7320,6 +7325,11 @@ export interface components {
             role_id: string | null;
             /** Role Name */
             role_name: string | null;
+            /**
+             * Ends At
+             * @description When the shift ends; empty for a code without clock times
+             */
+            ends_at: string | null;
             /**
              * Created At
              * Format: date-time
@@ -7330,6 +7340,51 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** DayOvertimeCreateIn */
+        DayOvertimeCreateIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** DayOvertimeOut */
+        DayOvertimeOut: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Note */
+            note: string | null;
+        };
+        /** AssignmentHandOverIn */
+        AssignmentHandOverIn: {
+            /** User Id */
+            user_id?: string | null;
+            /** Date */
+            date?: string | null;
         };
         /** AssignmentSwapIn */
         AssignmentSwapIn: {
@@ -7390,6 +7445,8 @@ export interface components {
         AttendanceOut: {
             /** Id */
             id: string;
+            /** Recorded */
+            recorded: boolean;
             /** User Id */
             user_id: string;
             /** Username */
@@ -9329,12 +9386,6 @@ export interface components {
              */
             sort_order: number;
             /**
-             * Crosses Midnight
-             * @description The admin's statement that the end clock falls on the next day; required when the end is earlier than the start
-             * @default false
-             */
-            crosses_midnight: boolean;
-            /**
              * Outlet Ids
              * @description Branches that use this code; an account bound to one branch gets that branch whatever it sends
              */
@@ -9374,7 +9425,7 @@ export interface components {
              * Clock Problem
              * @description A saved code whose hours are not reasonable and need a look
              */
-            clock_problem: ("same_clock" | "too_long") | null;
+            clock_problem: "same_clock" | null;
             /** Branches */
             branches: components["schemas"]["ShiftCodeGroupBranchOut"][];
             /**
@@ -9406,11 +9457,6 @@ export interface components {
             is_day_off?: boolean | null;
             /** Sort Order */
             sort_order?: number | null;
-            /**
-             * Crosses Midnight
-             * @description Required as true when the new clocks put the end earlier than the start
-             */
-            crosses_midnight?: boolean | null;
             /** Outlet Ids */
             outlet_ids?: string[] | null;
         };
@@ -12670,6 +12716,137 @@ export interface components {
              */
             show_at: string;
         };
+        /** RegularShiftOut */
+        RegularShiftOut: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Days
+             * @description Shift code ids per day; the first day is Monday of this week, an empty day is off, and the days repeat
+             */
+            days: string[][];
+            /**
+             * Filled Through
+             * Format: date
+             */
+            filled_through: string;
+        };
+        /** RegularShiftPersonIn */
+        RegularShiftPersonIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Days
+             * @description Shift code ids per day; the first day is Monday of this week, an empty day is off, and the days repeat
+             */
+            days: string[][];
+        };
+        /** RegularShiftPlanIn */
+        RegularShiftPlanIn: {
+            /**
+             * People
+             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
+             */
+            people: components["schemas"]["RegularShiftPersonIn"][];
+        };
+        /** RegularShiftDatesIn */
+        RegularShiftDatesIn: {
+            /**
+             * People
+             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
+             */
+            people: components["schemas"]["RegularShiftPersonIn"][];
+            /**
+             * Replace Own
+             * @description Also replaces the days ahead that were set by hand
+             * @default false
+             */
+            replace_own?: boolean;
+            /**
+             * Weekdays
+             * @description The weekdays being set, Monday is 0; days set by hand on the others stay. Empty means every weekday
+             */
+            weekdays?: number[] | null;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+        };
+        /** RegularShiftIn */
+        RegularShiftIn: {
+            /**
+             * People
+             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
+             */
+            people: components["schemas"]["RegularShiftPersonIn"][];
+            /**
+             * Replace Own
+             * @description Also replaces the days ahead that were set by hand
+             * @default false
+             */
+            replace_own?: boolean;
+            /**
+             * Weekdays
+             * @description The weekdays being set, Monday is 0; days set by hand on the others stay. Empty means every weekday
+             */
+            weekdays?: number[] | null;
+        };
+        /** RegularShiftOwnDaysOut */
+        RegularShiftOwnDaysOut: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Dates
+             * @description Days ahead set by hand that differ from the plan
+             */
+            dates: string[];
+        };
+        /** LeaveOut */
+        LeaveOut: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** User Username */
+            user_username: string;
+            type: components["schemas"]["LeaveType"];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+        };
+        /** RegularShiftStopIn */
+        RegularShiftStopIn: {
+            /** User Ids */
+            user_ids: string[];
+        };
+        /** RegularShiftResultOut */
+        RegularShiftResultOut: {
+            /** People */
+            people: number;
+            /**
+             * Kept Days
+             * @description Days already set by hand, counted per person, where the rule does not apply
+             */
+            kept_days: number;
+        };
+        /** RegularShiftStopOut */
+        RegularShiftStopOut: {
+            /** People */
+            people: number;
+        };
         /** OccupiedDayOut */
         OccupiedDayOut: {
             /**
@@ -12679,7 +12856,7 @@ export interface components {
             date: string;
             /**
              * Current
-             * @description The codes the day holds now
+             * @description The shifts or days off that have to go for the new schedule
              */
             current: string[];
             /**
@@ -13803,9 +13980,9 @@ export interface components {
             date: string;
             /**
              * Shift Code Id
-             * @description A work code, or a code marked as a day off
+             * @description A work code, a code marked as a day off, or null to empty the day; repeat the date for several shifts
              */
-            shift_code_id: string;
+            shift_code_id: string | null;
         };
         /** RangeIn */
         RangeIn: {
@@ -13821,7 +13998,18 @@ export interface components {
              * @description Every day to schedule; a date left out is not touched
              */
             days: components["schemas"]["RangeDayIn"][];
+            /**
+             * @description add keeps the shifts already there; set makes each day hold exactly what is sent
+             * @default set
+             */
+            mode: components["schemas"]["RangeMode"];
         };
+        /**
+         * RangeMode
+         * @description ADD puts shifts next to what the day holds; SET makes the day hold exactly what is sent.
+         * @enum {string}
+         */
+        RangeMode: "add" | "set";
         /** RangeResultOut */
         RangeResultOut: {
             /** Saved */
@@ -13845,6 +14033,11 @@ export interface components {
              * @description Every day to schedule; a date left out is not touched
              */
             days: components["schemas"]["RangeDayIn"][];
+            /**
+             * @description add keeps the shifts already there; set makes each day hold exactly what is sent
+             * @default set
+             */
+            mode: components["schemas"]["RangeMode"];
             /**
              * Replace Dates
              * @description The occupied dates the admin confirmed to replace
@@ -15289,12 +15482,6 @@ export interface components {
              * @default 0
              */
             sort_order: number;
-            /**
-             * Crosses Midnight
-             * @description The admin's statement that the end clock falls on the next day; required when the end is earlier than the start
-             * @default false
-             */
-            crosses_midnight: boolean;
         };
         /** ShiftCodeGroupBranchOut */
         ShiftCodeGroupBranchOut: {
@@ -15341,7 +15528,7 @@ export interface components {
              * Clock Problem
              * @description A saved code whose hours are not reasonable and need a look
              */
-            clock_problem: ("same_clock" | "too_long") | null;
+            clock_problem: "same_clock" | null;
         };
         /**
          * ShiftCodeUpdateIn
@@ -15366,11 +15553,6 @@ export interface components {
             is_day_off?: boolean | null;
             /** Sort Order */
             sort_order?: number | null;
-            /**
-             * Crosses Midnight
-             * @description Required as true when the new clocks put the end earlier than the start
-             */
-            crosses_midnight?: boolean | null;
         };
         /**
          * ShopOut

@@ -18,6 +18,7 @@
 {#if peak.data}
 	<Card>
 		<CardHeader
+			stacked
 			class="mb-4"
 			title={peak.diving ? format(productPeakText.hourPerMinute, { hour: hourLabel(peak.data.focus_hour ?? 0) }) : format(productPeakText.itemsSoldPer, { unit: unitLower })}
 			description={format(productPeakText.heatmapCaption, { count: peak.data.series.length, search: peak.search ? ` · disaring \"${peak.search}\"` : '' })}

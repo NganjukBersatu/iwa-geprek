@@ -10,7 +10,8 @@
 	import { dayText, parseDay } from '$lib/date/parse';
 	import { summarize } from '$lib/components/table/bulk';
 	import { parseNumber } from '$lib/format/number';
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
+	import { onPhone } from '$lib/stores/screen';
 	import Button from '../button/Button.svelte';
 	import BranchField from '../form/BranchField.svelte';
 	import Dropdown from '../form/Dropdown.svelte';
@@ -32,6 +33,7 @@
 		initialRows = 5,
 		withBranch = false,
 		asPage = false,
+		shared,
 		onbranch,
 		onfinished,
 		onclose
@@ -50,6 +52,8 @@
 		withBranch?: boolean;
 		/** True on a page of its own (a route) instead of a dialog over the list. */
 		asPage?: boolean;
+		/** Fields that apply to every row, shown under the branch and given the branch chosen there. */
+		shared?: Snippet<[string]>;
 		onbranch?: (outletId: string) => void;
 		onfinished?: (result: BulkResult) => void;
 		onclose: () => void;
@@ -59,18 +63,21 @@
 
 	let nextUid = 1;
 	const blankRow = (): Row => ({ uid: nextUid++, values: Object.fromEntries(columns.map((column) => [column.key, ''])), error: '' });
-	const freshRows = () => Array.from({ length: untrack(() => initialRows) }, blankRow);
+	const freshRows = () => Array.from({ length: onPhone() ? 1 : untrack(() => initialRows) }, blankRow);
 
 	let outletId = $state('');
 	let rows = $state<Row[]>(freshRows());
 	let sending = $state(false);
 	let error = $state('');
 	let summary = $state('');
+	let someFailed = $state(false);
 	let warning = $state('');
 
 	const parent = $derived(pageAt(page.url.pathname));
 	const trail = $derived([...(parent ? [{ label: parent.label, href: parent.path }] : []), { label: title }]);
 
+	/** Di HP isian pertama selebar baris; isian terakhir ikut melebar bila tidak punya pasangan. */
+	const spansRow = (index: number) => index === 0 || (index === columns.length - 1 && index % 2 === 1);
 	const isEmpty = (row: Row) => columns.every((column) => (row.values[column.key] ?? '').trim() === '');
 	const filled = $derived(rows.filter((row) => !isEmpty(row)).length);
 
@@ -178,6 +185,7 @@
 			const remaining = rows.filter((row) => failed.has(row.uid));
 			rows = remaining.length ? remaining : freshRows();
 			summary = summarize(result, 'disimpan');
+			someFailed = result.failed > 0;
 			onfinished?.(result);
 			if (result.failed === 0) {
 				toast.show(summary);
@@ -195,13 +203,17 @@
 	{#if withBranch}
 		<div class="mb-3"><BranchField bind:value={outletId} /></div>
 	{/if}
+	{#if shared}
+		<div class="mb-3 flex flex-col gap-3">{@render shared(outletId)}</div>
+	{/if}
 	<p class="text-xs leading-5 text-slate-500">
 		<RichText template={controlText.bulkEntryPasteHint} values={{ label: controlText.pasteFromSheets, hint: hint }} />
 	</p>
 
+	<!-- Di HP setiap baris menjadi satu kartu isian, supaya tidak perlu digeser ke samping. -->
 	<div class="relative mt-3 overflow-x-auto rounded-lg border border-slate-200">
-		<table class="w-full min-w-xl text-sm">
-			<thead class="bg-slate-50 text-left text-xs text-slate-500">
+		<table class="w-full text-sm max-tablet:block tablet:min-w-xl">
+			<thead class="max-tablet:hidden bg-slate-50 text-left text-xs text-slate-500">
 				<tr>
 					<th class="w-8 px-2 py-2 text-center font-medium">#</th>
 					{#each columns as column (column.key)}
@@ -210,12 +222,16 @@
 					<th class="w-8"><span class="sr-only">{controlText.removeRow}</span></th>
 				</tr>
 			</thead>
-			<tbody class="divide-y divide-slate-100">
+			<tbody class="divide-y divide-slate-200 max-tablet:block tablet:divide-slate-100">
 				{#each rows as row, rowIndex (row.uid)}
-					<tr class={row.error ? 'bg-danger-50' : ''}>
-						<td class="px-2 py-1 text-center text-xs text-slate-500">{rowIndex + 1}</td>
+					<tr class="max-tablet:grid max-tablet:grid-cols-2 max-tablet:gap-3 max-tablet:p-3 {row.error ? 'bg-danger-50' : ''}">
+						<td class="px-2 py-1 text-center text-xs text-slate-500 max-tablet:-order-2 max-tablet:self-center max-tablet:p-0 max-tablet:text-left max-tablet:font-semibold">
+							<span class="tablet:hidden">{format(controlText.bulkRow, { row: rowIndex + 1 })}</span>
+							<span class="max-tablet:hidden">{rowIndex + 1}</span>
+						</td>
 						{#each columns as column, columnIndex (column.key)}
-							<td class="px-1 py-1">
+							<td class="px-1 py-1 max-tablet:flex max-tablet:flex-col max-tablet:justify-end max-tablet:p-0 {spansRow(columnIndex) ? 'max-tablet:col-span-2' : ''}">
+								<span class="mb-1 block text-xs text-slate-500 tablet:hidden" aria-hidden="true">{column.label}{#if column.required}<span class="text-danger-500"> *</span>{/if}</span>
 								{#if column.kind === 'select'}
 									<Dropdown bind:value={row.values[column.key]} options={column.options ?? []} empty="—" aria-label={format(controlText.columnRow, { column: column.label, row: rowIndex + 1 })} size="sm" class="w-full" />
 								{:else}
@@ -226,19 +242,19 @@
 										onblur={column.kind === 'date' ? () => (row.values[column.key] = tidy(column, row.values[column.key] ?? '')) : undefined}
 										aria-label={format(controlText.columnRow, { column: column.label, row: rowIndex + 1 })}
 										onpaste={(event) => paste(event, rowIndex, columnIndex)}
-										class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm focus:border-brand focus:outline-none {column.kind === 'number' ? 'text-right' : ''}"
+										class="w-full rounded-lg border border-slate-200 px-2 py-1.5 max-tablet:h-11 text-sm focus:border-brand focus:outline-none {column.kind === 'number' ? 'text-right' : ''}"
 									/>
 								{/if}
 							</td>
 						{/each}
-						<td class="px-1 py-1 text-center">
+						<td class="px-1 py-1 text-center max-tablet:-order-1 max-tablet:p-0 max-tablet:text-right">
 							<button type="button" onclick={() => removeRow(row.uid)} aria-label={format(controlText.removeRowNumber, { row: rowIndex + 1 })} class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-danger-500">
 								<i class="ti ti-x" aria-hidden="true"></i>
 							</button>
 						</td>
 					</tr>
 					{#if row.error}
-						<tr class="bg-danger-50"><td></td><td colspan={columns.length + 1} class="px-2 pb-1.5 text-xs text-danger-700">{row.error}</td></tr>
+						<tr class="bg-danger-50 max-tablet:block"><td class="max-tablet:hidden"></td><td colspan={columns.length + 1} class="px-2 pb-1.5 max-tablet:block max-tablet:px-3 max-tablet:pb-3 text-xs text-danger-700">{row.error}</td></tr>
 					{/if}
 				{/each}
 			</tbody>
@@ -257,7 +273,7 @@
 		<div class="mt-3"><Banner tone="danger" icon="alert-triangle">{error}</Banner></div>
 	{/if}
 	{#if summary}
-		<div class="mt-3"><Banner tone="success" icon="circle-check">{summary}</Banner></div>
+		<div class="mt-3"><Banner tone={someFailed ? 'warning' : 'success'} icon={someFailed ? 'alert-triangle' : 'circle-check'}>{summary}</Banner></div>
 	{/if}
 {/snippet}
 
@@ -268,7 +284,7 @@
 
 {#if asPage}
 	<FormPage wide {title} description={controlText.bulkEntryHint} {trail} busy={sending} {onclose} footer={actions}>
-		{@render content()}
+		<div>{@render content()}</div>
 	</FormPage>
 {:else}
 	<Modal open {title} size="lg" busy={sending} {onclose}>

@@ -47,7 +47,7 @@
 	{:else}
 		<DataTable {columns} rows={expenses.items} rowKey={(row) => row.id} loading={expenses.loading} selection={expenses.selection} trailing="jumlah" sort={expenses.sort} onopen={(row) => void goto(expensePath(row.id))}>
 			{#snippet first(row)}
-				<span class="inline-flex items-center gap-2">
+				<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 					<span>{row.item_name}</span>
 					{#if row.receipt_url}
 						<a href={row.receipt_url} target="_blank" rel="noopener" class="text-brand" aria-label={format(expenseText.viewReceipt, { name: row.item_name })}><i class="ti ti-receipt" aria-hidden="true"></i></a>

@@ -1,8 +1,6 @@
 /** The sentences of the leave requests: the list, approving, rejecting, and removing. */
 export const leaveRequestText = {
 	leave: 'Izin',
-	title: 'Pengajuan izin',
-	description: 'Persetujuan menandai karyawan izin atau sakit pada setiap shift yang dijadwalkan di rentangnya. Keputusan bisa diubah kalau salah tekan.',
 	searchPlaceholder: 'Cari nama atau alasan...',
 	search: 'Cari pengajuan izin',
 	loadFailedTitle: 'Pengajuan gagal dimuat',
@@ -13,9 +11,11 @@ export const leaveRequestText = {
 	attachmentLink: 'Link lampiran',
 	reject: 'Tolak',
 	approve: 'Setujui',
+	changeDecision: 'Ubah keputusan',
+	keepDecision: 'Batal',
 	removeTitle: 'Hapus pengajuan izin?',
-	removeNote: 'Tanda izin atau sakit di kehadiran dari pengajuan ini juga dihapus.',
-	removeIrreversible: 'Pengajuan ini dihapus dan tidak bisa dikembalikan.',
+	removeNote: '{type} **{name}** ({period}) dihapus dan tidak bisa dikembalikan.',
+	removeApprovedNote: '{type} **{name}** ({period}) dihapus dan tidak bisa dikembalikan. Tandanya di jadwal dan kehadiran ikut dihapus.',
 	pending: 'Menunggu',
 	approved: 'Disetujui',
 	rejected: 'Ditolak',

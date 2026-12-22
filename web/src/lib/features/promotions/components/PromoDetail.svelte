@@ -42,6 +42,7 @@
 			label={promo.is_active ? promotionText.deactivate : promotionText.activate}
 			icon={promo.is_active ? 'player-pause' : 'player-play'}
 			variant="tertiary"
+			tuck
 			disabled={detail.busy}
 			onclick={() => void detail.change((current) => api.promotions.updatePromo(current.id, { is_active: !current.is_active }), promotionText.promoStatusChangeFailed)}
 		/>

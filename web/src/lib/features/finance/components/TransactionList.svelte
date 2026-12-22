@@ -57,7 +57,7 @@
 		{#if report.rows.length === 0}
 			<Notice text={financeText.noTransactionsMatch} />
 		{:else}
-			<DataTable sort={list.sort} {columns} rows={report.rows} rowKey={(row) => row.id} rowClass={(row) => (row.voided ? 'opacity-60' : '')} trailing="total" loading={list.loading}>
+			<DataTable fold={7} summary={(row) => `${row.voided ? financeText.voidedPrefix : ''}${row.cashier} · ${row.method_label}`} sort={list.sort} {columns} rows={report.rows} rowKey={(row) => row.id} rowClass={(row) => (row.voided ? 'opacity-60' : '')} trailing="total" loading={list.loading}>
 				{#snippet cell(row, column)}
 					{#if column.key === 'metode'}
 						<Badge>{row.voided ? financeText.voidedPrefix : ''}{column.value(row)}</Badge>

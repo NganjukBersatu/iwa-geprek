@@ -2,13 +2,17 @@
 	import { goto } from '$app/navigation';
 	import { scheduleBulkPath } from '$lib/nav/pages';
 	import Button from '$lib/components/button/Button.svelte';
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import MoreButton from '$lib/components/button/MoreButton.svelte';
 	import ManageShell from '$lib/features/manage/ManageShell.svelte';
 	import ScheduleView from '$lib/features/schedule/components/ScheduleView.svelte';
+	import { DayEdit } from '$lib/features/schedule/day-edit.svelte';
 	import { ScheduleState } from '$lib/features/schedule/schedule.svelte';
+	import { scheduleText } from '$lib/text/schedule';
 	import { pageText } from '$lib/text/pages';
 
 	const schedule = new ScheduleState();
+	const edit = new DayEdit(schedule);
 </script>
 
 <ManageShell
@@ -20,11 +24,15 @@
 >
 	{#snippet actions()}
 		{#if schedule.canArrange}
-			<Button label={pageText.bulkEntry} icon="list-details" compact onclick={() => void goto(scheduleBulkPath())} />
-			<MoreButton selection={schedule.selection} />
+			<Button label={scheduleText.arrangeAction} icon="calendar-plus" variant="primary" onclick={() => edit.arrange()} />
+			<!-- Keduanya bekerja pada tabel, yang di HP diganti daftar karyawan. -->
+			<ButtonRow class="max-tablet:hidden">
+				<Button label={pageText.bulkEntry} icon="list-details" onclick={() => void goto(scheduleBulkPath())} />
+				{#if schedule.view === 'list'}<MoreButton selection={schedule.selection} />{/if}
+			</ButtonRow>
 		{/if}
 	{/snippet}
 	{#snippet children()}
-		<ScheduleView {schedule} />
+		<ScheduleView {schedule} {edit} />
 	{/snippet}
 </ManageShell>

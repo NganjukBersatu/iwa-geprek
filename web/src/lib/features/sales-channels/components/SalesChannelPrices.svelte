@@ -124,7 +124,7 @@
 			<SelectField label={salesChannelText.rounding} bind:value={rounding} options={roundingSteps} />
 		</div>
 		<div>
-			<Button label={salesChannelText.fillAutomatically} icon="wand" variant="tertiary" compact disabled={busy || loading} onclick={fillAutomatically} />
+			<Button label={salesChannelText.fillAutomatically} icon="wand" variant="tertiary" disabled={busy || loading} onclick={fillAutomatically} />
 		</div>
 	</div>
 	{#if error}
@@ -148,7 +148,7 @@
 	<div class="flex flex-col gap-3 border-t border-brand-line p-4">
 		<CheckRow label={salesChannelText.allBranches} hint={salesChannelText.pricesAllBranchesHint} checked={allBranches} onchange={() => (allBranches = !allBranches)} />
 		<div>
-			<Button label={salesChannelText.savePrices} icon="device-floppy" variant="primary" compact loading={busy} disabled={loading} onclick={() => void save()} />
+			<Button label={salesChannelText.savePrices} icon="device-floppy" variant="primary" loading={busy} disabled={loading} onclick={() => void save()} />
 		</div>
 	</div>
 </Card>

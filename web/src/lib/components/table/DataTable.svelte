@@ -1,9 +1,11 @@
 <script lang="ts" generics="T">
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import type { Snippet } from 'svelte';
 	import { reorder } from '$lib/motion/transitions';
 	import { tones, type Tone } from '../card/tone';
 	import Skeleton from '../skeleton/Skeleton.svelte';
 	import PickBox from './PickBox.svelte';
+	import PhoneFold from './PhoneFold.svelte';
 	import type { Column } from './types';
 	import type { Selection } from './selection.svelte';
 	import type { ListSort } from './list-sort.svelte';
@@ -28,7 +30,9 @@
 		actions,
 		trailing,
 		summary,
+		phone,
 		loading = false,
+		fold = Infinity,
 		sort
 	}: {
 		columns: Column<T>[];
@@ -49,7 +53,11 @@
 		trailing?: string;
 		/** Di layar HP, satu baris ringkas ini menggantikan daftar label dan isi. */
 		summary?: (row: T) => string;
+		/** Di layar HP, menggantikan daftar kartu; pilihan urutan tetap tampil di atasnya. */
+		phone?: Snippet;
 		loading?: boolean;
+		/** Di layar HP, jumlah baris yang tampil sebelum tombol Lihat semua. */
+		fold?: number;
 		/** The order the server applies; a column with a `sort` key gets a button in its header. */
 		sort?: ListSort;
 	} = $props();
@@ -85,6 +93,23 @@
 	const side = $derived(columns.find((column) => column.key === trailing));
 	const meta = $derived(columns.slice(1).filter((column) => column.key !== trailing));
 	const align = (column: Column<T>) => (column.align === 'left' ? 'text-left' : '');
+	// Isian kosong tidak ikut memakan tinggi kartu.
+	const LONG_VALUE = 30;
+	/** Isi yang panjang ditaruh terakhir, supaya isian pendek di sekitarnya tetap sebaris. */
+	const phoneFields = (row: T, expanded: boolean) => {
+		const fields = meta.filter((column) => (column.input || column.value(row) !== EMPTY_VALUE) && (!briefed || expanded || column.brief));
+		const long = (column: Column<T>) => !column.input && column.value(row).length > LONG_VALUE;
+		return [...fields.filter((column) => !long(column)), ...fields.filter(long)];
+	};
+	const HALF = 'min-w-[calc((100%-0.75rem)/2)]!';
+	const THIRD = 'min-w-[calc((100%-1.5rem)/3)]!';
+	/** Tepat tiga isian berbagi satu baris menurut panjang isinya, supaya isi yang sedikit lebih panjang tidak menurunkan yang terakhir. */
+	const SHARED = 'grow min-w-[22%]!';
+	/** Tiga sebaris, kecuali dua atau empat isian dan isian yang diketik. */
+	const fieldWidth = (fields: Column<T>[]) => {
+		if (fields.some((column) => column.input) || fields.length === 2 || fields.length === 4) return HALF;
+		return fields.length === 3 ? SHARED : THIRD;
+	};
 	const surface = (row: T, fallback: string) => {
 		const mark = highlight(row);
 		return mark === false ? fallback : tones[mark === true ? 'success' : mark].surface;
@@ -93,9 +118,16 @@
 	const pickable = $derived(rows.filter(selectable).map(rowKey));
 	const picked = (row: T) => selection?.has(rowKey(row)) ?? false;
 	const interactive = $derived(!!detail || !!onopen);
+	const briefed = $derived(!interactive && meta.some((column) => column.brief));
+	// Isian tidak boleh berada di dalam tombol: Safari tidak memfokusnya, dan spasi ikut menekan barisnya.
+	const holdsInput = $derived(picking || columns.some((column) => column.input));
+	const phoneInteractive = $derived(interactive || briefed);
+	const openByKey = (event: KeyboardEvent, row: T) => {
+		if (event.key === 'Enter' && event.target === event.currentTarget) toggle(row);
+	};
 	const toggle = (row: T) => {
 		if (onopen) return onopen(row);
-		if (!detail) return;
+		if (!detail && !briefed) return;
 		open = open === rowKey(row) ? null : rowKey(row);
 		if (open !== null) onunfold?.(row);
 	};
@@ -188,6 +220,11 @@
 	</div>
 {/if}
 
+{#if phone}
+<div class="tablet:hidden" aria-busy={loading}>{@render phone()}</div>
+{:else}
+<PhoneFold count={loading ? 0 : rows.length} limit={fold}>
+{#snippet children(foldClass)}
 <ul class="divide-y divide-slate-100 tablet:hidden" aria-busy={loading}>
 	{#if loading}
 		{#each { length: SKELETON_ROWS } as _, line (line)}
@@ -197,35 +234,36 @@
 			</li>
 		{/each}
 	{:else}
-	{#each rows as row (rowKey(row))}
+	{#each rows as row, index (rowKey(row))}
 		{@const expanded = open === rowKey(row)}
-		<li animate:reorder class="{picked(row) ? 'bg-brand-page' : surface(row, '')} {rowClass(row)}">
+		<li animate:reorder class="{picked(row) ? 'bg-brand-page' : surface(row, '')} {rowClass(row)} {foldClass(index)}">
 			<svelte:element
-				this={interactive ? 'button' : 'div'}
-				role={interactive ? 'button' : undefined}
-				type={interactive ? 'button' : undefined}
-				onclick={interactive ? () => toggle(row) : undefined}
-				aria-expanded={detail ? expanded : undefined}
+				this={phoneInteractive && !holdsInput ? 'button' : 'div'}
+				role={phoneInteractive ? 'button' : undefined}
+				type={phoneInteractive && !holdsInput ? 'button' : undefined}
+				tabindex={phoneInteractive ? 0 : undefined}
+				onclick={phoneInteractive ? () => toggle(row) : undefined}
+				onkeydown={holdsInput ? (event: KeyboardEvent) => openByKey(event, row) : undefined}
+				aria-expanded={detail || briefed ? expanded : undefined}
 				class="block w-full px-4 py-2.5 text-left"
 			>
 				<span class="flex items-start justify-between gap-3">
 					<span class="flex min-w-0 items-start gap-2 text-sm font-semibold text-slate-800">
 						{#if picking}{@render pick(row)}{/if}
-						{#if interactive}<i class="ti {expanded && detail ? 'ti-chevron-down' : 'ti-chevron-right'} mt-0.5 shrink-0 text-slate-400" aria-hidden="true"></i>{/if}
+						{#if phoneInteractive}<i class="ti {expanded && (detail || briefed) ? 'ti-chevron-down' : 'ti-chevron-right'} mt-0.5 shrink-0 text-slate-400" aria-hidden="true"></i>{/if}
 						<span class="min-w-0">{#if first}{@render first(row)}{:else}{lead.value(row)}{/if}</span>
 					</span>
 					{#if side}
-						<span class="max-w-[60%] text-right text-sm font-semibold {side.class?.(row) ?? 'text-slate-800'}">{#if cell}{@render cell(row, side)}{:else}{side.value(row)}{/if}</span>
+						<span class="max-w-[60%] shrink-0 text-right text-sm font-semibold {side.class?.(row) ?? 'text-slate-800'}">{#if cell}{@render cell(row, side)}{:else}{side.value(row)}{/if}</span>
 					{/if}
 				</span>
-				{#if summary}
+				{#if summary && !(briefed && expanded)}
 				<span class="mt-0.5 block text-xs wrap-break-word text-slate-500">{summary(row)}</span>
 				{:else}
-				<dl class="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1.5 text-xs">
-					<!-- Isian kosong tidak ikut memakan tinggi kartu. -->
-					{#each meta.filter((column) => column.value(row) !== EMPTY_VALUE) as column (column.key)}
-						<!-- Isian pertama di tepi kiri dan yang terakhir di tepi kanan, sejajar dengan angka di kanan atas. -->
-						<div class="min-w-0 last:text-right">
+				{@const fields = phoneFields(row, expanded)}
+				<dl class="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
+					{#each fields as column (column.key)}
+						<div class="max-w-full {column.input ? 'w-[calc((100%-0.75rem)/2)]' : ''} {fieldWidth(fields)}">
 							<dt class="text-slate-500">{column.label}</dt>
 							<dd class="font-semibold text-slate-700 wrap-break-word *:max-w-full *:whitespace-normal {column.class?.(row) ?? ''}">
 								{#if cell}{@render cell(row, column)}{:else}{column.value(row)}{/if}
@@ -236,7 +274,7 @@
 				{/if}
 			</svelte:element>
 			{#if actions}
-				<div class="flex justify-end gap-2 px-4 pb-3">{@render actions(row)}</div>
+				<div class="px-4 pb-3"><ButtonRow>{@render actions(row)}</ButtonRow></div>
 			{/if}
 			{#if detail && expanded}
 				<div class="border-t border-slate-100 bg-slate-50 px-4 py-3">{@render detail(row)}</div>
@@ -245,6 +283,9 @@
 	{/each}
 	{/if}
 </ul>
+{/snippet}
+</PhoneFold>
+{/if}
 
 {#snippet heading(column: Column<T>)}
 	{#if sort && column.sort}

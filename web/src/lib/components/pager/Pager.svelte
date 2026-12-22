@@ -29,6 +29,8 @@
 	const to = $derived(Math.min(page * size, total));
 	// With one page there is nothing to turn; the size choice stays while the list is longer than the smallest size.
 	const paged = $derived(pages > 1);
+	/** Up to this many pages the arrows are enough, so the jump box stays away. */
+	const ARROWS_ENOUGH = 3;
 	const sizable = $derived(total > Math.min(...PAGE_SIZE_OPTIONS));
 	const sizeOptions = PAGE_SIZE_OPTIONS.map((option) => ({ value: String(option), label: format(controlText.rowsOption, { count: option }) }));
 
@@ -82,6 +84,7 @@
 			<button type="button" class={navClass} disabled={disabled || page >= pages} onclick={() => onchange(page + 1)} aria-label={controlText.nextPage}>
 				<i class="ti ti-chevron-right" aria-hidden="true"></i>
 			</button>
+			{#if pages > ARROWS_ENOUGH}
 			<label class="sr-only" for={jumpId}>{controlText.jumpToPage}</label>
 			<input
 				id={jumpId}
@@ -94,6 +97,7 @@
 				onblur={go}
 				class="h-8 w-20 rounded-lg border border-brand-line bg-white px-2 text-center text-xs text-brand-ink placeholder:text-brand-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-line disabled:bg-slate-50"
 			/>
+			{/if}
 		{/if}
 	</div>
 </div>

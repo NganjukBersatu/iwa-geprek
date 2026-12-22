@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import { access } from '$lib/auth/access.svelte';
 	import Button from '$lib/components/button/Button.svelte';
 	import Card from '$lib/components/card/Card.svelte';
@@ -28,10 +29,10 @@
 							<p class="font-semibold text-brand-ink">{item.title}</p>
 							<p class="text-sm text-brand-muted">{item.body}</p>
 						</div>
-						<div class="flex shrink-0 gap-2">
+						<ButtonRow class="tablet:shrink-0">
 							<Button label={text.show} small onclick={() => tour.start(stage, at)} />
 							<Button label={text.open} variant="tertiary" small href={PAGES[item.page].path} />
-						</div>
+						</ButtonRow>
 					</li>
 				{/each}
 			</ul>

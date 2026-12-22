@@ -22,7 +22,7 @@
 </script>
 
 {#if summary}
-	<div class="grid grid-cols-1 gap-4 tablet:grid-cols-3">
+	<div class="grid grid-cols-1 gap-2 tablet:grid-cols-3 tablet:gap-4">
 		<SummaryCard label={depositText.stillHeld} caption={heldCaption} value={formatRupiah(summary.held)} icon="hand-stop" accent="plain" />
 		<SummaryCard
 			label={depositText.deposited}

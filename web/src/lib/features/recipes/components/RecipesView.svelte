@@ -47,7 +47,7 @@
 	{:else}
 		<DataTable {columns} rows={recipes.items} rowKey={(row) => row.id} loading={recipes.loading} onopen={(row) => void goto(recipePath(row.id))}>
 			{#snippet first(row)}
-				<span class="inline-flex items-center gap-2">
+				<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 					<span>{row.menu_name}</span>
 					{#if !row.has_recipe}<Badge tone="warning">{recipeText.noRecipe}</Badge>{/if}
 				</span>

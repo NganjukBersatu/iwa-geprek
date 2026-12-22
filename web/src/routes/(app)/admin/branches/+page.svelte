@@ -18,7 +18,7 @@
 	loadingText={pageText.loadingBranches}
 >
 	{#snippet actions()}
-		<Button label={pageText.addBranch} icon="plus" variant="primary" compact onclick={() => void goto(branchNewPath())} />
+		<Button label={pageText.addBranch} icon="plus" variant="primary" onclick={() => void goto(branchNewPath())} />
 	{/snippet}
 	{#snippet children()}
 		<BranchesView {branches} />

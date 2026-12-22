@@ -8,6 +8,7 @@
 		small = false,
 		disabled = false,
 		hint,
+		tuck = false,
 		onclick
 	}: {
 		label?: string;
@@ -15,8 +16,10 @@
 		small?: boolean;
 		disabled?: boolean;
 		hint?: string;
+		/** In a crowded row on a phone it moves into the Aksi lain menu. */
+		tuck?: boolean;
 		onclick: () => void;
 	} = $props();
 </script>
 
-<Button {label} icon="trash" variant={small ? 'dangerSoft' : 'danger'} {small} compact={small} {disabled} {hint} {onclick} />
+<Button {label} icon="trash" variant={small ? 'dangerSoft' : 'danger'} {small} {disabled} {hint} {tuck} {onclick} class="justify-self-start" />

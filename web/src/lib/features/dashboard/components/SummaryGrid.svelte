@@ -35,7 +35,7 @@
 	const averageCaption = $derived(format(dashboardCardText.averageCaption, { income: formatRupiah(dashboard.totalIncome), count: dashboard.visitors }));
 </script>
 
-<div class="grid grid-cols-1 gap-4 tablet:grid-cols-2 {fiveTiles ? 'laptop:grid-cols-6 monitor-kecil:grid-cols-5' : 'laptop:grid-cols-4'}">
+<div class="grid grid-cols-1 gap-2 tablet:grid-cols-2 tablet:gap-4 {fiveTiles ? 'laptop:grid-cols-6 monitor-kecil:grid-cols-5' : 'laptop:grid-cols-4'}">
 	{#if dashboard.can('view_trend')}
 		<SummaryCard
 			label={termText.income}
@@ -117,6 +117,6 @@
 </div>
 
 <p class="mt-3 flex items-start gap-1.5 text-xs text-slate-500">
-	<i class="ti ti-info-circle mt-0.5 text-sm" aria-hidden="true"></i>
-	{dashboardCardText.businessDayNote}
+	<i class="ti ti-info-circle mt-0.5 shrink-0 text-sm" aria-hidden="true"></i>
+	<span>{dashboardCardText.businessDayNote}</span>
 </p>

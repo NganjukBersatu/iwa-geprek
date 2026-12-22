@@ -1,16 +1,18 @@
 """Database reads for the admin's attendance screens."""
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import ColumnElement, DateTime, String, cast, delete, exists, func, literal, null, or_, select, union_all
 from sqlalchemy.orm import Session
 
-from app.core.clock import now
+from app.core.clock import now, today
 from app.core.date_range import range_end, range_start
 from app.core.search import contains
-from app.models.attendance import Attendance
+from app.models.attendance import PRESENT_STATUSES, Attendance, AttendanceStatus
 from app.models.attendance_clock_event import AttendanceClockEvent
+from app.models.leave_request import LeaveRequest, LeaveStatus
 from app.models.outlet import Outlet
 from app.models.schedule import Schedule
 from app.models.shift_code import ShiftCode
@@ -19,10 +21,44 @@ from web.management.attendance.domain import AttendanceFilter
 from app.core.sorting import SqlSorting
 
 
-def _conditions(filter: AttendanceFilter) -> list:
+Row = tuple[Attendance, User]
+
+
+@dataclass(frozen=True)
+class PageRows:
+    rows: list[Row]
+    total: int
+    # Id baris yang belum punya catatan, yaitu shift terlewat yang statusnya dibaca dari jadwal dan izin.
+    implied: frozenset[str]
+
+
+def _shared_conditions(model: type[Attendance] | type[Schedule], filter: AttendanceFilter) -> list[ColumnElement[bool]]:
     conditions = []
-    clocked = any(getattr(bound, "clock", None) is not None for bound in (filter.start, filter.end))
-    if clocked:
+    if filter.user_id:
+        conditions.append(model.user_id == filter.user_id)
+    if filter.search:
+        conditions.append(or_(contains(User.username, filter.search), contains(User.name, filter.search)))
+    if filter.outlet_id:
+        conditions.append(model.outlet_id == filter.outlet_id)
+    return conditions
+
+
+def _date_conditions(model: type[Attendance] | type[Schedule], filter: AttendanceFilter) -> list[ColumnElement[bool]]:
+    conditions = []
+    if filter.start:
+        conditions.append(model.date >= filter.start)
+    if filter.end:
+        conditions.append(model.date <= filter.end)
+    return conditions
+
+
+def _clocked(filter: AttendanceFilter) -> bool:
+    return any(getattr(bound, "clock", None) is not None for bound in (filter.start, filter.end))
+
+
+def _conditions(filter: AttendanceFilter) -> list[ColumnElement[bool]]:
+    conditions = _shared_conditions(Attendance, filter)
+    if _clocked(filter):
         # Records without a clock-in (leave, sick, absent) have no time of their own, so a time range leaves them out.
         conditions.append(Attendance.clock_in_at.is_not(None))
         if filter.end:
@@ -30,12 +66,7 @@ def _conditions(filter: AttendanceFilter) -> list:
         if filter.start:
             conditions.append(func.coalesce(Attendance.clock_out_at, now()) > range_start(filter.start))
     else:
-        if filter.start:
-            conditions.append(Attendance.date >= filter.start)
-        if filter.end:
-            conditions.append(Attendance.date <= filter.end)
-    if filter.user_id:
-        conditions.append(Attendance.user_id == filter.user_id)
+        conditions += _date_conditions(Attendance, filter)
     if filter.status:
         conditions.append(Attendance.status == filter.status)
     if filter.has_photo is not None:
@@ -44,39 +75,137 @@ def _conditions(filter: AttendanceFilter) -> list:
     if filter.outside_schedule is not None:
         reason = Attendance.outside_schedule_reason
         conditions.append(reason.is_not(None) if filter.outside_schedule else reason.is_(None))
-    if filter.search:
-        conditions.append(or_(contains(User.username, filter.search), contains(User.name, filter.search)))
-    if filter.outlet_id:
-        conditions.append(Attendance.outlet_id == filter.outlet_id)
     return conditions
 
 
-SORTING = SqlSorting(
-    columns={
-        "name": func.coalesce(func.nullif(User.name, ""), User.username),
-        "date": Attendance.date,
-        "code": select(ShiftCode.code).where(ShiftCode.id == Attendance.shift_code_id).scalar_subquery(),
-        "clock_in": Attendance.clock_in_at,
-        "clock_out": Attendance.clock_out_at,
-        "status": Attendance.status,
-    },
-    default=(Attendance.date.desc(), Attendance.created_at.desc()),
-    tiebreak=Attendance.id,
+# Izin yang disetujui menang atas alfa, sama seperti rekap (app/employee/attendance/summary/service.py).
+_IMPLIED_STATUS = func.coalesce(
+    select(cast(LeaveRequest.type, String))
+    .where(
+        LeaveRequest.user_id == Schedule.user_id,
+        LeaveRequest.status == LeaveStatus.APPROVED,
+        LeaveRequest.start_date <= Schedule.date,
+        LeaveRequest.end_date >= Schedule.date,
+    )
+    .order_by(LeaveRequest.created_at)
+    .limit(1)
+    .correlate(Schedule)
+    .scalar_subquery(),
+    AttendanceStatus.ABSENT.value,
 )
 
 
-def page_of(db: Session, filter: AttendanceFilter, sort: str | None, page: int, size: int) -> tuple[list[tuple[Attendance, User]], int]:
-    conditions = _conditions(filter)
-    total = db.scalar(select(func.count()).select_from(Attendance).join(User, Attendance.user_id == User.id).where(*conditions)) or 0
-    rows = db.execute(
-        select(Attendance, User)
-        .join(User, Attendance.user_id == User.id)
-        .where(*conditions)
-        .order_by(*SORTING.order_by(sort))
-        .offset((page - 1) * size)
-        .limit(size)
-    ).all()
-    return [(record, user) for record, user in rows], total
+def _implied_conditions(filter: AttendanceFilter) -> list[ColumnElement[bool]] | None:
+    """The shifts of earlier days that ended without a record; None when the filter only asks for what a record holds."""
+    if _clocked(filter) or filter.has_photo or filter.outside_schedule or filter.status in PRESENT_STATUSES:
+        return None
+    linked = exists().where(Attendance.schedule_id == Schedule.id)
+    same_slot = exists().where(
+        Attendance.user_id == Schedule.user_id,
+        Attendance.date == Schedule.date,
+        Attendance.shift_code_id.is_not_distinct_from(Schedule.shift_code_id),
+    )
+    conditions = [
+        *_shared_conditions(Schedule, filter),
+        *_date_conditions(Schedule, filter),
+        Schedule.date < today(),
+        or_(Schedule.ends_at.is_(None), Schedule.ends_at <= now()),
+        ~linked,
+        ~same_slot,
+    ]
+    if filter.status:
+        conditions.append(_IMPLIED_STATUS == filter.status.value)
+    return conditions
+
+
+_NAME = func.coalesce(func.nullif(User.name, ""), User.username)
+
+
+def _code_of(model: type[Attendance] | type[Schedule]) -> ColumnElement[str]:
+    return select(ShiftCode.code).where(ShiftCode.id == model.shift_code_id).correlate(model).scalar_subquery()
+
+
+# Kolom yang sama untuk catatan dan shift terlewat, supaya keduanya bisa diurutkan sebagai satu daftar.
+_RECORDED = {
+    "id": Attendance.id,
+    "name": _NAME,
+    "date": Attendance.date,
+    "code": _code_of(Attendance),
+    "clock_in": Attendance.clock_in_at,
+    "clock_out": Attendance.clock_out_at,
+    "status": cast(Attendance.status, String),
+    "created": Attendance.created_at,
+}
+_IMPLIED = {
+    "id": Schedule.id,
+    "name": _NAME,
+    "date": Schedule.date,
+    "code": _code_of(Schedule),
+    "clock_in": cast(null(), DateTime(timezone=True)),
+    "clock_out": cast(null(), DateTime(timezone=True)),
+    "status": _IMPLIED_STATUS,
+    "created": Schedule.created_at,
+}
+
+
+def _sorting(columns: Mapping[str, ColumnElement]) -> SqlSorting:
+    return SqlSorting(
+        columns={key: columns[key] for key in ("name", "date", "code", "clock_in", "clock_out", "status")},
+        default=(columns["date"].desc(), columns["created"].desc()),
+        tiebreak=columns["id"],
+    )
+
+
+def page_of(db: Session, filter: AttendanceFilter, sort: str | None, page: int, size: int) -> PageRows:
+    arms = [(Attendance, _RECORDED, _conditions(filter), False)]
+    implied = _implied_conditions(filter)
+    if implied is not None:
+        arms.append((Schedule, _IMPLIED, implied, True))
+    offset = (page - 1) * size
+    total = 0
+    tops = []
+    for model, columns, conditions, is_implied in arms:
+        total += db.scalar(select(func.count()).select_from(model).join(User, model.user_id == User.id).where(*conditions)) or 0
+        # Tiap sisi cukup mengirim baris teratasnya, supaya riwayat panjang tidak digabung seluruhnya.
+        top = (
+            select(*(column.label(key) for key, column in columns.items()), literal(is_implied).label("implied"))
+            .select_from(model)
+            .join(User, model.user_id == User.id)
+            .where(*conditions)
+            .order_by(*_sorting(columns).order_by(sort))
+            .limit(offset + size)
+            .subquery()
+        )
+        tops.append(select(top))
+    merged = union_all(*tops).subquery()
+    found = db.execute(select(merged.c.id, merged.c.status, merged.c.implied).order_by(*_sorting(merged.c).order_by(sort)).offset(offset).limit(size)).all()
+    records = {record.id: (record, user) for record, user in _records(db, [row.id for row in found if not row.implied])}
+    missed = schedules_by_id(db, (row.id for row in found if row.implied))
+    rows = [_implied_row(missed[row.id], AttendanceStatus(row.status)) if row.implied else records[row.id] for row in found]
+    return PageRows(rows=rows, total=total, implied=frozenset(missed))
+
+
+def _records(db: Session, ids: list[str]) -> list[Row]:
+    if not ids:
+        return []
+    found = db.execute(select(Attendance, User).join(User, Attendance.user_id == User.id).where(Attendance.id.in_(ids))).all()
+    return [(record, user) for record, user in found]
+
+
+def _implied_row(schedule: Schedule, status: AttendanceStatus) -> Row:
+    """A row shaped like a record but never added to the session, so nothing is stored and it follows the schedule."""
+    record = Attendance(
+        id=schedule.id,
+        outlet_id=schedule.outlet_id,
+        user_id=schedule.user_id,
+        date=schedule.date,
+        shift_code_id=schedule.shift_code_id,
+        schedule_id=schedule.id,
+        status=status,
+        created_at=schedule.created_at,
+        updated_at=schedule.updated_at,
+    )
+    return record, schedule.user
 
 
 def range_of(db: Session, filter: AttendanceFilter) -> list[tuple[Attendance, User]]:
@@ -125,6 +254,14 @@ def find_slot(db: Session, day: date, shift_code_id: str | None, user_id: str) -
             Attendance.user_id == user_id,
         )
     )
+
+
+def find_schedule(db: Session, schedule_id: str | None) -> Schedule | None:
+    return db.get(Schedule, schedule_id) if schedule_id else None
+
+
+def find_code(db: Session, code_id: str | None) -> ShiftCode | None:
+    return db.get(ShiftCode, code_id) if code_id else None
 
 
 def find_schedule_id(db: Session, user_id: str, day: date, shift_code_id: str | None) -> str | None:

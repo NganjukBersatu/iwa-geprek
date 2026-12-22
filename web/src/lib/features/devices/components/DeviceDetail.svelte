@@ -68,7 +68,7 @@
 		<Badge tone={device.status === REGISTERED ? 'success' : 'warning'}>{device.status === REGISTERED ? deviceText.registered : deviceText.waiting}</Badge>
 	{/snippet}
 	{#snippet extraActions()}
-		<Button label={deviceText.newCode} icon="key" variant="tertiary" disabled={detail.busy} onclick={() => (renewing = true)} />
+		<Button label={deviceText.newCode} icon="key" variant="tertiary" tuck disabled={detail.busy} onclick={() => (renewing = true)} />
 	{/snippet}
 	{#snippet body(device)}
 		<Card flush>

@@ -21,7 +21,7 @@
 	<CardHeader divided title={text.sectionTitle} description={text.sectionDescription}>
 		{#snippet actions()}
 			{#if onedit}
-				<Button label={text.editRunning} icon="calendar-cog" compact onclick={onedit} />
+				<Button label={text.editRunning} icon="calendar-cog" onclick={onedit} />
 			{/if}
 		{/snippet}
 	</CardHeader>

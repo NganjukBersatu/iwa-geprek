@@ -48,4 +48,4 @@ internal data class ProfileForm(
 
 internal class FormMessage(val text: UiText, val success: Boolean)
 
-internal const val MinPasswordLength = 6
+internal const val MinPasswordLength = 8

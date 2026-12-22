@@ -49,7 +49,7 @@ def create(db: Session, outlet_id: str, draft: ShiftCodeDraft) -> ShiftCode:
         updated_at=current,
     )
     _check(shift_code)
-    _check_clocks(shift_code, draft.crosses_midnight)
+    _check_clocks(shift_code)
     _check_category(db, shift_code)
     db.add(shift_code)
     db.commit()
@@ -77,7 +77,7 @@ def update(db: Session, user: User, code_id: str, changes: ShiftCodeChanges) -> 
     _check(shift_code)
     # Hanya saat jam atau status libur berubah, supaya kode lama yang jamnya sudah tidak wajar tetap bisa diubah warnanya.
     if (shift_code.start_clock, shift_code.end_clock, shift_code.is_day_off) != old_shape:
-        _check_clocks(shift_code, bool(changes.crosses_midnight))
+        _check_clocks(shift_code)
     # Hanya saat kategori, jam mulai, atau status libur berubah, supaya kode lama yang sudah tidak cocok tetap bisa diubah warnanya.
     if (shift_code.category_id, shift_code.start_clock, shift_code.is_day_off) != old_matching:
         _check_category(db, shift_code)
@@ -142,9 +142,9 @@ def _check(shift_code: ShiftCode) -> None:
     shift_code.duration_minutes = duration_minutes(shift_code.start_clock, shift_code.end_clock)
 
 
-def _check_clocks(shift_code: ShiftCode, crosses_midnight: bool) -> None:
+def _check_clocks(shift_code: ShiftCode) -> None:
     if not shift_code.is_day_off and shift_code.start_clock and shift_code.end_clock:
-        clock_rules.ensure_valid(shift_code.start_clock, shift_code.end_clock, crosses_midnight=crosses_midnight)
+        clock_rules.ensure_valid(shift_code.start_clock, shift_code.end_clock)
 
 
 def _check_category(db: Session, shift_code: ShiftCode) -> None:

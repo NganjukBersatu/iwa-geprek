@@ -52,7 +52,7 @@
 		onSubmit={submit}
 		{submitting}
 		canSubmit={datesValid && reason.trim() !== ''}
-		photoRequired={link.trim() === '' && pdf === null}
+		photoRequired={false}
 		error={localError ?? error}
 	>
 		{#snippet fields()}

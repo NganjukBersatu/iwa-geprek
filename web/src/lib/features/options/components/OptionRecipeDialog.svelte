@@ -105,7 +105,7 @@
 				<DeleteButton small onclick={() => (lines = lines.filter((_, position) => position !== index))} />
 			</div>
 		{/each}
-		<Button label={controlText.addIngredient} icon="plus" variant="tertiary" small compact disabled={noIngredients} onclick={() => (lines = [...lines, { ingredient_id: '', qty: '' }])} class="w-fit" />
+		<Button label={controlText.addIngredient} icon="plus" variant="tertiary" small disabled={noIngredients} onclick={() => (lines = [...lines, { ingredient_id: '', qty: '' }])} class="w-fit" />
 		{#if canSpread}
 			<CheckRow label={optionText.applyToAllBranches} hint={optionText.applyToAllBranchesHint} checked={everyBranch} onchange={() => (everyBranch = !everyBranch)} />
 		{/if}

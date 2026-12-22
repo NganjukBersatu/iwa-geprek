@@ -35,7 +35,6 @@
 		{ key: 'code', label: termText.code, required: true },
 		{ key: 'start_clock', label: shiftCodeText.startTime, placeholder: 'HH:MM' },
 		{ key: 'end_clock', label: shiftCodeText.endTime, placeholder: 'HH:MM' },
-		{ key: 'crosses_midnight', label: shiftCodeText.crossesMidnight, kind: 'select', options: [{ value: 'yes', label: termText.yes }, { value: 'no', label: shiftCodeText.no }] },
 		{ key: 'overtime_start_clock', label: shiftCodeText.overtimeStart, placeholder: 'HH:MM' },
 		{ key: 'overtime_end_clock', label: shiftCodeText.overtimeEnd, placeholder: 'HH:MM' },
 		{ key: 'color', label: shiftCodeText.color, placeholder: '#RRGGBB' },
@@ -55,7 +54,6 @@
 			overtime_end_clock: row['overtime_end_clock'] ? String(row['overtime_end_clock']) : null,
 			color: row['color'] ? String(row['color']) : null,
 			is_day_off: row['is_day_off'] === 'yes',
-			crosses_midnight: row['crosses_midnight'] === 'yes',
 			sort_order: typeof row['sort_order'] === 'number' ? row['sort_order'] : 0,
 			outlet_ids: row['outlet'] === ALL_BRANCHES || !row['outlet'] ? (outlets ?? []).map((outlet) => outlet.id) : [String(row['outlet'])]
 		}));

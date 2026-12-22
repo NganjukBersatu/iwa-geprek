@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api';
 	import type { Batch, BatchInput, BatchShiftCode, BatchUser } from '$lib/api/types';
@@ -225,11 +226,11 @@
 		<FormSection icon="users" title={batchText.recipientSection} description={batchText.recipientSectionDescription}>
 			<div>
 				<span class="text-xs font-semibold text-slate-600">{batchText.recipients}</span>
-				<div class="mt-1 flex flex-wrap items-center gap-2">
+				<ButtonRow class="mt-1 max-tablet:[&>.btn]:px-2! max-tablet:[&>.btn]:text-xs!">
 					{#each TARGETS as option (option.value)}
 						<Button label={option.label} active={target === option.value} onclick={() => (target = option.value)} />
 					{/each}
-				</div>
+				</ButtonRow>
 			</div>
 			{#if named}
 				<div tabindex="-1" aria-invalid={errors.get('user_ids') ? true : undefined}>
@@ -280,11 +281,11 @@
 			{/if}
 			<div>
 				<span class="text-xs font-semibold text-slate-600">{batchText.fillerLabel}</span>
-				<div class="mt-1 flex flex-wrap items-center gap-2">
+				<ButtonRow class="mt-1 max-tablet:[&>.btn]:px-2! max-tablet:[&>.btn]:text-xs!">
 					{#each FILL_MODES as mode (mode.value)}
 						<Button label={mode.label} active={fillMode === mode.value} onclick={() => (fillMode = mode.value)} />
 					{/each}
-				</div>
+				</ButtonRow>
 				<p class="mt-1 text-xs text-slate-500">{fillHint}</p>
 			</div>
 		</FormSection>
@@ -292,9 +293,9 @@
 	<FormSection icon="list-check" title={termText.item} description={batchText.itemsDescription}>
 		{#each items as item, index (item.uid)}
 			<div class="flex flex-col gap-2 rounded-lg border border-slate-200 p-3">
-				<div class="flex items-center gap-2">
+				<div class="flex items-center gap-2 max-tablet:flex-wrap max-tablet:justify-between">
 					<span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">{index + 1}</span>
-					<div class="min-w-0 flex-1">
+					<div class="min-w-0 flex-1 max-tablet:order-last max-tablet:basis-full">
 						<TextField compact label={format(batchText.itemNameNumber, { number: index + 1 })} placeholder={batchText.itemNameExample} maxlength={200} bind:value={item.label} error={errors.get(itemField(index))} />
 					</div>
 					<div class="flex shrink-0 gap-1">
@@ -303,7 +304,7 @@
 						<IconButton icon="trash" label={format(batchText.removeItemNumber, { number: index + 1 })} tone="danger" disabled={items.length === 1} onclick={() => (items = items.filter((entry) => entry.uid !== item.uid))} />
 					</div>
 				</div>
-				<div class="flex flex-wrap items-center gap-3 pl-9">
+				<div class="flex flex-wrap items-center gap-3 tablet:pl-9">
 					<SelectField label={format(batchText.itemKindNumber, { number: index + 1 })} compact bind:value={item.kind} options={ITEM_KINDS} />
 					<CheckRow label={batchText.mustFill} checked={item.required} onchange={() => (item.required = !item.required)} />
 				</div>

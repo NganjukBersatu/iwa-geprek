@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
+	import { controlText } from '$lib/text/controls';
 	import { PAGES } from '$lib/nav/pages';
 	import { goto } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
@@ -9,8 +11,6 @@
 	import { toast } from '$lib/components/feedback/toast.svelte';
 	import { editAddress } from '../../record-detail/edit-address.svelte';
 	import SessionCorrectionForm from '../../session-history/components/SessionCorrectionForm.svelte';
-	import Button from '$lib/components/button/Button.svelte';
-	import Banner from '$lib/components/card/Banner.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
 	import Badge from '$lib/components/card/Badge.svelte';
@@ -29,7 +29,6 @@
 	import SessionChangesPanel from '../../money-changes/components/SessionChangesPanel.svelte';
 	import { SessionChangesState } from '../../money-changes/session-changes.svelte';
 	import { termText } from '$lib/text/terms';
-	import { actionText } from '$lib/text/actions';
 	import { sessionDetailText } from '$lib/text/session-detail';
 	import { format } from '$lib/text/format';
 
@@ -79,12 +78,7 @@
 </script>
 
 {#if session.error}
-	<Banner tone="danger" icon="alert-triangle" title={sessionDetailText.sessionLoadFailedTitle}>
-		{session.error}
-		{#snippet action()}
-			<Button label={actionText.retry} onclick={() => void session.load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={sessionDetailText.sessionLoadFailedTitle} error={session.error} back={{ label: format(controlText.backTo, { page: PAGES.sessionHistory.label }), href: LIST_PATH }} onretry={() => void session.load()} />
 {:else if row && address.editing}
 	<SessionCorrectionForm {row} busy={saving} error={saveError} fieldErrors={saveFieldErrors} onsave={(body) => void correct(body)} onclose={() => void goto(address.recordPath)} />
 {:else if row}

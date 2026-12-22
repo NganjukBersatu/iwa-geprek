@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import { onMount } from 'svelte';
 	import type { StationStep } from '$lib/api/types';
 	import { live } from '$lib/live/live';
@@ -7,7 +8,6 @@
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
 	import FigureList from '$lib/components/card/FigureList.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
-	import BackButton from '$lib/components/button/BackButton.svelte';
 	import Button from '$lib/components/button/Button.svelte';
 	import TextArea from '$lib/components/form/TextArea.svelte';
 	import PageHeader from '$lib/components/header/PageHeader.svelte';
@@ -44,11 +44,7 @@
 </script>
 
 <div class="flex flex-col gap-4 tablet:gap-6">
-	<PageHeader title={data ? data.item : stationText.stationItem} description={data ? format(stationText.taskSubtitle, { station: data.station_name, branch: data.outlet_name, time: formatDateTime(data.order_created_at) }) : ''}>
-		{#snippet leading()}
-			<BackButton label={stationText.monitor} href={PAGES.stationMonitor.path} />
-		{/snippet}
-	</PageHeader>
+	<PageHeader title={data ? data.item : stationText.stationItem} description={data ? format(stationText.taskSubtitle, { station: data.station_name, branch: data.outlet_name, time: formatDateTime(data.order_created_at) }) : ''} back={{ label: stationText.monitor, href: PAGES.stationMonitor.path }} />
 
 	{#if task.error}
 		<Banner tone="danger" icon="alert-triangle" title={stationText.itemLoadFailedTitle}>
@@ -98,11 +94,11 @@
 						{:else if task.actions.length === 0}
 							<Notice text={stationText.itemNotArrived} />
 						{:else}
-							<div class="flex flex-wrap gap-2">
+							<ButtonRow>
 								{#each task.actions as action (action)}
 									<Button label={ACTION_LABEL[action]} active={task.action === action} onclick={() => task.choose(action)} />
 								{/each}
-							</div>
+							</ButtonRow>
 							<TextArea label={stationText.reason} bind:value={task.reason} rows={3} maxlength={MAX_REASON} placeholder={stationText.reasonExample} />
 							{#if task.saveError}
 								<Banner tone="danger" icon="alert-triangle">{task.saveError}</Banner>

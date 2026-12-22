@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ButtonRow from '$lib/components/button/ButtonRow.svelte';
 	import { controlText } from '$lib/text/controls';
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -111,7 +112,7 @@
 				<div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 tablet:px-5">
 					<TextArea label={termText.note} bind:value={counts.note} rows={4} maxlength={NOTE_MAX_LENGTH} placeholder={ingredientCountText.noteExample} />
 					{#if counts.problem}<p class="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700" role="alert">{counts.problem}</p>{/if}
-					<div class="flex flex-wrap items-center gap-3">
+					<ButtonRow>
 						{#if editing}
 							<Button label={ingredientCountText.stopEditing} icon="check" variant="primary" onclick={() => counts.finishEditing()} />
 							<Button label={ingredientCountText.cancelEditing} icon="x" variant="dangerOutline" onclick={() => counts.cancelEditing()} />
@@ -126,6 +127,8 @@
 								}}
 							/>
 						{/if}
+					</ButtonRow>
+					<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 						<span class="text-xs text-slate-500">{format(ingredientCountText.ingredientsCount, { count: formatNumber(counts.filled, 0) })}</span>
 						<span class="text-xs {counts.draftProblem ? 'text-danger-700' : 'text-slate-500'}" role={counts.draftProblem ? 'alert' : 'status'}>{counts.draftProblem || (counts.draftSavedAt ? format(ingredientCountText.draftSavedAt, { time: counts.draftSavedAt }) : ingredientCountText.draftAuto)}</span>
 					</div>

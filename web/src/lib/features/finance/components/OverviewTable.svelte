@@ -2,12 +2,17 @@
 	import { dynamicStyle } from '$lib/motion/actions';
 	import type { DailyRow, DailyTotals } from '$lib/api/types';
 	import Badge from '$lib/components/card/Badge.svelte';
+	import Button from '$lib/components/button/Button.svelte';
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
+	import FigureList from '$lib/components/card/FigureList.svelte';
+	import Notice from '$lib/components/card/Notice.svelte';
+	import DataTable from '$lib/components/table/DataTable.svelte';
+	import type { Column } from '$lib/components/table/types';
 	import MatrixTable, { type MatrixColumn, type MatrixGroup } from '$lib/components/table/MatrixTable.svelte';
 	import PickBox from '$lib/components/table/PickBox.svelte';
 	import { dayLabel, formatDayMonth } from '$lib/date/range';
-	import { formatAmount, formatPercentPlain } from '$lib/format/currency';
+	import { formatAmount, formatPercentPlain, formatRupiah } from '$lib/format/currency';
 	import type { DepositsState } from '../../deposits/deposits.svelte';
 	import { STATUS_LABEL, STATUS_TONE } from '../../deposits/format';
 	import { termText } from '$lib/text/terms';
@@ -83,6 +88,14 @@
 			: [])
 	]);
 
+	// Di HP yang tampil hanya tanggal yang ada uangnya, terbaru di atas.
+	const phoneRows = $derived(rows.filter((row) => !isEmpty({ kind: 'day', totals: row }) || Number(deposits?.dayOf(row.date)?.left ?? 0) > 0).sort((a, b) => b.date.localeCompare(a.date)));
+	const hiddenDays = $derived(rows.length - phoneRows.length);
+	const phoneColumns: Column<DailyRow>[] = [
+		{ key: 'date', label: termText.date, value: (row) => row.date },
+		{ key: 'profit', label: termText.incomeMinusExpense, value: (row) => formatRupiah(row.profit_total), class: (row) => (Number(row.profit_total) < 0 ? 'text-danger-700' : 'text-success-700') }
+	];
+
 	function partOf(key: string): { group: Group; part: Part } | null {
 		const [id, part] = key.split(':');
 		const group = groups.find((entry) => entry.id === id);
@@ -92,6 +105,7 @@
 
 <Card flush>
 	<CardHeader divided title={format(financeText.summaryOf, { title: title })} />
+	<div class="hidden tablet:block">
 	<MatrixTable
 		leadLabel="Tanggal"
 		{columns}
@@ -153,4 +167,57 @@
 			{/if}
 		{/snippet}
 	</MatrixTable>
+	</div>
+
+	<div class="tablet:hidden">
+		{#if picking && deposits}
+			<div class="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-xs text-slate-600">
+				<PickBox
+					label={financeText.selectAllHeldDays}
+					checked={deposits.selection.allIn(deposits.openDays)}
+					disabled={deposits.openDays.length === 0}
+					onchange={() => deposits.selection.setAll(deposits.openDays, !deposits.selection.allIn(deposits.openDays))}
+				/>
+				<span aria-hidden="true">{financeText.selectAllHeldDays}</span>
+			</div>
+		{/if}
+		{#if phoneRows.length === 0}
+			<Notice text={financeText.noDaysWithMoney} />
+		{:else}
+			<DataTable
+				fold={7}
+				columns={phoneColumns}
+				rows={phoneRows}
+				rowKey={(row) => row.date}
+				trailing="profit"
+				summary={(row) => format(financeText.inAndOut, { income: formatRupiah(row.income_total), expense: formatRupiah(row.expense_total) })}
+				selectable={(row) => Number(deposits?.dayOf(row.date)?.left ?? 0) > 0}
+				{...deposits ? { selection: deposits.selection } : {}}
+			>
+				{#snippet first(row)}
+					{@const label = dayLabel(row.date)}
+					{@const deposit = show ? deposits?.dayOf(row.date) : undefined}
+					<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+						<span><span class={label.sunday ? 'text-danger-500' : ''}>{label.weekday}</span> {label.day}</span>
+						{#if deposit}<Badge tone={STATUS_TONE[deposit.status]}>{STATUS_LABEL[deposit.status]}</Badge>{/if}
+					</span>
+				{/snippet}
+				{#snippet detail(row)}
+					{@const deposit = show ? deposits?.dayOf(row.date) : undefined}
+					<div class="flex flex-col gap-4">
+						{#each groups as group (group.id)}
+							<FigureList title={group.label} figures={partsOf(group).map((part) => ({ label: partLabels[part], value: text(row, group, part) }))} />
+						{/each}
+						{#if deposit && deposits}
+							<FigureList title={financeText.deposit} figures={[{ label: financeText.deposited, value: formatAmount(deposit.paid) }, { label: termText.remaining, value: formatAmount(deposit.left) }]} />
+							<div><Button label={financeText.viewDeposit} onclick={() => (deposits.detail = { kind: 'day', id: row.date })} /></div>
+						{/if}
+					</div>
+				{/snippet}
+			</DataTable>
+		{/if}
+		{#if hiddenDays > 0 && phoneRows.length > 0}
+			<p class="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">{format(financeText.emptyDaysHidden, { count: hiddenDays })}</p>
+		{/if}
+	</div>
 </Card>

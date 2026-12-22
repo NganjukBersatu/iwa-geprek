@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { PerformanceRange } from '$lib/api/userPerformance';
-	import BackButton from '$lib/components/button/BackButton.svelte';
 	import Button from '$lib/components/button/Button.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
 	import Card from '$lib/components/card/Card.svelte';
@@ -60,11 +59,7 @@
 </script>
 
 <div class="flex flex-col gap-4 tablet:gap-6">
-	<PageHeader title={detail.data?.name ?? t.detailTitle} description={detail.data ? subtitle : undefined}>
-		{#snippet leading()}
-			<BackButton label={t.back} href={PAGES.userPerformance.path} />
-		{/snippet}
-	</PageHeader>
+	<PageHeader title={detail.data?.name ?? t.detailTitle} description={detail.data ? subtitle : undefined} back={{ label: t.back, href: PAGES.userPerformance.path }} />
 
 	<Tabs {tabs} bind:value={() => detail.range, pick} label={t.rangeLabel} variant="pill" />
 

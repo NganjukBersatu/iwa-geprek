@@ -16,7 +16,7 @@
 	loadingText={pageText.loadingSop}
 >
 	{#snippet actions()}
-		<Button label={pageText.addSop} icon="plus" variant="primary" compact href={NEW_SOP_PATH} />
+		<Button label={pageText.addSop} icon="plus" variant="primary" href={NEW_SOP_PATH} />
 	{/snippet}
 	{#snippet children()}
 		<SopView {sop} />

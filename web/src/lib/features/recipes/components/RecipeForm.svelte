@@ -160,7 +160,7 @@
 				<DeleteButton small onclick={() => removeLine(index)} />
 			</div>
 		{/each}
-		<Button label={controlText.addIngredient} icon="plus" variant="tertiary" small compact disabled={noIngredients} onclick={addLine} class="w-fit" />
+		<Button label={controlText.addIngredient} icon="plus" variant="tertiary" small disabled={noIngredients} onclick={addLine} class="w-fit" />
 		{#if noIngredients}
 			<p class="text-xs text-slate-500">{recipeText.noActiveIngredients}</p>
 		{/if}

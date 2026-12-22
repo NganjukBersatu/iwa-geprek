@@ -139,7 +139,7 @@
 			<CardHeader divided title={stationText.categoryRoutingHeading} description={stationText.categoryRoutingBody} icon="category">
 				{#snippet actions()}
 					{#if data.categories.length > 0}
-						<Button label={stationText.addBranchRow} icon="plus" compact onclick={() => setup.openAdd()} />
+						<Button label={stationText.addBranchRow} icon="plus" onclick={() => setup.openAdd()} />
 					{/if}
 				{/snippet}
 			</CardHeader>
@@ -155,9 +155,9 @@
 						{/if}
 					{/snippet}
 					{#snippet actions(row)}
-						<Button label={actionText.edit} icon="pencil" compact disabled={setup.busy} onclick={() => setup.openEdit(row)} />
+						<Button label={actionText.edit} icon="pencil" disabled={setup.busy} onclick={() => setup.openEdit(row)} />
 						{#if row.outletId}
-							<Button label={actionText.remove} icon="trash" variant="danger" compact disabled={setup.busy} onclick={() => setup.askRemove(row)} />
+							<Button label={actionText.remove} icon="trash" variant="danger" disabled={setup.busy} onclick={() => setup.askRemove(row)} />
 						{/if}
 					{/snippet}
 				</DataTable>

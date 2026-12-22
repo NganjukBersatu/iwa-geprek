@@ -34,7 +34,6 @@
 		{ key: 'category', label: termText.category },
 		{ key: 'start_clock', label: shiftCodeText.startTimeFormat },
 		{ key: 'end_clock', label: shiftCodeText.endTimeFormat },
-		{ key: 'crosses_midnight', label: shiftCodeText.crossesMidnight, kind: 'toggle', yes: termText.yes, no: shiftCodeText.no },
 		{ key: 'overtime_start_clock', label: shiftCodeText.overtimeStartFormat },
 		{ key: 'overtime_end_clock', label: shiftCodeText.overtimeEndFormat },
 		{ key: 'color', label: 'Warna (#RRGGBB)' },
@@ -83,7 +82,7 @@
 				{#if column.key === 'jam'}
 					<span class="inline-flex flex-wrap items-center gap-1">
 						<ShiftHoursBadge start={row.start_clock} end={row.end_clock} dayOff={row.is_day_off} />
-						{#if row.clock_problem}<Badge tone="warning">{row.clock_problem === 'same_clock' ? shiftCodeText.clockProblemSame : shiftCodeText.clockProblemTooLong}</Badge>{/if}
+						{#if row.clock_problem}<Badge tone="warning">{shiftCodeText.clockProblemSame}</Badge>{/if}
 					</span>
 				{:else if column.key === 'lembur'}
 					<ShiftHoursBadge start={row.overtime_start_clock} end={row.overtime_end_clock} overtime />

@@ -49,7 +49,7 @@
 	{:else}
 		<DataTable {columns} rows={menu.items} rowKey={(row) => row.id} loading={menu.loading} selection={menu.selection} sort={menu.sort} trailing="harga" onopen={(row) => void goto(menuPath(row.id))}>
 			{#snippet first(row)}
-				<span class="inline-flex items-center gap-2">
+				<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 					{#if row.image_url}<img src={row.image_url} alt="" class="size-8 rounded-lg object-cover" />{/if}
 					<span>{row.name}</span>
 					{#if !row.is_available}<Badge tone="danger">{menuText.offEverywhere}</Badge>{:else if row.unavailable_outlet_ids.length > 0}<Badge tone="danger">{format(menuText.outOfStockAtBranches, { count: row.unavailable_outlet_ids.length })}</Badge>{/if}

@@ -111,10 +111,11 @@ def set_availability(
 def delete_menu(
     menu_id: str,
     db: Session = Depends(get_db),
+    outlet_id: str = Depends(tablet_outlet_id),
     _user: User = Depends(require_permission(PERMISSION_MANAGE)),
 ):
     with _domain_errors():
-        service.delete(db, menu_id)
+        service.delete(db, outlet_id, menu_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

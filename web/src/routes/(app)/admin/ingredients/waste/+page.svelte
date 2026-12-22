@@ -28,7 +28,6 @@
 			label={pageText.record}
 			icon="plus"
 			variant="primary"
-			compact
 			items={[
 				{ label: ingredientLossText.damagedOne, icon: 'trash', description: controlText.addOneHint, onclick: () => void goto(lossNewPath(WASTE)) },
 				{ label: ingredientLossText.rndOne, icon: 'flask', description: controlText.addOneHint, onclick: () => void goto(lossNewPath(TRIAL)) },

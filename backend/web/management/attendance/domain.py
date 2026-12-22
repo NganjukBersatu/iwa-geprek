@@ -57,6 +57,8 @@ class AttendanceEntry:
     work_minutes: int | None
     # Kejadian pengiriman absen ini dari app, dari yang paling dulu diterima; kosong untuk absen yang dicatat admin.
     events: tuple[AttendanceClockEvent, ...] = ()
+    # Salah bila belum ada catatannya, sehingga barisnya membuka jadwalnya.
+    recorded: bool = True
 
 
 @dataclass(frozen=True)

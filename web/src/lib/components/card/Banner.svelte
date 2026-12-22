@@ -17,9 +17,10 @@
 	} = $props();
 </script>
 
-<div class="flex items-start gap-2.5 rounded-lg border p-3 {tones[tone].banner}" role={tone === 'danger' ? 'alert' : 'status'}>
+<!-- Di HP tombolnya selalu di bawah teks dan sejajar dengan awal teksnya. -->
+<div class="flex flex-wrap items-start gap-2.5 tablet:flex-nowrap rounded-lg border p-3 {tones[tone].banner}" role={tone === 'danger' ? 'alert' : 'status'}>
 	<i class="ti ti-{icon} text-base" aria-hidden="true"></i>
-	<div class="min-w-0 flex-1 text-xs">
+	<div class="min-w-0 grow basis-40 text-xs tablet:flex-1">
 		{#if title}
 			<p class="font-semibold">{title}</p>
 		{/if}
@@ -28,6 +29,6 @@
 		{/if}
 	</div>
 	{#if action}
-		<div class="shrink-0">{@render action()}</div>
+		<div class="shrink-0 max-tablet:w-full max-tablet:pl-6.5">{@render action()}</div>
 	{/if}
 </div>

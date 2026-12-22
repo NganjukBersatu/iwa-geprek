@@ -38,7 +38,7 @@
 {:else}
 	<DataTable sort={session.orderSort} {columns} rows={session.visibleOrders} rowKey={(order) => order.id} trailing="total" onopen={(order) => void goto(orderPath(row.id, order.id))}>
 		{#snippet first(order)}
-			<span class="inline-flex items-center gap-2">
+			<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
 				<span class="{order.voided ? 'text-slate-500 line-through' : ''}">{order.customer_name ?? termText.unnamed}</span>
 				{#if order.voided}<Badge tone="danger">{actionText.cancel}</Badge>{/if}
 			</span>

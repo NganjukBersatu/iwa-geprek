@@ -88,9 +88,17 @@ def page_of(
     return MenuPage(items=_views(db, outlet_id, rows), total=total, page=page, size=size)
 
 
+def _sold_here(db: Session, outlet_id: str | None, menu_id: str) -> MenuItem:
+    """Menu cabang lain dijawab tidak ditemukan, sama seperti rincian dan ketersediaan; menu semua cabang lolos."""
+    item = catalog_menu.existing(db, menu_id)
+    if outlet_id is not None and not line_rules.is_sold_at(item, outlet_id):
+        raise DomainError(catalog_menu.MENU_NOT_FOUND, status=catalog_menu.NOT_FOUND)
+    return item
+
+
 def update(db: Session, outlet_id: str | None, menu_id: str, changes: dict) -> MenuView:
     """Only the fields that were sent change; the price is set from the management web only."""
-    item = catalog_menu.existing(db, menu_id)
+    item = _sold_here(db, outlet_id, menu_id)
     if "name" in changes:
         item.name = catalog_menu.clean_name(changes["name"])
     if "description" in changes:
@@ -116,9 +124,11 @@ def set_available(db: Session, user: User, outlet_id: str, menu_id: str, availab
     return _view(db, outlet_id, item)
 
 
-def delete(db: Session, menu_id: str) -> None:
+def delete(db: Session, outlet_id: str | None, menu_id: str) -> None:
+    _sold_here(db, outlet_id, menu_id)
     catalog_menu.delete(db, menu_id)
 
 
 def set_photo(db: Session, outlet_id: str | None, menu_id: str, image: UploadedFile) -> MenuView:
+    _sold_here(db, outlet_id, menu_id)
     return _view(db, outlet_id, catalog_menu.set_photo(db, menu_id, image, RULE))

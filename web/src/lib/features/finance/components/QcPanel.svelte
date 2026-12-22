@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onPhone } from '$lib/stores/screen';
 	import { access } from '$lib/auth/access.svelte';
 	import PageButton from '$lib/components/button/PageButton.svelte';
 	import Banner from '$lib/components/card/Banner.svelte';
@@ -22,6 +23,8 @@
 
 	const qc = $derived(overview.qc);
 	const report = $derived(qc.report);
+	// Di HP daftarnya terlipat, jadi tanggal terbaru didahulukan selama urutannya belum dipilih sendiri.
+	const qcRows = $derived(report ? (onPhone() && !qc.sort.param ? report.rows.toReversed() : report.rows) : []);
 	const allBranches = $derived(overview.filters.allBranches);
 	// Only the non-cash methods open in the branches shown.
 	const methods = $derived(report && report.methods.length > 0 ? ` (${report.methods.join(', ')})` : '');
@@ -31,6 +34,7 @@
 
 <Card flush>
 	<CardHeader
+		stacked
 		divided
 		title={format(financeText.qcTitle, { methods: methods })}
 		description={format(financeText.qcDescription, { methods: methods })}
@@ -63,7 +67,7 @@
 		{#if report.rows.length === 0}
 			<Notice text={financeText.noDatesWithStatus} />
 		{:else}
-			<DataTable sort={qc.sort} {columns} rows={report.rows} rowKey={(row) => rowKey(row)} trailing="balance" onopen={(row) => onselectdate(row.date)}>
+			<DataTable fold={7} sort={qc.sort} {columns} rows={qcRows} rowKey={(row) => rowKey(row)} trailing="balance" onopen={(row) => onselectdate(row.date)}>
 				{#snippet first(row)}
 					{@const label = dayLabel(row.date)}
 					<span><span class={label.sunday ? 'text-danger-500' : ''}>{label.weekday}</span> {label.day}</span>
@@ -71,7 +75,7 @@
 				{#snippet cell(row, column)}
 					{#if column.key === 'nominal' && access.allows('validate_non_cash')}
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-						<div class="ml-auto w-32" onclick={(event) => event.stopPropagation()}>
+						<div class="w-32 tablet:ml-auto" onclick={(event) => event.stopPropagation()}>
 							<MoneyField
 								compact
 								label={format(financeText.qcAmountLabel, { date: row.date, branch: allBranches ? ` ${row.outlet_name}` : '' })}

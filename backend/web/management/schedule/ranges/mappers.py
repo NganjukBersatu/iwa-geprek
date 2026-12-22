@@ -10,7 +10,7 @@ def _code_text(code: ShiftCode | None) -> str:
 
 
 def occupied_day_out(day: PlannedDay) -> OccupiedDayOut:
-    current = [_code_text(schedule.shift_code) for schedule in day.assignments] + [messages.DAY_OFF for _ in day.days_off]
+    current = [_code_text(schedule.shift_code) for schedule in day.removed_assignments] + [messages.DAY_OFF for _ in day.removed_days_off]
     return OccupiedDayOut(date=day.date, current=current, kept_reason=day.kept_reason)
 
 

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { controlSize, dangerOutlineStyle, dangerSoftStyle, dangerStyle, infoSoftStyle, primaryStyle, secondaryStyle, selectedStyle, smallSize, successSoftStyle, tertiaryStyle, warningSoftStyle } from './button-style';
+	import { goto } from '$app/navigation';
+	import { joinButtonRow } from './button-row.svelte';
 	import type { ButtonVariant } from './types';
 
 	let {
@@ -12,6 +14,8 @@
 		active = false,
 		disabled = false,
 		loading = false,
+		iconic = false,
+		tuck = false,
 		hint,
 		type = 'button',
 		href,
@@ -30,12 +34,29 @@
 		disabled?: boolean;
 		/** A request is running: the icon turns into a spinner and the button does not answer presses; the width stays. */
 		loading?: boolean;
+		/** The icon is known by everyone: in a crowded row on a phone it stands alone. */
+		iconic?: boolean;
+		/** Less used: in a crowded row on a phone it moves into the Aksi lain menu. */
+		tuck?: boolean;
 		hint?: string;
 		type?: 'button' | 'submit' | 'reset';
 		href?: string;
 		onclick?: () => void;
 		class?: string;
 	} = $props();
+
+	const row = joinButtonRow({
+		get primary() {
+			return variant === 'primary';
+		},
+		get iconic() {
+			return iconic;
+		},
+		get tucked() {
+			if (!tuck) return undefined;
+			return { label, icon: icon ?? '', disabled: disabled || loading, active, danger: variant === 'danger', onclick: () => (href ? void goto(href) : onclick?.()) };
+		}
+	});
 
 	const style = $derived(
 		variant === 'primary'
@@ -51,7 +72,9 @@
 							: variant === 'warningSoft'
 								? warningSoftStyle
 					: variant === 'danger'
-						? dangerStyle
+						? row?.hasPrimary // Satu baris hanya punya satu tombol berpenekanan tinggi (6.8.2.3).
+							? dangerOutlineStyle
+							: dangerStyle
 					: variant === 'dangerOutline'
 						? dangerOutlineStyle
 						: active
@@ -71,6 +94,9 @@
 	aria-busy={loading ? true : undefined}
 	title={disabled && hint ? hint : label}
 	aria-label={label}
+	data-primary={variant === 'primary' ? '' : undefined}
+	data-iconic={iconic ? '' : undefined}
+	data-tucked={tuck ? '' : undefined}
 	aria-pressed={!href && variant === 'secondary' ? active : undefined}
 	class="btn btn-sm shrink-0 font-semibold hover:brightness-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 aria-disabled:pointer-events-none aria-disabled:border-slate-200 aria-disabled:bg-slate-100 aria-disabled:text-slate-400 {small ? smallSize : controlSize} {iconOnly ? 'aspect-square px-0!' : ''} {style} {className}"
 >
@@ -83,6 +109,6 @@
 	{/if}
 	{#if !iconOnly}
 		<!-- Teks hanya boleh disembunyikan di HP bila ada ikon yang menggantikannya. -->
-		<span class={compact && icon ? 'hidden tablet:inline' : ''}>{label}</span>
+		<span data-label class={compact && icon ? 'hidden tablet:inline' : ''}>{label}</span>
 	{/if}
 </svelte:element>

@@ -152,13 +152,11 @@ export const menuPath = (id: string): string => resolve('/(app)/admin/menu/[id]'
 export const orderPath = (sessionId: string, orderId: string): string => resolve('/(app)/admin/session-history/[id]/orders/[orderId]', { id: sessionId, orderId });
 export const mutationPath = (sessionId: string): string => resolve('/(app)/admin/mutations/[id]', { id: sessionId });
 export const assignmentPath = (id: string): string => resolve('/(app)/admin/schedule/[id]', { id });
-export const assignmentNewPath = (date?: string, userId?: string): string => {
-	const base = resolve('/(app)/admin/schedule/new');
-	const query = new URLSearchParams();
-	if (date) query.set('tanggal', date);
-	if (userId) query.set('karyawan', userId);
-	return query.size > 0 ? `${base}?${query}` : base;
-};
+export const SCHEDULE_FROM_PARAM = 'from';
+export const SCHEDULE_TO_PARAM = 'to';
+/** One person's schedule over a range, set per day. */
+export const personSchedulePath = (id: string, range: { from: string; to: string }): string =>
+	`${resolve('/(app)/admin/schedule/person/[id]', { id })}?${new URLSearchParams({ [SCHEDULE_FROM_PARAM]: range.from, [SCHEDULE_TO_PARAM]: range.to })}`;
 export const scheduleBulkPath = (): string => resolve('/(app)/admin/schedule/bulk');
 export const sessionPath = (id: string): string => resolve('/(app)/admin/session-history/[id]', { id });
 export const attendancePath = (id: string): string => resolve('/(app)/admin/attendance/[id]', { id });

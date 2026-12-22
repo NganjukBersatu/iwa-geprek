@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadFailedPage from '$lib/components/header/LoadFailedPage.svelte';
+	import { controlText } from '$lib/text/controls';
 	import { goto } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
 	import { api } from '$lib/api';
@@ -21,7 +23,6 @@
 	import { formatDateTime, formatTime } from '$lib/format/datetime';
 	import { live } from '$lib/live/live';
 	import { PAGES, taskNewPath, tasksTabPath } from '$lib/nav/pages';
-	import { actionText } from '$lib/text/actions';
 	import { batchRunText } from '$lib/text/batch-runs';
 	import { format } from '$lib/text/format';
 	import { RUN_TABLES } from '../runs.svelte';
@@ -76,12 +77,7 @@
 </script>
 
 {#if error}
-	<Banner tone="danger" icon="alert-triangle" title={batchRunText.loadFailed}>
-		{error}
-		{#snippet action()}
-			<Button label={actionText.retry} onclick={() => void load()} />
-		{/snippet}
-	</Banner>
+	<LoadFailedPage title={batchRunText.loadFailed} error={error} back={{ label: format(controlText.backTo, { page: PAGES.tasks.label }), href: tasksTabPath('history') }} onretry={() => void load()} />
 {:else if loading && !detail}
 	<SkeletonList rows={4} label={batchRunText.loadingDetail} />
 {:else if detail}
@@ -97,9 +93,9 @@
 					<Button label={batchRunText.remove} icon="trash" variant="danger" disabled={editor.busy} onclick={() => editor.ask('delete')} />
 					{#if !run.cancelled}
 						{#if run.follow_up_total === 0}
-							<Button label={batchRunText.cancel} icon="arrow-back-up" disabled={editor.busy} onclick={() => editor.ask('cancel')} />
+							<Button label={batchRunText.cancel} icon="arrow-back-up" tuck disabled={editor.busy} onclick={() => editor.ask('cancel')} />
 						{/if}
-						<Button label={editor.busy && !editor.confirming ? batchRunText.fixLoading : batchRunText.fix} icon="pencil" disabled={editor.busy} onclick={() => void editor.openFix(run.id)} />
+						<Button label={editor.busy && !editor.confirming ? batchRunText.fixLoading : batchRunText.fix} icon="pencil" tuck disabled={editor.busy} onclick={() => void editor.openFix(run.id)} />
 					{/if}
 				{/if}
 				{#if canManage && !run.cancelled}

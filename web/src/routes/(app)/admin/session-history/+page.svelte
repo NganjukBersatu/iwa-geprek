@@ -32,7 +32,7 @@
 
 <ReportShell report={history} title={pageText.sessionHistoryTitle} description={pageText.sessionHistoryDescription}>
 	{#snippet children(data)}
-		{#if cancellations.canDecide}<Tabs {tabs} label={pageText.pageContents} bind:value={tab} class="mb-4" />{/if}
+		{#if cancellations.canDecide}<Tabs {tabs} label={pageText.pageContents} bind:value={tab} />{/if}
 		{#key tab}
 			<div in:enter>
 				{#if tab === CANCELLATIONS_TAB && cancellations.canDecide}

@@ -58,9 +58,11 @@ def _domain_errors() -> Iterator[None]:
 
 
 @router.get("", response_model=list[OrderNoteOut])
-def list_notes(sort: Sort = None, db: Session = Depends(get_db), _: User = Depends(require_permission(notes.PERMISSION_MANAGE))):
+def list_notes(sort: Sort = None, db: Session = Depends(get_db), user: User = Depends(require_permission(notes.PERMISSION_MANAGE))):
+    scope = user.locked_outlet_id
+
     def build() -> list[OrderNoteOut]:
-        rows = notes.listed(db)
+        rows = notes.listed(db, scope)
         used = notes.usage(db, [row.id for row in rows])
         names = outlet_names(db, [row.outlet_id for row in rows if row.outlet_id])
         return SORTING.apply(
@@ -72,13 +74,13 @@ def list_notes(sort: Sort = None, db: Session = Depends(get_db), _: User = Depen
         )
 
     # Reference data; the cache drops it whenever a note or an order changes, through the tables the read touched.
-    return cache.read("web.order-notes", (sort,), build, NOTES, cache.REFERENCE_SECONDS)
+    return cache.read("web.order-notes", (sort, scope), build, NOTES, cache.REFERENCE_SECONDS)
 
 
 @router.get("/{note_id}", response_model=OrderNoteOut)
-def get_note(note_id: str, db: Session = Depends(get_db), _: User = Depends(require_permission(notes.PERMISSION_MANAGE))):
+def get_note(note_id: str, db: Session = Depends(get_db), user: User = Depends(require_permission(notes.PERMISSION_MANAGE))):
     with _domain_errors():
-        row = notes.get(db, note_id)
+        row = notes.get(db, note_id, user.locked_outlet_id)
     return _out(db, row, notes.usage(db, [row.id]).get(row.id, 0))
 
 
@@ -87,10 +89,10 @@ def rename_note(
     note_id: str,
     body: OrderNoteRenameIn,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission(notes.PERMISSION_MANAGE)),
+    user: User = Depends(require_permission(notes.PERMISSION_MANAGE)),
 ):
     with _domain_errors():
-        row = notes.rename(db, note_id, body.name)
+        row = notes.rename(db, note_id, body.name, user.locked_outlet_id)
     return _out(db, row, notes.usage(db, [row.id]).get(row.id, 0))
 
 
@@ -98,8 +100,8 @@ def rename_note(
 def delete_note(
     note_id: str,
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission(notes.PERMISSION_MANAGE)),
+    user: User = Depends(require_permission(notes.PERMISSION_MANAGE)),
 ):
     with _domain_errors():
-        notes.remove(db, note_id)
+        notes.remove(db, note_id, user.locked_outlet_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

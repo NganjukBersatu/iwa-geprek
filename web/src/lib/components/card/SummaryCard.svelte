@@ -40,6 +40,7 @@
 	const footed = $derived(!!delta || !!onclick);
 </script>
 
+<!-- Di HP kartu menjadi satu baris: angka di kiri, perubahan dan panah rincian di kanan. -->
 <svelte:element
 	this={onclick ? 'button' : 'div'}
 	role={onclick ? 'button' : undefined}
@@ -47,28 +48,28 @@
 	{onclick}
 	aria-expanded={onclick && expanded !== undefined ? expanded : undefined}
 	use:dynamicStyle={{ order }}
-	class="flex w-full min-w-0 flex-col gap-1 rounded-lg border p-3.5 text-left {onclick ? 'transition-shadow hover:border-brand hover:shadow-md motion-reduce:transition-none' : ''} {colours.surface} {expanded ? 'border-brand ring-1 ring-brand' : ''} {className}"
+	class="flex w-full min-w-0 flex-col gap-1 rounded-lg border p-3.5 text-left max-tablet:grid max-tablet:grid-cols-[minmax(0,1fr)_auto] max-tablet:items-center max-tablet:gap-x-3 max-tablet:gap-y-0.5 max-tablet:px-3.5 max-tablet:py-2.5 {onclick ? 'transition-shadow hover:border-brand hover:shadow-md motion-reduce:transition-none' : ''} {colours.surface} {expanded ? 'border-brand ring-1 ring-brand' : ''} {className}"
 >
 	<span class="flex items-center gap-2.5">
-		<span class="flex size-7 shrink-0 items-center justify-center rounded-md {colours.solid}">
+		<span class="flex size-7 shrink-0 items-center max-tablet:hidden justify-center rounded-md {colours.solid}">
 			<i class="ti ti-{icon} text-base" aria-hidden="true"></i>
 		</span>
-		<span class="text-sm font-semibold text-brand-ink">{label}</span>
+		<span class="text-xs font-semibold text-brand-ink tablet:text-sm">{label}</span>
 	</span>
-	<span class="text-xl font-semibold text-brand-ink"><NumberTicker text={value} /></span>
-	<span class="flex items-center justify-between gap-2">
+	<span class="text-lg font-semibold text-brand-ink max-tablet:col-start-1 tablet:text-xl"><NumberTicker text={value} /></span>
+	<span class="flex items-center justify-between gap-2 max-tablet:col-span-2">
 		<span class="text-xs text-brand-muted">{caption}</span>
 		{#if aside}{@render aside()}{/if}
 	</span>
 	{#if extra}
-		<span class="flex flex-col gap-1">{@render extra()}</span>
+		<span class="flex flex-col gap-1 max-tablet:col-span-2">{@render extra()}</span>
 	{/if}
 	{#if footed}
-		<span class="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-brand-ink/10 pt-2">
+		<span class="flex flex-wrap items-center justify-between gap-2 max-tablet:col-start-2 max-tablet:row-span-2 max-tablet:row-start-1 tablet:mt-1 tablet:border-t tablet:border-brand-ink/10 tablet:pt-2">
 			{#if delta}{@render delta()}{/if}
 			{#if onclick}
 				<span class="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-brand">
-					{expanded ? summaryText.closeDetail : summaryText.openDetail}
+					<span class="max-tablet:sr-only">{expanded ? summaryText.closeDetail : summaryText.openDetail}</span>
 					<i class="ti ti-chevron-down text-sm transition-transform duration-200 motion-reduce:transition-none {expanded ? 'rotate-180' : ''}" aria-hidden="true"></i>
 				</span>
 			{/if}

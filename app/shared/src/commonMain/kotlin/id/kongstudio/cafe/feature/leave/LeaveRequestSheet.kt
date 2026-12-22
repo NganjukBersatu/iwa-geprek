@@ -65,7 +65,7 @@ internal fun LeaveRequestSheet(
             },
             submitting = submitting,
             canSubmit = datesValid && reason.isNotBlank(),
-            photoRequired = link.isBlank() && pdf == null,
+            photoRequired = false,
             error = localError ?: error?.resolve(),
         ) {
             ChoiceGroup(

@@ -8,7 +8,7 @@ from app.core import protection
 from app.core.clock import today
 from app.core.errors import DomainError
 from app.employee.schedule import messages
-from app.employee.schedule.constants import DAYS_IN_WEEK, MAX_RANGE_DAYS
+from app.employee.schedule.constants import DAYS_IN_WEEK
 from app.models.day_off import DayOff
 from app.models.user import User
 
@@ -32,7 +32,7 @@ def ensure_not_day_off(db: Session, day: date, user_id: str) -> None:
 
 
 def week_range(start: date | None, end: date | None) -> tuple[date, date]:
-    """A missing start is the Monday of the end's week (or this week), and a missing end is six days after the start."""
+    """A missing start is the Monday of the end's week (or this week), and a missing end is six days after the start; how long a range is belongs to the user."""
     if start is None:
         anchor = end or today()
         start = anchor - timedelta(days=anchor.weekday())
@@ -40,6 +40,4 @@ def week_range(start: date | None, end: date | None) -> tuple[date, date]:
         end = start + timedelta(days=DAYS_IN_WEEK - 1)
     if end < start:
         raise DomainError(messages.END_BEFORE_START)
-    if (end - start).days + 1 > MAX_RANGE_DAYS:
-        raise DomainError(messages.RANGE_TOO_LONG.format(days=MAX_RANGE_DAYS))
     return date(start.year, start.month, start.day), date(end.year, end.month, end.day)
