@@ -199,12 +199,24 @@ def adjust(db: Session, user: User, outlet_id: str, ingredient_id: str, qty: Dec
     return _write(db, user, outlet_id, ingredient_id, INGREDIENT_ADJUSTMENT, qty, note, RECOUNT_CAUSE)
 
 
-def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, note: str, record_fix: bool = False) -> IngredientCard | None:
+def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, note: str, record_fix: bool = False, fixes_last_change: bool = False) -> IngredientCard | None:
     """Kartu yang menyamakan stok dengan jumlah fisik, disimpan pemanggil; selisih dibaca di bawah kunci baris supaya penjualan yang masuk bersamaan tidak tertimpa, dan None bila tidak ada selisih."""
     balance = db.scalar(select(Ingredient.balance).where(Ingredient.id == ingredient.id).with_for_update())
     difference = counted - (balance or Decimal(0))
     if difference == 0:
         return None
+    price = pricing.card_price(ingredient)
+    if fixes_last_change:
+        # Pembalik salah ketik memakai harga beku kartu yang salah, supaya keduanya saling menutup walau harga sudah berganti.
+        mistaken = db.scalar(
+            select(IngredientCard)
+            .where(IngredientCard.ingredient_id == ingredient.id, IngredientCard.cause == RECOUNT_CAUSE, IngredientCard.count_id.is_(None))
+            .order_by(IngredientCard.created_at.desc(), IngredientCard.id.desc())
+            .limit(1)
+        )
+        if mistaken is None:
+            raise DomainError(messages.NO_RECOUNT_TO_FIX, field="fixes_last_change")
+        price = mistaken.unit_price
     return IngredientCard(
         id=str(uuid.uuid4()),
         outlet_id=ingredient.outlet_id,
@@ -212,8 +224,8 @@ def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, n
         ingredient_name=ingredient.name,
         kind=INGREDIENT_ADJUSTMENT,
         qty=difference,
-        cause=RECORD_FIX_CAUSE if record_fix else RECOUNT_CAUSE,
-        unit_price=pricing.card_price(ingredient),
+        cause=RECORD_FIX_CAUSE if record_fix and not fixes_last_change else RECOUNT_CAUSE,
+        unit_price=price,
         user_id=user.id,
         note=tidy(note),
     )

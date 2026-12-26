@@ -80,6 +80,7 @@
 	let countedUnit = $state('');
 	let stockNote = $state('');
 	let recordFix = $state(false);
+	let fixesLastChange = $state(false);
 	let active = $state(current?.is_active ?? true);
 	let available = $state(current?.is_available ?? true);
 	let indirect = $state(current?.is_indirect ?? untrack(() => indirectDefault));
@@ -163,7 +164,7 @@
 		};
 		// Stok tiap cabang berbeda, jadi bahan untuk semua cabang tidak membawa stok awal.
 		if (!current) return onsave({ ...body, unit_price: perUnit === null ? null : String(perUnit), ...(everywhere ? {} : { opening_stock: String(opening ?? 0), opening_stock_unit_id: openingUnit || null }) }, photo, everywhere, outletId);
-		const stock = recounting && countedValue !== null ? { counted: String(countedValue), counted_unit_id: countedUnit || null, stock_note: stockNote.trim(), record_fix: recordFix } : {};
+		const stock = recounting && countedValue !== null ? { counted: String(countedValue), counted_unit_id: countedUnit || null, stock_note: stockNote.trim(), record_fix: recordFix, fixes_last_change: fixesLastChange } : {};
 		onsave({ ...body, unit_price: perUnit === null ? undefined : String(perUnit), is_active: active, is_available: available, ...stock }, photo, false, current.outlet_id);
 	}
 </script>
@@ -218,7 +219,11 @@
 				<TextField label={ingredientText.recountReason} bind:value={stockNote} maxlength={MAX_STOCK_NOTE} hint={ingredientText.recountReasonHint} required={counted.trim() !== ''} error={errors.get('stock_note')} />
 			</div>
 			{#if counted.trim() !== ''}
-				<CheckRow label={ingredientText.recordFix} hint={ingredientText.recordFixHint} checked={recordFix} onchange={() => (recordFix = !recordFix)} />
+				<CheckRow label={ingredientText.fixesLastChange} hint={ingredientText.fixesLastChangeHint} checked={fixesLastChange} onchange={() => { fixesLastChange = !fixesLastChange; recordFix = false; }} />
+				<CheckRow label={ingredientText.recordFix} hint={ingredientText.recordFixHint} checked={recordFix} onchange={() => { recordFix = !recordFix; fixesLastChange = false; }} />
+				{#if errors.get('fixes_last_change')}
+					<p class="text-xs text-danger-600" role="alert">{errors.get('fixes_last_change')}</p>
+				{/if}
 			{/if}
 		{/if}
 		<div class="grid gap-2 tablet:grid-cols-2">

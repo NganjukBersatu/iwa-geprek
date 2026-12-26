@@ -6413,6 +6413,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/schedule/assignments/{schedule_id}/hand-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand Over Assignment */
+        post: operations["hand_over_assignment_web_management_schedule_assignments__schedule_id__hand_over_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/schedule/assignments/bulk": {
         parameters: {
             query?: never;
@@ -6499,6 +6516,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/schedule/leaves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Leaves */
+        get: operations["list_leaves_web_management_schedule_leaves_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/overtime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Overtime */
+        get: operations["list_overtime_web_management_schedule_overtime_get"];
+        put?: never;
+        /** Create Day Overtime */
+        post: operations["create_day_overtime_web_management_schedule_overtime_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/overtime/{overtime_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Day Overtime */
+        delete: operations["delete_day_overtime_web_management_schedule_overtime__overtime_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/schedule/ranges/check": {
         parameters: {
             query?: never;
@@ -6510,7 +6579,7 @@ export interface paths {
         put?: never;
         /**
          * Check Range
-         * @description Changes nothing: the days that already hold another schedule or day off, shown before they are replaced.
+         * @description Changes nothing: the days where a shift or day off has to go first, shown before anything is replaced.
          */
         post: operations["check_range_web_management_schedule_ranges_check_post"];
         delete?: never;
@@ -6530,6 +6599,84 @@ export interface paths {
         put?: never;
         /** Save Range */
         post: operations["save_range_web_management_schedule_ranges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/regular-shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Regular Shifts */
+        get: operations["list_regular_shifts_web_management_schedule_regular_shifts_get"];
+        /** Apply Regular Shift */
+        put: operations["apply_regular_shift_web_management_schedule_regular_shifts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/regular-shifts/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Regular Shift
+         * @description The days set by hand that this plan would not change by itself; nothing is saved.
+         */
+        post: operations["check_regular_shift_web_management_schedule_regular_shifts_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/regular-shifts/dates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply On Dates
+         * @description The plan for these dates only; the regular shift itself does not change.
+         */
+        post: operations["apply_on_dates_web_management_schedule_regular_shifts_dates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/schedule/regular-shifts/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Regular Shift
+         * @description The days the rule filled from now on are emptied; days set by hand and days gone by stay.
+         */
+        post: operations["stop_regular_shift_web_management_schedule_regular_shifts_stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7299,6 +7446,16 @@ export interface components {
              */
             role_id?: string | null;
         };
+        /**
+         * AssignmentHandOverIn
+         * @description Another person, another date, or both; what is left out stays.
+         */
+        AssignmentHandOverIn: {
+            /** User Id */
+            user_id?: string | null;
+            /** Date */
+            date?: string | null;
+        };
         /** AssignmentOut */
         AssignmentOut: {
             /** Id */
@@ -7340,51 +7497,6 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
-        };
-        /** DayOvertimeCreateIn */
-        DayOvertimeCreateIn: {
-            /** User Id */
-            user_id: string;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            /**
-             * Ended At
-             * Format: date-time
-             */
-            ended_at: string;
-            /** Note */
-            note?: string | null;
-        };
-        /** DayOvertimeOut */
-        DayOvertimeOut: {
-            /** Id */
-            id: string;
-            /** User Id */
-            user_id: string;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            /** Ended At */
-            ended_at: string | null;
-            /** Note */
-            note: string | null;
-        };
-        /** AssignmentHandOverIn */
-        AssignmentHandOverIn: {
-            /** User Id */
-            user_id?: string | null;
-            /** Date */
-            date?: string | null;
         };
         /** AssignmentSwapIn */
         AssignmentSwapIn: {
@@ -9930,6 +10042,44 @@ export interface components {
             clock_in_location: components["schemas"]["LocationOut"] | null;
             clock_out_location: components["schemas"]["LocationOut"] | null;
         };
+        /** DayOvertimeCreateIn */
+        DayOvertimeCreateIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** DayOvertimeOut */
+        DayOvertimeOut: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Note */
+            note: string | null;
+        };
         /** DayPlanOut */
         DayPlanOut: {
             /**
@@ -11073,6 +11223,11 @@ export interface components {
              * @description The change only fixes a wrong record, so it is not a cost in profit and loss
              */
             record_fix?: boolean | null;
+            /**
+             * Fixes Last Change
+             * @description The change reverses a mistyped previous stock change, valued at that change's price
+             */
+            fixes_last_change?: boolean | null;
         };
         /** IngredientChoiceOut */
         IngredientChoiceOut: {
@@ -11504,6 +11659,29 @@ export interface components {
             busiest_hour: components["schemas"]["KitchenHourOut"] | null;
             /** Slowest */
             slowest: components["schemas"]["KitchenOrderOut"][];
+        };
+        /**
+         * LeaveOut
+         * @description Only what the schedule shows; the reason and the attachment stay with the leave requests.
+         */
+        LeaveOut: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** User Username */
+            user_username: string;
+            type: components["schemas"]["LeaveType"];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
         };
         /** LeaveRequestOut */
         LeaveRequestOut: {
@@ -12721,137 +12899,6 @@ export interface components {
              */
             show_at: string;
         };
-        /** RegularShiftOut */
-        RegularShiftOut: {
-            /** User Id */
-            user_id: string;
-            /**
-             * Days
-             * @description Shift code ids per day; the first day is Monday of this week, an empty day is off, and the days repeat
-             */
-            days: string[][];
-            /**
-             * Filled Through
-             * Format: date
-             */
-            filled_through: string;
-        };
-        /** RegularShiftPersonIn */
-        RegularShiftPersonIn: {
-            /** User Id */
-            user_id: string;
-            /**
-             * Days
-             * @description Shift code ids per day; the first day is Monday of this week, an empty day is off, and the days repeat
-             */
-            days: string[][];
-        };
-        /** RegularShiftPlanIn */
-        RegularShiftPlanIn: {
-            /**
-             * People
-             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
-             */
-            people: components["schemas"]["RegularShiftPersonIn"][];
-        };
-        /** RegularShiftDatesIn */
-        RegularShiftDatesIn: {
-            /**
-             * People
-             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
-             */
-            people: components["schemas"]["RegularShiftPersonIn"][];
-            /**
-             * Replace Own
-             * @description Also replaces the days ahead that were set by hand
-             * @default false
-             */
-            replace_own?: boolean;
-            /**
-             * Weekdays
-             * @description The weekdays being set, Monday is 0; days set by hand on the others stay. Empty means every weekday
-             */
-            weekdays?: number[] | null;
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /**
-             * End
-             * Format: date
-             */
-            end: string;
-        };
-        /** RegularShiftIn */
-        RegularShiftIn: {
-            /**
-             * People
-             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
-             */
-            people: components["schemas"]["RegularShiftPersonIn"][];
-            /**
-             * Replace Own
-             * @description Also replaces the days ahead that were set by hand
-             * @default false
-             */
-            replace_own?: boolean;
-            /**
-             * Weekdays
-             * @description The weekdays being set, Monday is 0; days set by hand on the others stay. Empty means every weekday
-             */
-            weekdays?: number[] | null;
-        };
-        /** RegularShiftOwnDaysOut */
-        RegularShiftOwnDaysOut: {
-            /** User Id */
-            user_id: string;
-            /**
-             * Dates
-             * @description Days ahead set by hand that differ from the plan
-             */
-            dates: string[];
-        };
-        /** LeaveOut */
-        LeaveOut: {
-            /** Id */
-            id: string;
-            /** User Id */
-            user_id: string;
-            /** User Username */
-            user_username: string;
-            type: components["schemas"]["LeaveType"];
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-        };
-        /** RegularShiftStopIn */
-        RegularShiftStopIn: {
-            /** User Ids */
-            user_ids: string[];
-        };
-        /** RegularShiftResultOut */
-        RegularShiftResultOut: {
-            /** People */
-            people: number;
-            /**
-             * Kept Days
-             * @description Days already set by hand, counted per person, where the rule does not apply
-             */
-            kept_days: number;
-        };
-        /** RegularShiftStopOut */
-        RegularShiftStopOut: {
-            /** People */
-            people: number;
-        };
         /** OccupiedDayOut */
         OccupiedDayOut: {
             /**
@@ -13712,11 +13759,11 @@ export interface components {
             gross_profit: string;
             /** Gross Margin Percent */
             gross_margin_percent: string | null;
-            /** Waste */
             /** Indirect Usage */
             indirect_usage: string;
             /** Usage Without Price */
             usage_without_price: string[];
+            /** Waste */
             waste: string;
             /** Rnd */
             rnd: string;
@@ -14398,6 +14445,117 @@ export interface components {
             branches: number;
             /** Copied */
             copied: components["schemas"]["CopiedIngredientOut"][];
+        };
+        /** RegularShiftDatesIn */
+        RegularShiftDatesIn: {
+            /**
+             * People
+             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
+             */
+            people: components["schemas"]["RegularShiftPersonIn"][];
+            /**
+             * Replace Own
+             * @description Also replaces the days ahead that were set by hand
+             * @default false
+             */
+            replace_own: boolean;
+            /**
+             * Weekdays
+             * @description The weekdays being set, Monday is 0; days set by hand on the others stay. Empty means every weekday
+             */
+            weekdays?: number[] | null;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+        };
+        /** RegularShiftIn */
+        RegularShiftIn: {
+            /**
+             * People
+             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
+             */
+            people: components["schemas"]["RegularShiftPersonIn"][];
+            /**
+             * Replace Own
+             * @description Also replaces the days ahead that were set by hand
+             * @default false
+             */
+            replace_own: boolean;
+            /**
+             * Weekdays
+             * @description The weekdays being set, Monday is 0; days set by hand on the others stay. Empty means every weekday
+             */
+            weekdays?: number[] | null;
+        };
+        /** RegularShiftOut */
+        RegularShiftOut: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Days
+             * @description Shift code ids per day; the first day is Monday of this week, an empty day is off, and the days repeat
+             */
+            days: string[][];
+            /**
+             * Filled Through
+             * Format: date
+             */
+            filled_through: string;
+        };
+        /** RegularShiftOwnDaysOut */
+        RegularShiftOwnDaysOut: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Dates
+             * @description Days ahead set by hand that differ from the plan
+             */
+            dates: string[];
+        };
+        /** RegularShiftPersonIn */
+        RegularShiftPersonIn: {
+            /** User Id */
+            user_id: string;
+            /**
+             * Days
+             * @description Shift code ids per day; the first day is Monday of this week, an empty day is off, and the days repeat
+             */
+            days: string[][];
+        };
+        /** RegularShiftPlanIn */
+        RegularShiftPlanIn: {
+            /**
+             * People
+             * @description Everyone who gets a regular shift, each placed at the branch of their shifts
+             */
+            people: components["schemas"]["RegularShiftPersonIn"][];
+        };
+        /** RegularShiftResultOut */
+        RegularShiftResultOut: {
+            /** People */
+            people: number;
+            /**
+             * Kept Days
+             * @description Days already set by hand, counted per person, where the rule does not apply
+             */
+            kept_days: number;
+        };
+        /** RegularShiftStopIn */
+        RegularShiftStopIn: {
+            /** User Ids */
+            user_ids: string[];
+        };
+        /** RegularShiftStopOut */
+        RegularShiftStopOut: {
+            /** People */
+            people: number;
         };
         /** ReleaseReadIn */
         ReleaseReadIn: {
@@ -19725,7 +19883,9 @@ export interface operations {
     delete_menu_v2_operational_menu__menu_id__delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Device"?: string | null;
+            };
             path: {
                 menu_id: string;
             };
@@ -33179,6 +33339,41 @@ export interface operations {
             };
         };
     };
+    hand_over_assignment_web_management_schedule_assignments__schedule_id__hand_over_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentHandOverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     bulk_create_web_management_schedule_assignments_bulk_post: {
         parameters: {
             query?: {
@@ -33379,6 +33574,140 @@ export interface operations {
             };
         };
     };
+    list_leaves_web_management_schedule_leaves_get: {
+        parameters: {
+            query?: {
+                /** @description Defaults to Monday of this week */
+                start?: string | null;
+                /** @description Defaults to six days after the start */
+                end?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_overtime_web_management_schedule_overtime_get: {
+        parameters: {
+            query?: {
+                /** @description Defaults to Monday of this week */
+                start?: string | null;
+                /** @description Defaults to six days after the start */
+                end?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayOvertimeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_day_overtime_web_management_schedule_overtime_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DayOvertimeCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayOvertimeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_day_overtime_web_management_schedule_overtime__overtime_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                overtime_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     check_range_web_management_schedule_ranges_check_post: {
         parameters: {
             query?: never;
@@ -33432,6 +33761,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RangeResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_regular_shifts_web_management_schedule_regular_shifts_get: {
+        parameters: {
+            query?: {
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegularShiftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_regular_shift_web_management_schedule_regular_shifts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegularShiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegularShiftResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_regular_shift_web_management_schedule_regular_shifts_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegularShiftPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegularShiftOwnDaysOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_on_dates_web_management_schedule_regular_shifts_dates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegularShiftDatesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegularShiftResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_regular_shift_web_management_schedule_regular_shifts_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegularShiftStopIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegularShiftStopOut"];
                 };
             };
             /** @description Validation Error */
