@@ -151,7 +151,7 @@ def delete_catalog_entry(db: Session, catalog_id: str) -> None:
     db.commit()
 
 
-def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: Decimal | None = None, stock_note: str | None = None, counted_unit_id: str | None = None) -> Ingredient:
+def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: Decimal | None = None, stock_note: str | None = None, counted_unit_id: str | None = None, record_fix: bool = False) -> Ingredient:
     if counted is not None and not (stock_note or "").strip():
         raise DomainError(messages.STOCK_NOTE_REQUIRED, field="stock_note")
     row = get(db, None, ingredient_id)
@@ -192,7 +192,7 @@ def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: 
     if counted is not None:
         # Jumlah fisik dibaca dalam satuan bahan sesudah perubahan di atas.
         counted = units.into(db, counted, counted_unit_id, row.unit_id, "counted")
-        card = ledger.recount(db, admin, row, counted, stock_note)
+        card = ledger.recount(db, admin, row, counted, stock_note, record_fix)
         if card is not None:
             db.add(card)
     db.commit()

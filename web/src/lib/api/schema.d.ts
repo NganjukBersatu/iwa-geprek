@@ -11068,6 +11068,11 @@ export interface components {
              * @description Why the stock is changed; required with counted
              */
             stock_note?: string | null;
+            /**
+             * Record Fix
+             * @description The change only fixes a wrong record, so it is not a cost in profit and loss
+             */
+            record_fix?: boolean | null;
         };
         /** IngredientChoiceOut */
         IngredientChoiceOut: {
@@ -13717,6 +13722,8 @@ export interface components {
             rnd: string;
             /** Count Difference */
             count_difference: string;
+            /** Recount Difference */
+            recount_difference: string;
             /** Other Ingredient Costs */
             other_ingredient_costs: string;
             /** Operating Expenses */

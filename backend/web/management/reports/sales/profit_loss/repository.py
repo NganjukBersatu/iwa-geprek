@@ -2,14 +2,16 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.money import decimal_of
 from app.models.expense import Expense
 from app.models.ingredient import (
+    INGREDIENT_ADJUSTMENT,
     INGREDIENT_RND,
     INGREDIENT_WASTE,
+    RECOUNT_CAUSE,
     Ingredient,
     IngredientCard,
     IngredientCount,
@@ -64,47 +66,53 @@ def items_without_cost(db: Session, start: date, end: date, outlet_id: str | Non
     )
 
 
-def ingredient_losses(db: Session, start: date, end: date, outlet_id: str | None) -> dict[str, Decimal]:
-    """Waste and R&D outflow by kind, valued at today's unit price."""
-    return dict(
-        db.execute(
-            select(
-                IngredientCard.kind,
-                func.coalesce(func.sum(-IngredientCard.qty * Ingredient.unit_price), 0),
-            )
-            .join(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
-            .where(
-                *ingredient_cards_in(start, end, outlet_id),
-                IngredientCard.kind.in_([INGREDIENT_WASTE, INGREDIENT_RND]),
-            )
-            .group_by(IngredientCard.kind)
-        ).all()
-    )
-
-
 # Harga beku nol berarti belum berharga, sehingga catatannya ikut dinilai begitu harga bahan diisi.
-_USAGE_PRICE = func.coalesce(func.nullif(IngredientCard.unit_price, 0), Ingredient.unit_price, 0)
+_CARD_PRICE = func.coalesce(func.nullif(IngredientCard.unit_price, 0), Ingredient.unit_price, 0)
 
 
-def indirect_usage(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
-    """Hand-written use of indirect ingredients at the price frozen on the card; older cards without one take today's price."""
+def _recount_clause():
+    """Ubah stok yang dibebankan; koreksi salah catat dan stok awal bersebab lain."""
+    return and_(IngredientCard.kind == INGREDIENT_ADJUSTMENT, IngredientCard.cause == RECOUNT_CAUSE)
+
+
+def _card_cost(db: Session, start: date, end: date, outlet_id: str | None, clause) -> Decimal:
+    """Signed cost of the matching cards at the price frozen on each; older cards without one take today's price."""
     return decimal_of(
         db.scalar(
-            select(func.coalesce(func.sum(-IngredientCard.qty * _USAGE_PRICE), 0))
+            select(func.coalesce(func.sum(-IngredientCard.qty * _CARD_PRICE), 0))
             .select_from(IngredientCard)
             .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
-            .where(*ingredient_cards_in(start, end, outlet_id), manual_use_clause())
+            .where(*ingredient_cards_in(start, end, outlet_id), clause)
         )
     )
 
 
+def waste(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
+    return _card_cost(db, start, end, outlet_id, IngredientCard.kind == INGREDIENT_WASTE)
+
+
+def rnd(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
+    return _card_cost(db, start, end, outlet_id, IngredientCard.kind == INGREDIENT_RND)
+
+
+def indirect_usage(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
+    """Hand-written use of indirect ingredients."""
+    return _card_cost(db, start, end, outlet_id, manual_use_clause())
+
+
+def recount_difference(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
+    """Net of stock changed by hand: a shortfall costs, a surplus gives back, like a stock take."""
+    return _card_cost(db, start, end, outlet_id, _recount_clause())
+
+
 def usage_without_price(db: Session, start: date, end: date, outlet_id: str | None) -> list[str]:
-    """Indirect ingredients whose recorded use adds nothing to the cost because no price is known."""
+    """Ingredients whose recorded outflow adds nothing to the cost because no price is known."""
+    charged = or_(manual_use_clause(), IngredientCard.kind.in_([INGREDIENT_WASTE, INGREDIENT_RND]), _recount_clause())
     return list(
         db.scalars(
             select(IngredientCard.ingredient_name)
             .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
-            .where(*ingredient_cards_in(start, end, outlet_id), manual_use_clause(), IngredientCard.qty < 0, _USAGE_PRICE == 0)
+            .where(*ingredient_cards_in(start, end, outlet_id), charged, IngredientCard.qty < 0, _CARD_PRICE == 0)
             .group_by(IngredientCard.ingredient_name)
             .order_by(IngredientCard.ingredient_name)
             .limit(ITEMS_WITHOUT_COST_LIMIT)

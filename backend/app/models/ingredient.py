@@ -21,6 +21,8 @@ OPENING_NOTE_PREFIX = "Stok awal "
 # Stok awal yang diisi saat bahan dibuat dan hasil Ubah stok; keduanya penyesuaian biasa, bukan penanda periode.
 INITIAL_STOCK_CAUSE = "stok_awal_bahan"
 RECOUNT_CAUSE = "ubah_stok"
+# Ubah stok yang hanya membetulkan salah catat, sehingga tidak masuk Laba Rugi.
+RECORD_FIX_CAUSE = "koreksi_catat"
 
 
 class CatalogIngredient(Base):

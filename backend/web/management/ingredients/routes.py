@@ -122,8 +122,8 @@ def update_ingredient(
     if body.counted is not None:
         require_permission(PERMISSION_ADJUST_STOCK)(admin)
     with _domain_errors():
-        values = body.model_dump(exclude_unset=True, exclude={"counted", "counted_unit_id", "stock_note"})
-        row = service.update(db, admin, ingredient_id, values, body.counted, body.stock_note, body.counted_unit_id)
+        values = body.model_dump(exclude_unset=True, exclude={"counted", "counted_unit_id", "stock_note", "record_fix"})
+        row = service.update(db, admin, ingredient_id, values, body.counted, body.stock_note, body.counted_unit_id, bool(body.record_fix))
     return _one(db, row)
 
 

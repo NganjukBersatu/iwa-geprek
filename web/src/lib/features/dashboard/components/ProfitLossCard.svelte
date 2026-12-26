@@ -74,7 +74,7 @@
 		{#if report.usage_without_price.length > 0}
 			<p class="mt-3 rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
 				<i class="ti ti-alert-triangle" aria-hidden="true"></i>
-				<RichText template={dashboardCardText.usageWithoutPriceNote} values={{ names: examples(report.usage_without_price), effect: dashboardCardText.higherThanActual, page: PAGES.indirectIngredients.label }} />
+				<RichText template={dashboardCardText.usageWithoutPriceNote} values={{ names: examples(report.usage_without_price), effect: dashboardCardText.higherThanActual, page: format(dashboardCardText.pricePages, { ingredients: PAGES.ingredients.label, indirect: PAGES.indirectIngredients.label }) }} />
 			</p>
 		{/if}
 
@@ -89,6 +89,7 @@
 						{ label: dashboardCardText.minusWaste, value: formatRupiah(report.waste) },
 						{ label: dashboardCardText.minusTrial, value: formatRupiah(report.rnd) },
 						{ label: dashboardCardText.minusCountDifference, value: formatRupiah(report.count_difference), note: dashboardCardText.countDifferenceNote },
+						{ label: dashboardCardText.minusRecountDifference, value: formatRupiah(report.recount_difference), note: dashboardCardText.countDifferenceNote },
 						{ label: dashboardCardText.minusOperating, value: formatRupiah(report.operating_expenses), note: format(dashboardCardText.operatingNote, { amount: formatRupiah(report.ingredient_purchases) }) },
 						{ label: dashboardCardText.netProfitLine, value: formatRupiah(report.net_profit), emphasis: netLoss ? 'bad' : 'good' }
 					]}

@@ -8,6 +8,7 @@ import { format } from '$lib/text/format';
 
 const OPENING_CAUSES: ReadonlySet<string> = new Set(['stok_awal', 'stok_awal_bahan']);
 const RECOUNT_CAUSE = 'ubah_stok';
+const RECORD_FIX_CAUSE = 'koreksi_catat';
 
 // Penjualan dan opname memakai jenis kartu yang sama dengan catatan manual, jadi dibedakan dari rujukannya.
 function kindLabel(row: IngredientMovement): string {
@@ -15,6 +16,7 @@ function kindLabel(row: IngredientMovement): string {
 	if (row.count_id) return ingredientText.historyCount;
 	if (row.cause && OPENING_CAUSES.has(row.cause)) return ingredientText.historyOpening;
 	if (row.cause === RECOUNT_CAUSE) return ingredientText.historyRecount;
+	if (row.cause === RECORD_FIX_CAUSE) return ingredientText.historyRecordFix;
 	return ingredientText.historyKinds[row.kind as keyof typeof ingredientText.historyKinds] ?? row.kind;
 }
 

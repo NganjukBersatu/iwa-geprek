@@ -23,6 +23,7 @@ class ProfitLoss:
     waste: Decimal
     rnd: Decimal
     count_difference: Decimal
+    recount_difference: Decimal
     other_ingredient_costs: Decimal
     operating_expenses: Decimal
     ingredient_purchases: Decimal

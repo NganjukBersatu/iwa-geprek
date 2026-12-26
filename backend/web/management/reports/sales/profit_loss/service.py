@@ -1,10 +1,8 @@
 """Builds the profit and loss report; rounding matches the legacy /laporan routes."""
 from datetime import date
-from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.models.ingredient import INGREDIENT_RND, INGREDIENT_WASTE
 from web.management.reports.common import CENT, from_today, optional_percent
 from web.management.reports.sales.profit_loss import repository
 from web.management.reports.sales.profit_loss.domain import ProfitLoss
@@ -19,12 +17,12 @@ def profit_loss(db: Session, start: date | None, end: date | None, outlet_id: st
     empty_orders, empty_revenue = repository.orders_without_lines(db, start, end, outlet_id)
     gross_profit = revenue - cost
 
-    losses = repository.ingredient_losses(db, start, end, outlet_id)
-    waste = Decimal(str(losses.get(INGREDIENT_WASTE) or 0)).quantize(CENT)
-    rnd = Decimal(str(losses.get(INGREDIENT_RND) or 0)).quantize(CENT)
+    waste = repository.waste(db, start, end, outlet_id).quantize(CENT)
+    rnd = repository.rnd(db, start, end, outlet_id).quantize(CENT)
+    recounted = repository.recount_difference(db, start, end, outlet_id).quantize(CENT)
     difference = repository.count_difference(db, start, end, outlet_id).quantize(CENT)
     usage = repository.indirect_usage(db, start, end, outlet_id).quantize(CENT)
-    other_ingredient_costs = usage + waste + rnd + difference
+    other_ingredient_costs = usage + waste + rnd + difference + recounted
 
     operating, purchases = repository.split_expenses(db, start, end, outlet_id)
     net_profit = gross_profit - other_ingredient_costs - operating
@@ -47,6 +45,7 @@ def profit_loss(db: Session, start: date | None, end: date | None, outlet_id: st
         waste=waste,
         rnd=rnd,
         count_difference=difference,
+        recount_difference=recounted,
         other_ingredient_costs=other_ingredient_costs,
         operating_expenses=operating,
         ingredient_purchases=purchases,

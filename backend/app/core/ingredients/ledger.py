@@ -15,7 +15,7 @@ from app.core import clock, uploads
 from app.core.errors import DomainError
 from app.core.ingredients import messages, pricing
 from app.core.ingredients.causes import DAILY_USE_CAUSE, BY_CODE, OTHER, USAGE_BY_CODE
-from app.models.ingredient import INGREDIENT_ADJUSTMENT, INGREDIENT_IN, INGREDIENT_OUT, INGREDIENT_RND, INGREDIENT_WASTE, INITIAL_STOCK_CAUSE, RECOUNT_CAUSE, Ingredient, IngredientCard
+from app.models.ingredient import INGREDIENT_ADJUSTMENT, INGREDIENT_IN, INGREDIENT_OUT, INGREDIENT_RND, INGREDIENT_WASTE, INITIAL_STOCK_CAUSE, RECORD_FIX_CAUSE, RECOUNT_CAUSE, Ingredient, IngredientCard
 from app.models.user import User
 
 NOT_FOUND = 404
@@ -46,7 +46,6 @@ def _write(
     note: str | None,
     cause: str | None = None,
     client_id: str | None = None,
-    unit_price: Decimal | None = None,
 ) -> IngredientCard:
     ingredient = own_ingredient(db, outlet_id, ingredient_id)
     card = IngredientCard(
@@ -60,7 +59,8 @@ def _write(
         user_id=user.id,
         note=tidy(note),
         client_id=client_id,
-        unit_price=unit_price,
+        # Harga dibekukan saat dicatat, supaya nilai catatan tidak ikut berubah saat harga beli berganti.
+        unit_price=pricing.card_price(ingredient),
     )
     db.add(card)
     try:
@@ -196,10 +196,10 @@ def trial(db: Session, user: User, outlet_id: str, ingredient_id: str, qty: Deci
 def adjust(db: Session, user: User, outlet_id: str, ingredient_id: str, qty: Decimal, note: str) -> IngredientCard:
     if qty == 0:
         raise DomainError(messages.ZERO_ADJUSTMENT)
-    return _write(db, user, outlet_id, ingredient_id, INGREDIENT_ADJUSTMENT, qty, note)
+    return _write(db, user, outlet_id, ingredient_id, INGREDIENT_ADJUSTMENT, qty, note, RECOUNT_CAUSE)
 
 
-def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, note: str) -> IngredientCard | None:
+def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, note: str, record_fix: bool = False) -> IngredientCard | None:
     """Kartu yang menyamakan stok dengan jumlah fisik, disimpan pemanggil; selisih dibaca di bawah kunci baris supaya penjualan yang masuk bersamaan tidak tertimpa, dan None bila tidak ada selisih."""
     balance = db.scalar(select(Ingredient.balance).where(Ingredient.id == ingredient.id).with_for_update())
     difference = counted - (balance or Decimal(0))
@@ -212,7 +212,8 @@ def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, n
         ingredient_name=ingredient.name,
         kind=INGREDIENT_ADJUSTMENT,
         qty=difference,
-        cause=RECOUNT_CAUSE,
+        cause=RECORD_FIX_CAUSE if record_fix else RECOUNT_CAUSE,
+        unit_price=pricing.card_price(ingredient),
         user_id=user.id,
         note=tidy(note),
     )
@@ -346,4 +347,4 @@ def use(db: Session, user: User, outlet_id: str, ingredient_id: str, qty: Decima
         if found.ingredient_id != ingredient.id:
             raise DomainError(messages.KEY_OF_OTHER_INGREDIENT, status=CONFLICT, code="IDEMPOTENCY_KEY_REUSED")
         return found
-    return _write(db, user, outlet_id, ingredient.id, INGREDIENT_OUT, -qty, note, cause, client_id, pricing.card_price(ingredient))
+    return _write(db, user, outlet_id, ingredient.id, INGREDIENT_OUT, -qty, note, cause, client_id)

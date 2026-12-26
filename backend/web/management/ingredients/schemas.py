@@ -50,6 +50,7 @@ class IngredientBranchUpdateIn(IngredientUpdateIn):
     counted: Decimal | None = Field(None, ge=0, max_digits=16, decimal_places=3, description="Physical stock now; empty leaves the stock as it is")
     counted_unit_id: str | None = Field(None, description="Unit counted is typed in; empty means the ingredient's own unit, another unit of the same kind is converted")
     stock_note: str | None = Field(None, max_length=c.MAX_STOCK_NOTE_LENGTH, description="Why the stock is changed; required with counted")
+    record_fix: bool | None = Field(None, description="The change only fixes a wrong record, so it is not a cost in profit and loss")
 
 
 class IngredientOut(BaseModel):
