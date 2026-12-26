@@ -8,7 +8,6 @@ private const val TypeNominal = "nominal"
 private const val ActivationAutomatic = "otomatis"
 // Nilai persen disimpan dua desimal di server; dihitung dalam perseratus persen supaya pembulatannya sama persis.
 private const val HundredthsPerWhole = 10_000L
-private const val HalfHundredths = 5_000L
 
 /** Promo potongan untuk kasir, bertanggal "YYYY-MM-DD" WIB, dengan [valueHundredths] nilai potongan dikali 100 (persen atau rupiah). */
 internal class CashierPromo(
@@ -43,7 +42,7 @@ internal class CashierPromo(
         }
         if (basis <= 0) return 0
         return when (discountType) {
-            TypePercent -> (basis * valueHundredths + HalfHundredths) / HundredthsPerWhole
+            TypePercent -> divideHalfEven(basis * valueHundredths, HundredthsPerWhole)
             TypeNominal -> minOf((valueHundredths + 50) / 100, basis)
             else -> 0
         }
