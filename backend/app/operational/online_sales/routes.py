@@ -60,7 +60,7 @@ def listing(device: Device = Depends(cashier_tablet), db: Session = Depends(get_
         sales=[
             SaleOut(
                 id=order.id,
-                source=order.sales_channel_label,
+                source=order.sales_channel_label or "",
                 external_ref=order.external_ref,
                 received=order.total,
                 created_at=order.created_at,

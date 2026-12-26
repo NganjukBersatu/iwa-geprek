@@ -1,5 +1,7 @@
 """Database reads of the busy-sales report."""
-from sqlalchemy import func, select, true
+from collections.abc import Sequence
+
+from sqlalchemy import Row, func, select, true
 from sqlalchemy.orm import Session
 
 from app.core.sql_time import wib_hour, wib_minute
@@ -40,7 +42,7 @@ def line_quantities(db: Session, conditions: tuple, hour: int | None, with_minut
     return [(moment_of(row, with_minute), row[width]) for row in rows]
 
 
-def source_sales(db: Session, conditions: tuple) -> list[tuple]:
+def source_sales(db: Session, conditions: tuple) -> Sequence[Row]:
     """(source, sales, menu value, received, cost of the goods) of platform sales, in one query."""
     cost = (
         select(OrderItem.order_id, func.sum(func.coalesce(OrderItem.unit_cost, 0) * OrderItem.qty).label("cost"))

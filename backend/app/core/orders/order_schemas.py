@@ -124,7 +124,7 @@ def order_out(lines: OrderLines) -> SessionOrderOut:
         voided=order.voided_at is not None,
         is_open=order.is_open,
         version=order.version,
-        discount_purpose=PURPOSES.get(order.discount_purpose),
+        discount_purpose=PURPOSES.get(order.discount_purpose or ""),
         discount_note=order.discount_note,
         sales_channel=order.sales_channel_label,
         external_ref=order.external_ref,

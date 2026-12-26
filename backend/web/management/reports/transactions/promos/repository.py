@@ -1,5 +1,7 @@
 """Database reads of the promo report."""
-from sqlalchemy import func, select
+from collections.abc import Sequence
+
+from sqlalchemy import Row, func, select
 from sqlalchemy.orm import Session
 
 from app.models.order import Order
@@ -32,7 +34,7 @@ def promos_by_id(db: Session, promo_ids: list[str]) -> dict[str, Promo]:
     return {promo.id: promo for promo in db.scalars(select(Promo).where(Promo.id.in_(promo_ids))).all()}
 
 
-def manual_rows(db: Session, conditions: tuple) -> list[tuple]:
+def manual_rows(db: Session, conditions: tuple) -> Sequence[Row]:
     """(purpose, transactions, discount, cost of the goods that left) of typed discounts, in one query."""
     cost = (
         select(OrderItem.order_id, func.sum(func.coalesce(OrderItem.unit_cost, 0) * OrderItem.qty).label("cost"))
