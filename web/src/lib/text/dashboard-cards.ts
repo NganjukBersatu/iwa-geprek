@@ -67,9 +67,18 @@ export const dashboardCardText = {
 	revenueValid: 'Omzet (penjualan sah)',
 	minusCostOfGoods: '− HPP terjual (bahan menurut resep)',
 	grossProfitLine: '= Laba Kotor',
-	grossMargin: 'Margin Laba Kotor',
-	grossFormula: 'Omzet − HPP terjual · {period}',
+	grossMargin: 'Laba Rugi',
+	grossFormula: 'Omzet − HPP terjual − biaya bahan lain − biaya operasional · {period}',
 	grossProfit: 'Laba Kotor',
 	soldCostNote: 'modal bahan dari menu yang terjual',
-	marginOfRevenue: 'Margin {percent} dari omzet'
+	marginOfRevenue: 'Margin {percent} dari omzet',
+	netProfit: 'Laba Bersih',
+	minusIndirectUsage: '− Biaya bahan tidak langsung',
+	minusWaste: '− Bahan rusak atau terbuang',
+	minusTrial: '− Bahan uji coba',
+	minusCountDifference: '− Selisih stok opname',
+	countDifferenceNote: 'nilai minus berarti stok fisik lebih banyak',
+	minusOperating: '− Biaya operasional',
+	operatingNote: 'belanja bahan {amount} tidak dikurangkan lagi',
+	netProfitLine: '= Laba Bersih'
 } as const;

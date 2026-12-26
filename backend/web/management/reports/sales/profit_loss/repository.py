@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import case, func, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.money import decimal_of
@@ -19,6 +19,7 @@ from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.core.branches import branch_filter
 from app.core.business_days import expenses_in, ingredient_cards_in, valid_orders_in
+from app.core.ingredients.ledger import manual_use_clause
 from web.management.reports.menu import sold_orders
 from web.management.reports.sales.profit_loss.constants import ITEMS_WITHOUT_COST_LIMIT
 
@@ -81,6 +82,19 @@ def ingredient_losses(db: Session, start: date, end: date, outlet_id: str | None
     )
 
 
+def indirect_usage(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
+    """Hand-written use of indirect ingredients at the price frozen on the card; older cards without one take today's price."""
+    price = func.coalesce(IngredientCard.unit_price, Ingredient.unit_price, 0)
+    return decimal_of(
+        db.scalar(
+            select(func.coalesce(func.sum(-IngredientCard.qty * price), 0))
+            .select_from(IngredientCard)
+            .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
+            .where(*ingredient_cards_in(start, end, outlet_id), manual_use_clause())
+        )
+    )
+
+
 def count_difference(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
     """Stock-take shortfall of the periods closed within the range, from their snapshot."""
     return decimal_of(
@@ -102,8 +116,8 @@ def count_difference(db: Session, start: date, end: date, outlet_id: str | None)
 
 
 def split_expenses(db: Session, start: date, end: date, outlet_id: str | None) -> tuple[Decimal, Decimal]:
-    """Operating expenses and ingredient purchases, told apart by a card linked to the expense."""
-    is_purchase = select(1).where(IngredientCard.expense_id == Expense.id).exists()
+    """Operating expenses and ingredient purchases: a purchase names an ingredient, or has a card linked to it (old rows)."""
+    is_purchase = or_(Expense.ingredient_id.is_not(None), select(1).where(IngredientCard.expense_id == Expense.id).exists())
     in_range = expenses_in(start, end, outlet_id)
     operating = decimal_of(db.scalar(select(func.coalesce(func.sum(Expense.amount), 0)).where(*in_range, ~is_purchase)))
     purchases = decimal_of(db.scalar(select(func.coalesce(func.sum(Expense.amount), 0)).where(*in_range, is_purchase)))

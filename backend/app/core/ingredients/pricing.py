@@ -42,9 +42,9 @@ def reprice(ingredient: Ingredient, old_qty: Decimal, old_price: Decimal | None,
 CARD_PRICE_STEP = Decimal("0.01")
 
 
-def card_price(ingredient: Ingredient) -> Decimal:
-    """Harga satuan yang dibekukan pada catatan keluar; kolom kartu menyimpan dua angka desimal."""
-    return ingredient.unit_price.quantize(CARD_PRICE_STEP, rounding=ROUND_HALF_EVEN)
+def card_price(ingredient: Ingredient) -> Decimal | None:
+    """Harga satuan yang dibekukan pada catatan keluar; bahan yang belum berharga dibiarkan kosong supaya tidak beku di nol."""
+    return ingredient.unit_price.quantize(CARD_PRICE_STEP, rounding=ROUND_HALF_EVEN) or None
 
 
 def card_value(card: IngredientCard, current_price: Decimal | None) -> tuple[Decimal | None, bool]:

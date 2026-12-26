@@ -27,6 +27,7 @@
 
 {#if report}
 	{@const loss = Number(report.gross_profit) < 0}
+	{@const netLoss = Number(report.net_profit) < 0}
 	<Card>
 		<CardHeader class="mb-4" title={dashboardCardText.grossMargin} description={format(dashboardCardText.grossFormula, { period: dashboard.periodLabel })}>
 			{#snippet actions()}
@@ -34,7 +35,7 @@
 			{/snippet}
 		</CardHeader>
 
-		<div class="grid grid-cols-1 gap-3 tablet:grid-cols-3">
+		<div class="grid grid-cols-1 gap-3 tablet:grid-cols-2 laptop:grid-cols-4">
 			<MetricTile tone="brand" label={termText.revenue} value={formatRupiah(report.revenue)} note="{report.transaction_count} transaksi" />
 			<MetricTile label={dashboardCardText.costOfGoodsSold} value={formatRupiah(report.cost_of_goods_sold)} note={dashboardCardText.soldCostNote} />
 			<MetricTile
@@ -43,6 +44,13 @@
 				value={formatRupiah(report.gross_profit)}
 				note={report.gross_margin_percent === null ? '—' : format(dashboardCardText.marginOfRevenue, { percent: percent(report.gross_margin_percent) })}
 				negative={loss}
+			/>
+			<MetricTile
+				tone={netLoss ? 'danger' : 'success'}
+				label={dashboardCardText.netProfit}
+				value={formatRupiah(report.net_profit)}
+				note={report.net_margin_percent === null ? '—' : format(dashboardCardText.marginOfRevenue, { percent: percent(report.net_margin_percent) })}
+				negative={netLoss}
 			/>
 		</div>
 
@@ -67,7 +75,13 @@
 					figures={[
 						{ label: dashboardCardText.revenueValid, value: formatRupiah(report.revenue) },
 						{ label: dashboardCardText.minusCostOfGoods, value: formatRupiah(report.cost_of_goods_sold) },
-						{ label: dashboardCardText.grossProfitLine, value: formatRupiah(report.gross_profit), emphasis: loss ? 'bad' : 'good' }
+						{ label: dashboardCardText.grossProfitLine, value: formatRupiah(report.gross_profit), emphasis: loss ? 'bad' : 'good' },
+						{ label: dashboardCardText.minusIndirectUsage, value: formatRupiah(report.indirect_usage) },
+						{ label: dashboardCardText.minusWaste, value: formatRupiah(report.waste) },
+						{ label: dashboardCardText.minusTrial, value: formatRupiah(report.rnd) },
+						{ label: dashboardCardText.minusCountDifference, value: formatRupiah(report.count_difference), note: dashboardCardText.countDifferenceNote },
+						{ label: dashboardCardText.minusOperating, value: formatRupiah(report.operating_expenses), note: format(dashboardCardText.operatingNote, { amount: formatRupiah(report.ingredient_purchases) }) },
+						{ label: dashboardCardText.netProfitLine, value: formatRupiah(report.net_profit), emphasis: netLoss ? 'bad' : 'good' }
 					]}
 				/>
 

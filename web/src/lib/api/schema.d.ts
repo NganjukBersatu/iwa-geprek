@@ -13708,6 +13708,8 @@ export interface components {
             /** Gross Margin Percent */
             gross_margin_percent: string | null;
             /** Waste */
+            /** Indirect Usage */
+            indirect_usage: string;
             waste: string;
             /** Rnd */
             rnd: string;

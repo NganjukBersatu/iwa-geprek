@@ -46,6 +46,7 @@ def _write(
     note: str | None,
     cause: str | None = None,
     client_id: str | None = None,
+    unit_price: Decimal | None = None,
 ) -> IngredientCard:
     ingredient = own_ingredient(db, outlet_id, ingredient_id)
     card = IngredientCard(
@@ -59,6 +60,7 @@ def _write(
         user_id=user.id,
         note=tidy(note),
         client_id=client_id,
+        unit_price=unit_price,
     )
     db.add(card)
     try:
@@ -344,4 +346,4 @@ def use(db: Session, user: User, outlet_id: str, ingredient_id: str, qty: Decima
         if found.ingredient_id != ingredient.id:
             raise DomainError(messages.KEY_OF_OTHER_INGREDIENT, status=CONFLICT, code="IDEMPOTENCY_KEY_REUSED")
         return found
-    return _write(db, user, outlet_id, ingredient.id, INGREDIENT_OUT, -qty, note, cause, client_id)
+    return _write(db, user, outlet_id, ingredient.id, INGREDIENT_OUT, -qty, note, cause, client_id, pricing.card_price(ingredient))
