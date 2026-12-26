@@ -55,6 +55,7 @@ internal class PrinterViewModel(
 ) : ViewModel() {
     val paired: StateFlow<Map<PrinterSlot, PairedPrinter>> = printers.paired
     val links: StateFlow<Map<PrinterSlot, PrinterLink>> = printers.links
+    val keepAlive: StateFlow<Boolean> = printers.keepAlive
 
     private val _state = MutableStateFlow(PrinterUiState())
     val state: StateFlow<PrinterUiState> = _state.asStateFlow()
@@ -163,6 +164,10 @@ internal class PrinterViewModel(
     }
 
     fun setPaper(slot: PrinterSlot, paper: PaperSize) = printers.setPaper(slot, paper)
+
+    fun setKeepAlive(enabled: Boolean) {
+        viewModelScope.launch { printers.setKeepAlive(enabled) }
+    }
 
     private fun finish(slot: PrinterSlot, value: PrinterNotice) =
         _state.update { it.copy(busy = null, notices = it.notices + (slot to value)) }

@@ -53,7 +53,12 @@
     <string name="offline_hint">Saat jaringan putus, pesanan kasir disimpan di perangkat dan dikirim otomatis begitu tersambung. Pesanan tidak dihapus sebelum diterima server.</string>
     <string name="offline_send_now">Kirim sekarang</string>
 
-    <string name="printer_hint">Pasang printer sekali. Perangkat menyambung saat mencetak lalu melepasnya, sehingga aplikasi lain bisa memakai printer yang sama.</string>
+    <string name="printer_hint">Pasang printer sekali. Selama Jaga sambungan printer mati, perangkat menyambung saat mencetak lalu melepasnya, sehingga aplikasi lain bisa memakai printer yang sama.</string>
+    <string name="printer_keep_alive">Jaga sambungan printer</string>
+    <string name="printer_keep_alive_hint">Printer tetap tersambung walaupun aplikasi ditutup, sehingga cetak lebih cepat. Selama menyala, aplikasi lain seperti Grab dan Gojek tidak bisa mencetak, dan ada notifikasi tetap di HP.</string>
+    <string name="printer_keep_alive_channel">Sambungan printer</string>
+    <string name="printer_keep_alive_notice_title">Printer tetap tersambung</string>
+    <string name="printer_keep_alive_notice_text">Ketuk untuk membuka aplikasi. Matikan di layar Printer.</string>
     <string name="printer_role_receipt">Struk pembayaran</string>
     <string name="printer_role_bar">Bar (struk pesanan)</string>
     <string name="printer_role_kitchen">Dapur (struk pesanan)</string>

@@ -15,6 +15,8 @@ import id.kongstudio.cafe.resources.nav_printer
 import id.kongstudio.cafe.resources.printer_connecting
 import id.kongstudio.cafe.resources.printer_forget
 import id.kongstudio.cafe.resources.printer_hint
+import id.kongstudio.cafe.resources.printer_keep_alive
+import id.kongstudio.cafe.resources.printer_keep_alive_hint
 import id.kongstudio.cafe.resources.printer_logo_check
 import id.kongstudio.cafe.resources.printer_logo_full
 import id.kongstudio.cafe.resources.printer_logo_no
@@ -70,6 +72,7 @@ import id.kongstudio.cafe.ui.component.pageframe.PageFrame
 import id.kongstudio.cafe.ui.component.pagetitle.PageTitle
 import id.kongstudio.cafe.ui.component.secondarybutton.ButtonTone
 import id.kongstudio.cafe.ui.component.secondarybutton.SecondaryButton
+import id.kongstudio.cafe.ui.component.toggleswitch.ToggleSwitch
 import id.kongstudio.cafe.ui.theme.AppTheme
 import id.kongstudio.cafe.ui.theme.icon.AppIcons
 import org.jetbrains.compose.resources.stringResource
@@ -82,11 +85,21 @@ internal fun PrinterScreen(viewModel: PrinterViewModel, modifier: Modifier = Mod
     val planFailure by viewModel.planFailure.collectAsState()
     val paired by viewModel.paired.collectAsState()
     val links by viewModel.links.collectAsState()
+    val keepAlive by viewModel.keepAlive.collectAsState()
+    val spacing = AppTheme.spacing
     val current = plan
 
     PageFrame(modifier = modifier) {
         item {
             PageTitle(title = stringResource(Res.string.nav_printer), subtitle = stringResource(Res.string.printer_hint))
+        }
+        item {
+            ListCard {
+                Column(modifier = Modifier.fillMaxWidth().padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    ToggleSwitch(label = stringResource(Res.string.printer_keep_alive), checked = keepAlive, onCheckedChange = viewModel::setKeepAlive)
+                    AppText(text = stringResource(Res.string.printer_keep_alive_hint), role = TextRole.Caption, color = AppTheme.colors.contentMuted)
+                }
+            }
         }
         val failure = planFailure
         when {

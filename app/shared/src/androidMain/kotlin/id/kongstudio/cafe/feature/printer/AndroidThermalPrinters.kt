@@ -33,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -57,6 +58,9 @@ private const val AttOverhead = 3
 private const val MinChunk = 20
 private const val MaxChunk = 180
 
+/** Jeda penyambungan ulang setelah putus: cepat di awal, lalu melambat supaya baterai printer tidak terkuras. */
+private val ReconnectBackoffMillis = longArrayOf(1_000, 3_000, 10_000, 30_000, 60_000)
+
 // Layanan bawaan Bluetooth (akses umum, atribut, info perangkat, baterai) tidak pernah menerima data cetak.
 private val StandardServices = setOf("1800", "1801", "180a", "180f").map(::shortUuid).toSet()
 
@@ -78,7 +82,7 @@ private fun Connection.asFailure(): PrintOutcome =
 
 /**
  * Printer termal BLE (ESC/POS) satu untuk seluruh umur aplikasi: disambung hanya saat dipakai lalu dilepas supaya aplikasi
- * lain bisa mencetak, dan setiap slot selalu ke alamat printernya sendiri.
+ * lain bisa mencetak, kecuali Jaga sambungan menyala; setiap slot selalu ke alamat printernya sendiri.
  */
 @SuppressLint("MissingPermission")
 class AndroidThermalPrinters private constructor(context: Context) : ThermalPrinters {
@@ -105,6 +109,9 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
     private val _links = MutableStateFlow(currentLinks())
     override val links: StateFlow<Map<PrinterSlot, PrinterLink>> = _links.asStateFlow()
 
+    private val _keepAlive = MutableStateFlow(store.loadKeepAlive())
+    override val keepAlive: StateFlow<Boolean> = _keepAlive.asStateFlow()
+
     private var permissionLauncher: ActivityResultLauncher<Array<String>>? = null
     private var permissionOwner: ComponentActivity? = null
     private var permissionWaiting: CompletableDeferred<Unit>? = null
@@ -112,7 +119,10 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
     private val bluetoothState = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
-                BluetoothAdapter.STATE_ON -> allSessions().forEach { it.resume() }
+                BluetoothAdapter.STATE_ON -> {
+                    allSessions().forEach { it.resume() }
+                    keepAllConnected()
+                }
                 BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> allSessions().forEach { it.pause() }
             }
         }
@@ -125,6 +135,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
             IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+        keepAllConnected()
     }
 
     /** Dipanggil di onCreate tiap Activity; hanya peluncur izinnya yang ikut Activity, pengelolanya tidak. */
@@ -132,7 +143,11 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         permissionOwner = activity
         permissionLauncher = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             permissionWaiting?.complete(Unit)
+            keepAllConnected()
+            syncKeepAlive()
         }
+        keepAllConnected()
+        syncKeepAlive()
     }
 
     /** Dipanggil di onDestroy Activity; pengelola printer tetap dipakai Activity berikutnya. */
@@ -225,6 +240,20 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         update(slot, current.copy(logoOff = off))
     }
 
+    override suspend fun setKeepAlive(enabled: Boolean) {
+        store.saveKeepAlive(enabled)
+        _keepAlive.value = enabled
+        if (!enabled) {
+            syncKeepAlive()
+            allSessions().forEach { it.release() }
+            return
+        }
+        // Izin notifikasi hanya ada di Android 13 ke atas; ditolak pun layanannya tetap jalan tanpa notifikasi terlihat.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ensurePermission(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+        keepAllConnected()
+        syncKeepAlive()
+    }
+
     override suspend fun reconnect(slot: PrinterSlot): PrintOutcome = withSession(slot) { true }
 
     override suspend fun print(slot: PrinterSlot, data: ByteArray): PrintOutcome =
@@ -259,6 +288,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         }
         _paired.value = stored.toPaired()
         refreshLinks()
+        syncKeepAlive()
     }
 
     /** Jalur tulis yang baru terbukti berhasil disimpan untuk semua slot yang memakai printer ini. */
@@ -292,6 +322,26 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         refreshLinks()
     }
 
+    /**
+     * Layanan latar hanya hidup selama pilihannya menyala, ada printer yang dipasang, dan izin Bluetooth ada; izin itu
+     * juga syarat Android 14 untuk layanan tipe perangkat tersambung, jadi tanpa izin layanannya tidak pernah diminta.
+     */
+    internal fun wantsKeepAlive(): Boolean = _keepAlive.value && stored.isNotEmpty() && permissionsGranted()
+
+    /** Dipanggil saat aplikasi di depan karena Android 12 ke atas melarang memulai layanan latar dari belakang, dan penolakan sistem hanya berarti layanannya tidak jalan. */
+    private fun syncKeepAlive() {
+        if (wantsKeepAlive()) {
+            runCatching { ContextCompat.startForegroundService(context, Intent(context, PrinterKeepAliveService::class.java)) }
+        } else {
+            PrinterKeepAliveService.stopRunning()
+        }
+    }
+
+    private fun keepAllConnected() {
+        if (!_keepAlive.value || !permissionsGranted() || adapter?.isEnabled != true) return
+        stored.values.map { it.address }.toSet().forEach { sessionFor(it).keepConnected() }
+    }
+
     private fun linkOf(slot: PrinterSlot): PrinterLink {
         val trying = pairing?.takeIf { it.first == slot }?.second
         val address = trying ?: stored[slot]?.address ?: return PrinterLink.NotPaired
@@ -314,25 +364,25 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
 
-    private fun permissionsGranted(): Boolean = requiredPermissions().all {
+    private fun permissionsGranted(permissions: Array<String> = requiredPermissions()): Boolean = permissions.all {
         ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
     }
 
-    /** Meminta izin bila belum ada; hanya dipanggil dari tindakan cari, pasang, sambung, dan cetak. */
-    private suspend fun ensurePermission(): Boolean {
-        if (permissionsGranted()) return true
+    /** Meminta izin bila belum ada; hanya dipanggil dari tindakan orang, tidak pernah dari penyambungan di belakang. */
+    private suspend fun ensurePermission(permissions: Array<String> = requiredPermissions()): Boolean {
+        if (permissionsGranted(permissions)) return true
         val launcher = permissionLauncher ?: return false
         if (permissionWaiting != null) return false
         val waiting = CompletableDeferred<Unit>()
         permissionWaiting = waiting
         try {
             // Activity yang sedang berganti bisa menolak membuka kotak izin; itu sama dengan izin yang belum didapat.
-            if (runCatching { launcher.launch(requiredPermissions()) }.isFailure) return false
+            if (runCatching { launcher.launch(permissions) }.isFailure) return false
             waiting.await()
         } finally {
             permissionWaiting = null
         }
-        return permissionsGranted()
+        return permissionsGranted(permissions)
     }
 
     private fun Map<PrinterSlot, StoredPrinter>.toPaired(): Map<PrinterSlot, PairedPrinter> = mapValues { (_, printer) ->
@@ -358,6 +408,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         private var mtuResult: CompletableDeferred<Unit>? = null
         private var writeResult: CompletableDeferred<Boolean>? = null
         private var releaseJob: Job? = null
+        private var reconnectJob: Job? = null
 
         @Volatile
         private var disposed = false
@@ -371,7 +422,15 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
                 connectionResult?.complete(false)
                 writeResult?.complete(false)
                 // Putus dari sisi printer: objeknya ditutup di sini juga, karena Android membatasi sambungan yang terbuka.
-                if (g === gatt) closeGatt() else runCatching { g.close() }
+                if (g !== gatt) {
+                    runCatching { g.close() }
+                    return
+                }
+                closeGatt()
+                if (_keepAlive.value) {
+                    setState(PrinterLink.Offline)
+                    keepConnected()
+                }
             }
 
             override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
@@ -428,11 +487,61 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         private fun releaseSoon() {
             releaseJob = scope.launch {
                 delay(IdleReleaseMillis)
-                lock.withLock {
-                    closeGatt()
-                    // Pekerjaan yang dibatalkan saat menyambung bukan kegagalan printer.
-                    if (link == PrinterLink.Connecting) setState(PrinterLink.Ready)
+                lock.withLock { closeUnlessKept() }
+            }
+        }
+
+        /** Jaga sambungan dimatikan: penyambungan ulang dihentikan dan sambungan dilepas begitu tidak ada cetakan berjalan. */
+        fun release() {
+            reconnectJob?.cancel()
+            releaseJob?.cancel()
+            releaseJob = scope.launch { lock.withLock { closeUnlessKept() } }
+        }
+
+        private fun closeUnlessKept() {
+            if (_keepAlive.value) return
+            closeGatt()
+            // Penyambungan yang dibatalkan di tengah jalan bukan kegagalan printer.
+            if (link == PrinterLink.Connecting) setState(PrinterLink.Ready)
+        }
+
+        /** Selama Jaga sambungan menyala, satu upaya penyambungan dijalankan di belakang sampai tersambung. */
+        fun keepConnected() {
+            if (!_keepAlive.value || disposed || reconnectJob?.isActive == true) return
+            reconnectJob = scope.launch {
+                var attempt = 0
+                while (isActive && !disposed && _keepAlive.value) {
+                    if (!permissionsGranted() || adapter?.isEnabled != true) return@launch
+                    // Bukan printer berarti tidak akan pernah berhasil; berhenti, bukan mengulang selamanya.
+                    if (lock.withLock { connectLocked() } != Connection.Failed) return@launch
+                    val pause = ReconnectBackoffMillis[attempt.coerceAtMost(ReconnectBackoffMillis.lastIndex)]
+                    // Kembali pertama kali disambung seketika; yang terjangkau tetapi terus gagal baru diberi jeda.
+                    if (awaitInRange()) {
+                        if (attempt > 0) delay(pause)
+                    } else {
+                        delay(pause)
+                    }
+                    attempt++
                 }
+            }
+        }
+
+        /** Menunggu printer terjangkau lewat sambungan otomatis Android lalu langsung melepasnya, dan false bila Android menolak menunggu. */
+        private suspend fun awaitInRange(): Boolean {
+            val device = adapter?.let { runCatching { it.getRemoteDevice(address) }.getOrNull() } ?: return false
+            val back = CompletableDeferred<Unit>()
+            val watcher = object : BluetoothGattCallback() {
+                override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
+                    if (newState == BluetoothProfile.STATE_CONNECTED) back.complete(Unit)
+                }
+            }
+            val probe = runCatching { device.connectGatt(context, true, watcher, BluetoothDevice.TRANSPORT_LE) }.getOrNull() ?: return false
+            return try {
+                back.await()
+                true
+            } finally {
+                runCatching { probe.disconnect() }
+                runCatching { probe.close() }
             }
         }
 
@@ -440,20 +549,24 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         fun dropLocked() {
             closeGatt()
             setState(PrinterLink.Offline)
+            keepConnected()
         }
 
         /** Bluetooth dimatikan: sambungan dilepas dan printer ditandai tidak bisa dipakai. */
         fun pause() {
             releaseJob?.cancel()
-            dropLocked()
+            reconnectJob?.cancel()
+            closeGatt()
+            setState(PrinterLink.Offline)
         }
 
-        /** Bluetooth menyala lagi: tanda gagal dihapus; sambungan baru dibuat saat mencetak. */
+        /** Bluetooth menyala lagi: tanda gagal dihapus. */
         fun resume() = setState(PrinterLink.Ready)
 
         fun dispose() {
             disposed = true
             releaseJob?.cancel()
+            reconnectJob?.cancel()
             closeGatt()
         }
 

@@ -83,10 +83,16 @@ sealed interface PrintOutcome {
     data object Interrupted : PrintOutcome
 }
 
-/** Printer termal Bluetooth yang pemasangannya disimpan per slot, disambung hanya saat dipakai lalu dilepas. */
+/** Printer termal Bluetooth yang pemasangannya disimpan per slot, disambung hanya saat dipakai lalu dilepas, kecuali [keepAlive] menyala. */
 interface ThermalPrinters {
     val paired: StateFlow<Map<PrinterSlot, PairedPrinter>>
     val links: StateFlow<Map<PrinterSlot, PrinterLink>>
+
+    /** Sambungan dipegang terus lewat layanan latar, juga saat aplikasi ditutup; bawaannya mati dan disimpan di tablet. */
+    val keepAlive: StateFlow<Boolean>
+
+    /** Menyalakan atau mematikan [keepAlive]; mematikan langsung melepas sambungan dan menghentikan penyambungan ulang. */
+    suspend fun setKeepAlive(enabled: Boolean)
 
     /** Mencari printer di sekitar beberapa detik; meminta izin Bluetooth bila belum ada. */
     suspend fun scan(): ScanOutcome
@@ -110,6 +116,6 @@ interface ThermalPrinters {
     /** Memeriksa printer yang sudah dipasang bisa disambung tanpa mencetak, misalnya saat layar printer dibuka. */
     suspend fun reconnect(slot: PrinterSlot): PrintOutcome
 
-    /** Menyambung, mengirim byte ESC/POS ke printer [slot], lalu melepasnya bila tidak ada cetakan susulan. */
+    /** Menyambung, mengirim byte ESC/POS ke printer [slot], lalu melepasnya bila tidak ada cetakan susulan dan [keepAlive] mati. */
     suspend fun print(slot: PrinterSlot, data: ByteArray): PrintOutcome
 }
