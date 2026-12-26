@@ -206,17 +206,18 @@ def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, n
     if difference == 0:
         return None
     price = pricing.card_price(ingredient)
+    cause = RECORD_FIX_CAUSE if record_fix else RECOUNT_CAUSE
     if fixes_last_change:
-        # Pembalik salah ketik memakai harga beku kartu yang salah, supaya keduanya saling menutup walau harga sudah berganti.
+        # Pembalik mewarisi sebab dan harga beku Ubah stok terakhir, dibebankan atau tidak, supaya keduanya saling menutup.
         mistaken = db.scalar(
             select(IngredientCard)
-            .where(IngredientCard.ingredient_id == ingredient.id, IngredientCard.cause == RECOUNT_CAUSE, IngredientCard.count_id.is_(None))
+            .where(IngredientCard.ingredient_id == ingredient.id, IngredientCard.cause.in_((RECOUNT_CAUSE, RECORD_FIX_CAUSE)), IngredientCard.count_id.is_(None))
             .order_by(IngredientCard.created_at.desc(), IngredientCard.id.desc())
             .limit(1)
         )
         if mistaken is None:
             raise DomainError(messages.NO_RECOUNT_TO_FIX, field="fixes_last_change")
-        price = mistaken.unit_price
+        cause, price = mistaken.cause, mistaken.unit_price
     return IngredientCard(
         id=str(uuid.uuid4()),
         outlet_id=ingredient.outlet_id,
@@ -224,7 +225,7 @@ def recount(db: Session, user: User, ingredient: Ingredient, counted: Decimal, n
         ingredient_name=ingredient.name,
         kind=INGREDIENT_ADJUSTMENT,
         qty=difference,
-        cause=RECORD_FIX_CAUSE if record_fix and not fixes_last_change else RECOUNT_CAUSE,
+        cause=cause,
         unit_price=price,
         user_id=user.id,
         note=tidy(note),
