@@ -59,14 +59,16 @@
 	tables={SALES_TABLES}
 	title={(order) => format(sessionDetailText.orderTitle, { number: order.receipt_number ?? '' }).trim()}
 	description={(order) => `${formatDateTime(order.created_at)} · ${formatRupiah(order.total)}`}
-	editable={(order) => !order.voided}
+	editable={(order) => !order.voided && !order.sales_channel}
 	removeBusy={warning.checking}
 >
 	{#snippet badge(order)}
 		<Badge tone={order.voided ? 'danger' : 'success'}>{order.voided ? sessionDetailText.voided : sessionDetailText.valid}</Badge>
 	{/snippet}
 	{#snippet body(order)}
-		{#if !order.voided}
+		{#if !order.voided && order.sales_channel}
+			<Banner tone="info" icon="info-circle" title={sessionDetailText.cancelNoteTitle}>{sessionDetailText.onlineCancelNote}</Banner>
+		{:else if !order.voided}
 			<Banner tone="info" icon="info-circle" title={sessionDetailText.cancelNoteTitle}>
 				{sessionDetailText.cancelNote}
 				{#snippet action()}

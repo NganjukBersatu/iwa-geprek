@@ -19,6 +19,9 @@
 		{ label: termText.kind, value: ORDER_TYPE_LABELS[order.order_type] ?? order.order_type },
 		{ label: termText.time, value: formatDateTime(order.created_at) },
 		{ label: termText.method, value: order.payment_method_label ?? EMPTY_VALUE },
+		...(order.sales_channel
+			? [{ label: sessionDetailText.onlineSale, value: order.external_ref ? format(sessionDetailText.onlineSaleRef, { source: order.sales_channel, ref: order.external_ref }) : order.sales_channel }]
+			: []),
 		{ label: termText.note, value: order.note ?? EMPTY_VALUE }
 	]);
 </script>
@@ -45,7 +48,7 @@
 				<p class="flex justify-between gap-3 text-xs text-slate-600"><span>{order.discount_purpose ? format(sessionDetailText.manualDiscount, { purpose: order.discount_purpose }) : sessionDetailText.promoDiscount}</span><span>− {formatRupiah(order.discount)}</span></p>
 			{/if}
 			{#if order.discount_note}<p class="text-xs text-slate-500">{format(sessionDetailText.discountNote, { note: order.discount_note })}</p>{/if}
-			<p class="flex justify-between gap-3 text-sm font-semibold text-slate-800"><span>{termText.total}</span><span>{formatRupiah(order.total)}</span></p>
+			<p class="flex justify-between gap-3 text-sm font-semibold text-slate-800"><span>{order.sales_channel ? sessionDetailText.onlineReceived : termText.total}</span><span>{formatRupiah(order.total)}</span></p>
 		</div>
 	</Card>
 
