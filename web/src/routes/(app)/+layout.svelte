@@ -108,7 +108,12 @@
 	}
 
 	onMount(() => {
-		if (!isSignedIn() || !mayEnterWeb(getUser())) {
+		// Tanpa akun berarti server sudah tidak memulihkannya; keluar di sini akan mencabut sesi yang mungkin masih sah.
+		if (!isSignedIn()) {
+			void goto(signInPathFor(page.url.pathname + page.url.search), { replaceState: true });
+			return;
+		}
+		if (!mayEnterWeb(getUser())) {
 			signOut();
 			return;
 		}

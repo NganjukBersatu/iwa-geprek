@@ -1,6 +1,7 @@
 import { goto } from '$app/navigation';
 import { api } from '$lib/api';
 import { userMessage } from '$lib/api/user-message';
+import { restoreSession } from '$lib/auth/restore-session';
 import { mayEnterWeb, saveSession } from '$lib/auth/session';
 import { PAGES } from '$lib/nav/pages';
 import { safeReturnPath } from '$lib/nav/return-to';
@@ -26,6 +27,11 @@ export class LoginState {
 
 	usernameError = $derived(this.#touched.username && this.username.trim() === '' ? authText.login.username.required : '');
 	passwordError = $derived(this.#touched.password && this.password === '' ? authText.login.password.required : '');
+
+	/** Peramban yang sesinya masih berlaku langsung diteruskan, supaya form kosong tidak terbaca sebagai sudah keluar. */
+	async resume(): Promise<void> {
+		if (await restoreSession()) await goto(this.#returnTo ?? PAGES.dashboard.path, { replaceState: true });
+	}
 
 	touch(field: LoginField): void {
 		this.#touched[field] = true;
