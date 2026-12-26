@@ -18,6 +18,7 @@ const BRAND_LAYER = new Set(
 		'web/src/lib/charts/brand-colors.ts',
 		'web/src/styles/brand.css',
 		'web/src/app.html',
+		'web/static/manifest.webmanifest',
 		'web/src/error.html',
 		'pwa/src/lib/brand/brand.ts',
 		'pwa/src/brand.css',
