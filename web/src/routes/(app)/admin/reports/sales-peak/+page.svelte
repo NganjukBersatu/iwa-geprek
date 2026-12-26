@@ -3,6 +3,10 @@
 	import MoreButton from '$lib/components/button/MoreButton.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
 	import ReportShell from '$lib/features/report/ReportShell.svelte';
+	import { api } from '$lib/api';
+	import RangeTableCard from '$lib/features/report/RangeTableCard.svelte';
+	import { onlineSourceColumns } from '$lib/features/sales-peak/online-columns';
+	import { channelDiscountReportText } from '$lib/text/channel-discount-report';
 	import SalesBreakdown from '$lib/features/sales-breakdown/components/SalesBreakdown.svelte';
 	import PeakCharts from '$lib/features/sales-peak/components/PeakCharts.svelte';
 	import PeakInsights from '$lib/features/sales-peak/components/PeakInsights.svelte';
@@ -26,6 +30,16 @@
 			<PeakCharts {peak} />
 			<PeakTable {peak} />
 			<SalesBreakdown query={{ branch: peak.query.branch, range: peak.query.range }} periodLabel={peak.periodLabel} />
+			<RangeTableCard
+				query={{ branch: peak.query.branch, range: peak.query.range }}
+				title={channelDiscountReportText.sourceTitle}
+				description={peak.periodLabel}
+				empty={channelDiscountReportText.sourceEmpty}
+				columns={onlineSourceColumns}
+				rowKey={(row) => row.source}
+				trailing="diterima"
+				fetchRows={async (params) => (await api.reports.onlineSources(params)).rows}
+			/>
 		{/if}
 	{/snippet}
 </ReportShell>

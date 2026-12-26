@@ -2728,6 +2728,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v2/operational/online-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing */
+        get: operations["listing_v2_operational_online_sales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/operational/online-sales/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_v2_operational_online_sales__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/live": {
         parameters: {
             query?: never;
@@ -6923,6 +6957,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/reports/promos/manual-discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Manual Discounts
+         * @description What typed discounts took off, per purpose.
+         */
+        get: operations["manual_discounts_web_management_reports_promos_manual_discounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/reports/busy-sales": {
         parameters: {
             query?: never;
@@ -6935,6 +6989,26 @@ export interface paths {
          * @description When the shop is busy, the whole shop per time slot.
          */
         get: operations["busy_sales_web_management_reports_busy_sales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/reports/busy-sales/online-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Online Sources
+         * @description Platform sales per source; the money is gross, before the platform's commission.
+         */
+        get: operations["online_sources_web_management_reports_busy_sales_online_sources_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8942,6 +9016,11 @@ export interface components {
              * @enum {string}
              */
             default_order_type: "free_table" | "take_away";
+        };
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason: string;
         };
         /** CancellationCreatedOut */
         CancellationCreatedOut: {
@@ -12018,6 +12097,46 @@ export interface components {
             /** Outlet Id */
             outlet_id: string | null;
         };
+        /** ManualDiscountIn */
+        ManualDiscountIn: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "percent" | "amount";
+            /** Value */
+            value: number | string;
+            /** Purpose */
+            purpose: string;
+            /** Note */
+            note: string;
+        };
+        /** ManualDiscountOut */
+        ManualDiscountOut: {
+            /** Purpose */
+            purpose: string;
+            /** Transactions */
+            transactions: number;
+            /** Discount */
+            discount: string;
+            /** Cost */
+            cost: string;
+        };
+        /** ManualDiscountsOut */
+        ManualDiscountsOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Rows */
+            rows: components["schemas"]["ManualDiscountOut"][];
+        };
         /** MarginOut */
         MarginOut: {
             /**
@@ -12917,6 +13036,22 @@ export interface components {
              */
             kept_reason: string | null;
         };
+        /** OnlineSaleIn */
+        OnlineSaleIn: {
+            /** Channel Id */
+            channel_id: string;
+            /** External Ref */
+            external_ref?: string | null;
+            /** Received */
+            received: number | string;
+        };
+        /** OnlineSalesOut */
+        OnlineSalesOut: {
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+            /** Sales */
+            sales: components["schemas"]["SaleOut"][];
+        };
         /**
          * OpenBillOut
          * @description A bill not paid yet: who rang it up, and whether the asking cashier owns its session.
@@ -12976,6 +13111,14 @@ export interface components {
              * @default 1
              */
             version: number;
+            /** Discount Purpose */
+            discount_purpose?: string | null;
+            /** Discount Note */
+            discount_note?: string | null;
+            /** Sales Channel */
+            sales_channel?: string | null;
+            /** External Ref */
+            external_ref?: string | null;
             /** Items */
             items: components["schemas"]["SessionOrderItemOut"][];
             /** Cashier Name */
@@ -13204,6 +13347,8 @@ export interface components {
              * @default false
              */
             open_bill: boolean;
+            manual_discount?: components["schemas"]["ManualDiscountIn"] | null;
+            online?: components["schemas"]["OnlineSaleIn"] | null;
         };
         /** OrderLineIn */
         OrderLineIn: {
@@ -14832,6 +14977,37 @@ export interface components {
             /** Answers */
             answers: components["schemas"]["AnswerOut"][];
         };
+        /** SaleLineOut */
+        SaleLineOut: {
+            /** Name */
+            name: string;
+            /** Qty */
+            qty: number;
+        };
+        /** SaleOut */
+        SaleOut: {
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** External Ref */
+            external_ref: string | null;
+            /** Received */
+            received: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Items */
+            items: components["schemas"]["SaleLineOut"][];
+            /** Voided */
+            voided: boolean;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Mine */
+            mine: boolean;
+        };
         /** SalesBreakdownOut */
         SalesBreakdownOut: {
             /**
@@ -15435,6 +15611,14 @@ export interface components {
              * @default 1
              */
             version: number;
+            /** Discount Purpose */
+            discount_purpose?: string | null;
+            /** Discount Note */
+            discount_note?: string | null;
+            /** Sales Channel */
+            sales_channel?: string | null;
+            /** External Ref */
+            external_ref?: string | null;
             /** Items */
             items: components["schemas"]["SessionOrderItemOut"][];
             /** Cashier Username */
@@ -15530,6 +15714,14 @@ export interface components {
              * @default 1
              */
             version: number;
+            /** Discount Purpose */
+            discount_purpose?: string | null;
+            /** Discount Note */
+            discount_note?: string | null;
+            /** Sales Channel */
+            sales_channel?: string | null;
+            /** External Ref */
+            external_ref?: string | null;
             /** Items */
             items: components["schemas"]["SessionOrderItemOut"][];
         };
@@ -15910,6 +16102,15 @@ export interface components {
             /** Photo Url */
             photo_url: string | null;
         };
+        /** SourceOut */
+        SourceOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Needs External Ref */
+            needs_external_ref: boolean;
+        };
         /**
          * SourceRunDetailOut
          * @description Isi pengisian yang ditindaklanjuti; [problems] menghitung isian yang dijawab Bermasalah.
@@ -15956,6 +16157,36 @@ export interface components {
              * Format: date
              */
             day: string;
+        };
+        /** SourceSalesOut */
+        SourceSalesOut: {
+            /** Source */
+            source: string;
+            /** Sales */
+            sales: number;
+            /** Menu Value */
+            menu_value: string;
+            /** Received */
+            received: string;
+            /** Cost */
+            cost: string;
+            /** Gross Profit */
+            gross_profit: string;
+        };
+        /** SourcesOut */
+        SourcesOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Rows */
+            rows: components["schemas"]["SourceSalesOut"][];
         };
         /**
          * Stage
@@ -16251,6 +16482,14 @@ export interface components {
              * @default 1
              */
             version: number;
+            /** Discount Purpose */
+            discount_purpose?: string | null;
+            /** Discount Note */
+            discount_note?: string | null;
+            /** Sales Channel */
+            sales_channel?: string | null;
+            /** External Ref */
+            external_ref?: string | null;
             /** Items */
             items: components["schemas"]["SessionOrderItemOut"][];
             /** Cashier Name */
@@ -17999,6 +18238,11 @@ export interface components {
             amount: string;
             /** Transactions */
             transactions: number;
+            /**
+             * Online
+             * @default false
+             */
+            online: boolean;
         };
         /** MethodTotalOut */
         web__management__reports__transactions__listing__schemas__MethodTotalOut: {
@@ -23798,6 +24042,72 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CustomerSuggestionOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listing_v2_operational_online_sales_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineSalesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_v2_operational_online_sales__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -34394,6 +34704,42 @@ export interface operations {
             };
         };
     };
+    manual_discounts_web_management_reports_promos_manual_discounts_get: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the first of this month */
+                start?: string | null;
+                /** @description Defaults to today */
+                end?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualDiscountsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     busy_sales_web_management_reports_busy_sales_get: {
         parameters: {
             query?: {
@@ -34421,6 +34767,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BusySalesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    online_sources_web_management_reports_busy_sales_online_sources_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcesOut"];
                 };
             };
             /** @description Validation Error */

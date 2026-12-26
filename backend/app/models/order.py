@@ -8,6 +8,8 @@ from app.core.database import Base
 from app.models.business_day import business_day_column
 
 CASH_METHOD = "tunai"
+# Penanda metode pesanan platform: bukan uang laci dan bukan metode yang dikelola admin.
+ONLINE_METHOD = "online"
 
 
 class Order(Base):
@@ -40,6 +42,15 @@ class Order(Base):
     discount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     partner_covered: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"), server_default=text("0"))
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    discount_type: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    discount_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    discount_purpose: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    discount_note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Terisi hanya untuk penjualan platform; `total` adalah uang diterima (kotor), `channel_menu_value` nilai menunya.
+    sales_channel_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    sales_channel_label: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    external_ref: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    channel_menu_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     business_day: Mapped[date] = business_day_column()
     voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

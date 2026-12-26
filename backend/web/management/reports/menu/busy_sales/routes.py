@@ -13,7 +13,7 @@ from app.models.user import User
 from web.management.reports.common import as_http
 from web.management.reports.menu.busy_sales import service
 from web.management.reports.menu.busy_sales.mappers import busy_sales_out
-from web.management.reports.menu.busy_sales.schemas import BusySalesOut
+from web.management.reports.menu.busy_sales.schemas import BusySalesOut, SourcesOut
 from web.management.reports.menu.constants import HOUR_DESCRIPTION, LAST_HOUR, UNIT_HOUR, UNIT_PATTERN
 from web.management.reports import gates
 
@@ -42,5 +42,20 @@ def busy_sales(
             SHAPE,
             cache.REPORT_SECONDS,
         )
+    except DomainError as error:
+        raise as_http(error) from error
+
+
+@router.get("/busy-sales/online-sources", response_model=SourcesOut)
+def online_sources(
+    start: Day | None = Query(None),
+    end: Day | None = Query(None),
+    outlet_id: str | None = Depends(readable_outlet_id),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_gate(gates.BUSY_SALES)),
+):
+    """Platform sales per source; the money is gross, before the platform's commission."""
+    try:
+        return service.online_sources(db, start, end, outlet_id)
     except DomainError as error:
         raise as_http(error) from error

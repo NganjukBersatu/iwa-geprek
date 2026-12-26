@@ -27,6 +27,9 @@ import id.kongstudio.cafe.core.network.ApiConfig
 import id.kongstudio.cafe.feature.access.Permission
 import id.kongstudio.cafe.feature.access.UserAccess
 import id.kongstudio.cafe.feature.access.UserAccessRepository
+import id.kongstudio.cafe.feature.onlinesales.OnlineSalesRepository
+import id.kongstudio.cafe.feature.onlinesales.OnlineSalesViewModel
+import id.kongstudio.cafe.feature.onlinesales.onlineCloseBlock
 import id.kongstudio.cafe.feature.cashier.CashierMenuTables
 import id.kongstudio.cafe.feature.cashier.CartDraftStore
 import id.kongstudio.cafe.feature.openbill.OpenBillRepository
@@ -127,6 +130,19 @@ internal fun OperationalDashboard(
         )
     }
     val cashierState by cashier.state.collectAsState()
+    val onlineSales = viewModel(key = "online-sales-${deps.key}") {
+        OnlineSalesViewModel(
+            repository = OnlineSalesRepository(
+                client,
+                ApiConfig.V2_BASE_URL,
+                userToken,
+                deviceToken,
+                store,
+                CashierRepository(client, ApiConfig.V2_BASE_URL, userToken, deviceToken, store),
+            ),
+            onUnauthorized = onUserExpired,
+        )
+    }
     val session = viewModel(key = "session-${deps.key}") {
         SessionControlViewModel(
             repository = SessionControlRepository(client, ApiConfig.V2_BASE_URL, userToken, deviceToken),
@@ -374,6 +390,7 @@ internal fun OperationalDashboard(
                         deps = deps,
                         access = access ?: UserAccess("", "", emptySet()),
                         cashier = cashier,
+                        onlineSales = onlineSales,
                         sync = sync,
                         session = session,
                         canControlSession = canControlSession,
@@ -411,6 +428,14 @@ internal fun OperationalDashboard(
             onDismiss = session::dismiss,
         )
         SessionSheet.Close -> CloseSessionSheet(
+            onlineBlock = onlineCloseBlock(
+                viewModel = onlineSales,
+                required = OperationalDestination.OnlineSales in destinations,
+                onRecord = {
+                    session.dismiss()
+                    select(OperationalDestination.OnlineSales)
+                },
+            ),
             known = sessionState.known,
             recap = sessionState.recap,
             nonCash = sessionState.nonCash,

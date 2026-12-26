@@ -68,6 +68,7 @@ class MethodTotalOut(BaseModel):
     cash: bool
     amount: Decimal
     transactions: int
+    online: bool = False
 
 
 class OwnSessionPageOut(BaseModel):

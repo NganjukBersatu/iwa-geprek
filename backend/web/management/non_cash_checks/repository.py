@@ -23,6 +23,8 @@ def recorded_by_outlet(db: Session, outlet_ids: list[str], start: date, end: dat
             Order.outlet_id.in_(outlet_ids),
             Order.payment_method.is_not(None),
             ~Order.is_cash(),
+            # Uang platform tidak dicocokkan dengan mutasi bank di sini.
+            Order.sales_channel_id.is_(None),
         )
         .group_by(Order.outlet_id, day)
     ).all()

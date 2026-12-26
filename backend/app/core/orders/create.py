@@ -17,7 +17,8 @@ from app.core.finance import session_control
 from app.core.finance.payment_methods import missing_requirements
 from app.core.money import ZERO
 from app.core.orders import lines as line_rules
-from app.core.orders import notes, overpayment, promo, receipt_numbers, stages, stations
+from app.core.orders.manual_discount import ManualDiscount
+from app.core.orders import manual_discount, notes, online_sales, overpayment, promo, receipt_numbers, stages, stations
 from app.models.cash_session import CashSession, CashSessionStatus
 from app.models.order import Order
 from app.models.payment_method import PaymentMethod
@@ -57,6 +58,8 @@ class NewOrder:
     promo_id: str | None = None
     # Written and sent to the stations now, paid later: no method, no money yet (core.orders.open_bills).
     open_bill: bool = False
+    manual_discount: ManualDiscount | None = None
+    online: online_sales.OnlineSale | None = None
 
 
 def _discount(db: Session, sale: NewOrder, written: line_rules.WrittenLines, day: date, outlet_id: str) -> tuple[str | None, Decimal]:
@@ -120,7 +123,8 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
     session = _session(db, user, sale.session_id)
     if sale.created_at is not None:
         sale = replace(sale, created_at=_sold_at(db, sale.created_at, sale.session_id, session))
-    method = None if sale.open_bill else method_for(db, session.outlet_id, sale.payment_method, sale.created_at is not None)
+    typed = manual_discount.checked(user, sale.manual_discount, sale.promo_id) if sale.manual_discount else None
+    method = None if sale.open_bill or sale.online else method_for(db, session.outlet_id, sale.payment_method, sale.created_at is not None)
 
     order = Order(
         id=str(uuid.uuid4()),
@@ -159,6 +163,10 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
     elif sale.note_id and sale.note_label:
         # The choice was deleted after the cashier picked it: the order keeps the words the cashier saw.
         order.note_label = sale.note_label.strip()[: notes.MAX_NAME_LENGTH] or None
+    if sale.online is not None:
+        online_sales.mark(db, order, sale.online, sale.created_at is not None)
+        if online_sales.is_taken(db, order):
+            raise online_sales.taken_error(order)
     db.add(order)
     try:
         # The cards written next point at the order, so it must exist first, inside the same transaction.
@@ -168,10 +176,21 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
         found = _existing(db, sale.client_id)
         if found is not None:
             return found
+        # Dua perangkat mengirim kode pesanan yang sama bersamaan: indeks unik menolak yang kedua.
+        if online_sales.is_taken(db, order):
+            raise online_sales.taken_error(order)
         raise
 
-    written = line_rules.write(db, user, order, sale.lines, line_rules.Kept(), check_sellable=True)
-    if sale.open_bill:
+    # Penjualan platform dicatat setelah makanannya dibuat, jadi ketersediaan menu tidak menolaknya.
+    written = line_rules.write(db, user, order, sale.lines, line_rules.Kept(), check_sellable=sale.online is None)
+    if sale.online is not None:
+        order.channel_menu_value = written.subtotal
+        order.total = order.cash_received = sale.online.received
+    elif typed is not None:
+        manual_discount.keep(order, typed)
+        order.discount = manual_discount.amount_of(typed.type, typed.value, written.subtotal)
+        order.total = max(ZERO, written.subtotal - order.discount)
+    elif sale.open_bill:
         # The promo and the method are chosen when the bill is paid.
         order.total = written.subtotal
     else:
@@ -190,12 +209,13 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
             order.cash_received = order.total
         overpayment.sync(db, order, method)
     # A visit is a customer finishing an order, not merely being seen by the camera.
-    if order.customer_id and not sale.open_bill:
+    if order.customer_id and not sale.open_bill and sale.online is None:
         customers.count_visit(db, order.customer_id, order.outlet_id)
     if not order.receipt_number:
         # Tablet gagal mengambil nomor sebelum bayar; pesanan tetap harus bernomor.
         order.receipt_number = receipt_numbers.following(db, order.outlet_id, session.business_day)
-    stations.prepare_tasks(db, order)
+    if sale.online is None:
+        stations.prepare_tasks(db, order)
 
     try:
         db.commit()

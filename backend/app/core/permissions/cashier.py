@@ -3,6 +3,7 @@ from app.core.permissions.model import Group, Permission, Section
 GROUP = Group("cashier", "Kasir", (
     Section("Transaksi", (
         Permission("order.buat", "Buat transaksi", "Mencatat pesanan dan menerima pembayaran.", in_cashier_example=True),
+        Permission("order.diskon", "Beri diskon manual", "Memotong tagihan dengan persen atau rupiah yang diketik di kasir, dengan tujuan dan catatan. Mengurangi pendapatan."),
         Permission("transaksi.ubah", "Edit transaksi", "Mengoreksi isi, pembayaran, dan nama pada transaksi yang sudah tercatat, di sesi siapa pun. Cocok untuk penanggung jawab; kasir cukup \"Koreksi dan hapus sesi sendiri\"."),
         Permission("transaksi.hapus", "Hapus transaksi", "Membuang transaksi dari semua laporan secara permanen, di sesi siapa pun. Cocok untuk penanggung jawab; kasir cukup \"Koreksi dan hapus sesi sendiri\"."),
         Permission("order.void", "Batalkan transaksi", "Membatalkan transaksi salah input. Mengubah angka pendapatan sesi."),

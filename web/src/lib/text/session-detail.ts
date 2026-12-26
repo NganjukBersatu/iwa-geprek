@@ -16,6 +16,8 @@ export const sessionDetailText = {
 	noExpensesMatch: 'Tidak ada pengeluaran yang cocok dengan pencarian atau filter.',
 	orderDetailTitle: 'Rincian pesanan',
 	promoDiscount: 'Potongan promo',
+	manualDiscount: 'Diskon manual ({purpose})',
+	discountNote: 'Catatan diskon: {note}',
 	customerAndOrder: 'Pelanggan dan pesanan',
 	correction: 'Koreksi',
 	dineIn: 'Makan di tempat',

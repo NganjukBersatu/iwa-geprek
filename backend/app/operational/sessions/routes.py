@@ -140,7 +140,7 @@ def methods(session_id: str, db: Session = Depends(get_db), user: User = Depends
     """Revenue per payment method of the person's own session, largest first; two bank accounts show as two rows."""
     with _domain_errors():
         session = session_control.owned(db, user, session_id)
-    return [MethodTotalOut(label=row.label, cash=row.cash, amount=row.amount, transactions=row.transactions) for row in session_totals.method_totals(db, session.id)]
+    return [MethodTotalOut(label=row.label, cash=row.cash, amount=row.amount, transactions=row.transactions, online=row.online) for row in session_totals.method_totals(db, session.id)]
 
 
 @router.get("/{session_id}/orders", response_model=list[SessionOrderOut])

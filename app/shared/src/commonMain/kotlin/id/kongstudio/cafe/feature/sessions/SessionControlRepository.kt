@@ -56,7 +56,7 @@ internal class SessionRecap(
 internal class NonCashMethod(val label: String, val recorded: Long)
 
 @Serializable
-private class CloseMethodDto(val label: String, val cash: Boolean = false, val amount: JsonElement? = null)
+private class CloseMethodDto(val label: String, val cash: Boolean = false, val amount: JsonElement? = null, val online: Boolean = false)
 
 /** Uang yang dihitung saat tutup: satu angka untuk sesi biasa, tiga bagian untuk sesi beruang belanja. */
 internal sealed interface CountedCash {
@@ -116,7 +116,7 @@ internal class SessionControlRepository(
         bearer = token,
         parse = { response ->
             AdminJson.decodeFromString(ListSerializer(CloseMethodDto.serializer()), response.bodyAsText())
-                .filterNot { it.cash }
+                .filterNot { it.cash || it.online }
                 .map { NonCashMethod(it.label, it.amount.toMoney()) }
         },
     )

@@ -16,6 +16,19 @@ class PromoUsageOut(BaseModel):
     average_discount: Decimal
 
 
+class ManualDiscountOut(BaseModel):
+    purpose: str
+    transactions: int
+    discount: Decimal
+    cost: Decimal
+
+
+class ManualDiscountsOut(BaseModel):
+    start: date
+    end: date
+    rows: list[ManualDiscountOut]
+
+
 class PromosOut(BaseModel):
     start: date
     end: date

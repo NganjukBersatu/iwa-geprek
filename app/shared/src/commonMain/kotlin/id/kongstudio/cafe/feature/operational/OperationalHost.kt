@@ -61,6 +61,8 @@ import id.kongstudio.cafe.feature.menumanage.MenuManageScreen
 import id.kongstudio.cafe.feature.mysession.MySessionScreen
 import id.kongstudio.cafe.feature.mysession.MySessionViewModel
 import id.kongstudio.cafe.feature.network.LiveFeed
+import id.kongstudio.cafe.feature.onlinesales.OnlineSalesScreen
+import id.kongstudio.cafe.feature.onlinesales.OnlineSalesViewModel
 import id.kongstudio.cafe.feature.ordersync.OfflineScreen
 import id.kongstudio.cafe.feature.ordersync.OrderSyncViewModel
 import id.kongstudio.cafe.feature.ordernotes.OrderNote
@@ -149,6 +151,7 @@ internal fun OperationalHost(
     deps: OperationalDeps,
     access: UserAccess,
     cashier: CashierViewModel,
+    onlineSales: OnlineSalesViewModel,
     sync: OrderSyncViewModel,
     session: SessionControlViewModel,
     canControlSession: Boolean,
@@ -216,7 +219,19 @@ internal fun OperationalHost(
             modifier = modifier,
             openBillEnabled = deps.openBill.enabled.collectAsState().value,
             onOpenSession = { session.showOpen() }.takeIf { canControlSession },
+            canDiscount = access.allows(Permission.OrderDiscount),
         )
+
+        OperationalDestination.OnlineSales -> {
+            val cashierState by cashier.state.collectAsState()
+            OnlineSalesScreen(
+                title = stringResource(OperationalDestination.OnlineSales.label),
+                viewModel = onlineSales,
+                menu = cashierState.items,
+                shiftOpen = cashierState.shiftOpen,
+                modifier = modifier,
+            )
+        }
 
         OperationalDestination.MySession -> {
             val repository = remember(deps.v2Api) { SessionRepository(deps.v2Api) }

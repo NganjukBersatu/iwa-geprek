@@ -60,6 +60,8 @@ internal data class CashierUiState(
     val promoId: String? = null,
     /** Kasir memilih "Tanpa promo", jadi promo otomatis tidak dipasang di pesanan ini. */
     val promoOff: Boolean = false,
+    /** Diskon yang diketik kasir untuk pesanan ini; selama terisi, promo tidak dipakai. */
+    val manualDiscount: ManualDiscount? = null,
     val takeAway: Boolean = false,
     /** Kasir sudah memilih jenis pesanan untuk pesanan ini, jadi pengaturan cabang yang dimuat ulang tidak menimpanya. */
     val takeAwayChosen: Boolean = false,
@@ -307,11 +309,13 @@ internal class CashierViewModel(
     fun setTableNo(value: String) = _state.update { it.copy(tableNo = value) }
 
     /** [promoId] null berarti "Tanpa promo". */
-    fun choosePromo(promoId: String?) = _state.update { it.copy(promoId = promoId, promoOff = promoId == null) }
+    fun choosePromo(promoId: String?) = _state.update { it.copy(promoId = promoId, promoOff = promoId == null, manualDiscount = null) }
+
+    fun setManualDiscount(value: ManualDiscount?) = _state.update { it.copy(manualDiscount = value) }
 
     fun clearOrder() {
         cart.clear()
-        _state.update { it.copy(submitFailure = null, promoId = null, promoOff = false).withoutIdentity() }
+        _state.update { it.copy(submitFailure = null, promoId = null, promoOff = false, manualDiscount = null).withoutIdentity() }
     }
 
     /** Identitas pesanan kembali kosong untuk pesanan berikutnya. */
@@ -366,10 +370,11 @@ internal class CashierViewModel(
             )
             when (val result = repository.submit(draft, total, receipt)) {
                 is DeviceResult.Ok -> {
-                    val printable = current.printableNow(receipt = result.value.receiptNumber, paymentLabel = "", total = result.value.total, cashReceived = null, change = 0, queued = false)
+                    // Bill disimpan tanpa diskon manual, jadi cetakannya juga tidak boleh memuatnya.
+                    val printable = current.copy(manualDiscount = null).printableNow(receipt = result.value.receiptNumber, paymentLabel = "", total = result.value.total, cashReceived = null, change = 0, queued = false)
                     cart.clear()
                     _state.update {
-                        it.copy(promoId = null, promoOff = false, savingBill = false, billNotice = BillNotice(result.value.receiptNumber, added = false), printable = printable, printReport = null, paymentReceipt = null, ticketsPrinted = false, ticketFailures = emptySet()).withoutIdentity()
+                        it.copy(promoId = null, promoOff = false, manualDiscount = null, savingBill = false, billNotice = BillNotice(result.value.receiptNumber, added = false), printable = printable, printReport = null, paymentReceipt = null, ticketsPrinted = false, ticketFailures = emptySet()).withoutIdentity()
                     }
                     print(printable, only = ticketSlots(printable))
                 }
@@ -390,7 +395,7 @@ internal class CashierViewModel(
         viewModelScope.launch {
             when (val result = bills.addMenus(bill, cart.entries())) {
                 is DeviceResult.Ok -> {
-                    val printable = current.printableNow(receipt = bill.receipt, paymentLabel = "", total = result.value.total, cashReceived = null, change = 0, queued = false)
+                    val printable = current.copy(manualDiscount = null).printableNow(receipt = bill.receipt, paymentLabel = "", total = result.value.total, cashReceived = null, change = 0, queued = false)
                     cart.clear()
                     _state.update {
                         it.copy(savingBill = false, addingTo = null, billNotice = BillNotice(bill.receipt, added = true), printable = printable, printReport = null).withoutIdentity()
@@ -431,8 +436,8 @@ internal class CashierViewModel(
     ): PrintableOrder {
         val cartLines = cart.lines(items.associateBy { it.id })
         val today = BusinessDay.today()
-        val promo = promoFor(cartLines, today)
-        val discount = promo?.discountOf(cartLines, today) ?: 0
+        val reduction = reductionFor(cartLines, today)
+        val discount = reduction.amount
         return PrintableOrder(
             receiptNumber = receipt,
             takeAway = takeAway,
@@ -452,7 +457,7 @@ internal class CashierViewModel(
                     extras = line.extras,
                 )
             },
-            promoName = promo?.name?.takeIf { discount > 0 },
+            promoName = reduction.name?.takeIf { discount > 0 },
             discount = discount,
             total = total,
             cashReceived = cashReceived,
@@ -498,8 +503,8 @@ internal class CashierViewModel(
         _state.update { it.copy(submitting = true, submitFailure = null) }
         val cartLines = cart.lines(current.items.associateBy { it.id })
         val today = BusinessDay.today()
-        val promo = current.promoFor(cartLines, today)
-        val discount = promo?.discountOf(cartLines, today) ?: 0
+        val reduction = current.reductionFor(cartLines, today)
+        val discount = reduction.amount
         // Total tampilan untuk pesanan yang tertunda; server tetap menghitung ulang saat menerimanya dengan rumus yang sama.
         val localTotal = (cartLines.sumOf { it.subtotal } - discount).coerceAtLeast(0)
         val method = current.methods.firstOrNull { it.code == paymentCode }
@@ -514,7 +519,8 @@ internal class CashierViewModel(
                 entries = cart.entries(),
                 visitorCategoryId = current.visitorCategoryId,
                 visitorGenderId = current.visitorGenderId,
-                promoId = promo?.id,
+                promoId = reduction.promoId,
+                manualDiscount = current.manualDiscount,
                 customerId = current.customerId,
                 noteId = current.noteId,
                 noteLabel = current.notes.firstOrNull { it.id == current.noteId }?.name,
@@ -536,6 +542,7 @@ internal class CashierViewModel(
                         it.copy(
                             promoId = null,
                             promoOff = false,
+                            manualDiscount = null,
                             submitting = false,
                             placed = result.value,
                             placedMethod = method,

@@ -106,7 +106,15 @@ internal class OrderDraft(
     val noteLabel: String? = null,
     /** Bill: dikerjakan dapur sekarang, dibayar belakangan; metode dan promo dipilih saat membayar. */
     val openBill: Boolean = false,
+    val manualDiscount: ManualDiscount? = null,
+    /** Penjualan platform: tanpa metode bayar, uangnya tidak masuk laci. */
+    val online: OnlineDraft? = null,
+    /** Dipertahankan saat kirim ulang supaya server tidak mencatat pesanan yang sama dua kali. */
+    val clientId: String = newClientId(),
 )
+
+/** Sumber, kode pesanan, dan uang diterima (kotor) dari satu penjualan platform. */
+internal class OnlineDraft(val channelId: String, val externalRef: String?, val received: Long)
 
 /** Panggilan kasir atas nama karyawan yang memindai QR ([token]) dari tablet kasir ([deviceToken]); cabangnya cabang tablet. */
 internal class CashierRepository(
@@ -412,7 +420,7 @@ internal class CashierRepository(
     /** [receipt] nomor yang sudah direbut saat layar bayar dibuka; null berarti direbut sekarang. */
     @OptIn(ExperimentalTime::class)
     suspend fun submit(draft: OrderDraft, localTotal: Long, receipt: String? = null): DeviceResult<PlacedOrder> {
-        val clientId = newClientId()
+        val clientId = draft.clientId
         val createdAt = Instant.fromEpochSeconds(ServerClock.nowEpochSeconds())
         // Gagal merebut di sini tidak menahan penjualan: server memberi nomor sendiri saat pesanan diterima.
         val receipt = receipt ?: (takeReceiptNumber() as? DeviceResult.Ok)?.value
@@ -421,7 +429,7 @@ internal class CashierRepository(
             orderType = if (draft.takeAway) TakeAwayCode else "free_table",
             customerName = draft.customerName,
             tableNo = draft.tableNo,
-            paymentMethod = draft.paymentCode.takeIf { !draft.openBill },
+            paymentMethod = draft.paymentCode.takeIf { !draft.openBill && draft.online == null },
             cashReceived = draft.cashReceived.takeIf { !draft.openBill },
             receiptNumber = receipt,
             openBill = draft.openBill,
@@ -432,6 +440,10 @@ internal class CashierRepository(
             customerId = draft.customerId,
             noteId = draft.noteId,
             noteLabel = draft.noteLabel,
+            manualDiscount = draft.manualDiscount?.let {
+                ManualDiscountDto(if (it.percent) "percent" else "amount", it.value, it.purpose.code, it.note)
+            },
+            online = draft.online?.let { OnlineSaleDto(it.channelId, it.externalRef, it.received) },
             items = draft.entries.map { entry ->
                 OrderItemRequestDto(
                     menuItemId = entry.menuId,
@@ -521,7 +533,7 @@ internal fun pendingOrderView(payload: String): PendingOrderView? {
         takeAway = dto.orderType == TakeAwayCode,
         customerName = dto.customerName,
         tableNo = dto.tableNo,
-        paymentCode = dto.paymentMethod.orEmpty(),
+        paymentCode = dto.paymentMethod ?: if (dto.online != null) "Penjualan online" else "",
         cashReceived = dto.cashReceived,
         receiptNumber = dto.receiptNumber,
         noteLabel = dto.noteLabel,
@@ -650,9 +662,21 @@ private data class OrderRequestDto(
     @SerialName("note_label") val noteLabel: String? = null,
     /** Bill yang dikerjakan dapur sekarang dan dibayar belakangan; metode dan promo dipilih saat membayar. */
     @SerialName("open_bill") val openBill: Boolean = false,
+    @SerialName("manual_discount") val manualDiscount: ManualDiscountDto? = null,
+    val online: OnlineSaleDto? = null,
     val items: List<OrderItemRequestDto>,
     /** Hanya diisi untuk pesanan yang tertunda; pesanan langsung memakai jam server. */
     @SerialName("created_at") val createdAt: String? = null,
+)
+
+@Serializable
+private class ManualDiscountDto(val type: String, val value: Long, val purpose: String, val note: String)
+
+@Serializable
+private class OnlineSaleDto(
+    @SerialName("channel_id") val channelId: String,
+    @SerialName("external_ref") val externalRef: String?,
+    val received: Long,
 )
 
 @Serializable

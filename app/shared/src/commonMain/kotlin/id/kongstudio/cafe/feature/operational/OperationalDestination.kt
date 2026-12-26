@@ -27,6 +27,7 @@ import id.kongstudio.cafe.resources.nav_ingredient_receipts
 import id.kongstudio.cafe.resources.nav_ingredient_use
 import id.kongstudio.cafe.resources.nav_ingredient_waste
 import id.kongstudio.cafe.resources.nav_offline
+import id.kongstudio.cafe.resources.nav_online_sales
 import id.kongstudio.cafe.resources.nav_order_notes
 import id.kongstudio.cafe.resources.nav_printer
 import id.kongstudio.cafe.feature.printer.TabletMode
@@ -59,6 +60,7 @@ internal enum class OperationalDestination(
     Stations(Res.string.nav_stations, AppIcons.Dashboard, OperationalGroup.Cashier, listOf(Permission.OrderCreate, Permission.OrderStatus)),
     // Pengganti Papan Stasiun di tablet Mode Kasir: daftar pesanan sesi, cetak ulang, dan pengajuan pembatalan.
     OrderHistory(Res.string.nav_order_history, AppIcons.History, OperationalGroup.Cashier, listOf(Permission.OrderCreate)),
+    OnlineSales(Res.string.nav_online_sales, AppIcons.ShoppingBag, OperationalGroup.Cashier, listOf(Permission.OrderCreate)),
     OpenBills(Res.string.nav_open_bills, AppIcons.Receipt, OperationalGroup.Cashier, listOf(Permission.OrderCreate)),
     MySession(Res.string.nav_my_session, AppIcons.Clock, OperationalGroup.Session, listOf(Permission.SessionOpen)),
     ExtraFunds(Res.string.nav_extra_funds, AppIcons.CashBanknote, OperationalGroup.Cashier, listOf(Permission.OverpaymentView)),
@@ -109,7 +111,7 @@ internal enum class OperationalDestination(
     /** Papan Stasiun hanya di Mode Stasiun, Riwayat Pesanan hanya di Mode Kasir; keduanya disembunyikan selama mode belum terbaca. Bill Terbuka juga hanya tampil selama Open Bill menyala atau masih ada bill. */
     fun fits(mode: TabletMode?, openBillVisible: Boolean): Boolean = when (this) {
         Stations -> mode == TabletMode.Station
-        OrderHistory, OpenBillSetting -> mode == TabletMode.Cashier
+        OrderHistory, OnlineSales, OpenBillSetting -> mode == TabletMode.Cashier
         OpenBills -> mode == TabletMode.Cashier && openBillVisible
         else -> true
     }

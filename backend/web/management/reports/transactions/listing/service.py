@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.business_days import orders_in
 from app.core.money import decimal_of
+from app.models.order import ONLINE_METHOD
 from web.management.reports.common import from_today, user_usernames
 from web.management.reports.transactions.listing import repository
 from web.management.reports.transactions.listing.domain import MethodTotal, TransactionPage
@@ -26,7 +27,7 @@ def transactions(
     start, end = from_today(start, end)
     window = orders_in(start, end, outlet_id)
     by_method = [
-        MethodTotal(code=code, label=label or code.capitalize(), count=int(count), amount=decimal_of(amount))
+        MethodTotal(code=code, label="Penjualan online" if code == ONLINE_METHOD else label or code.capitalize(), count=int(count), amount=decimal_of(amount))
         for code, label, count, amount in repository.method_totals(db, window)
     ]
     conditions = repository.transaction_conditions(window, group, method, include_voided)

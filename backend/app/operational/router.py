@@ -6,6 +6,7 @@ from app.operational.cashier import routes as cashier
 from app.operational.customers import routes as customers
 from app.operational.expenses import routes as expenses
 from app.operational.menu import routes as menu
+from app.operational.online_sales import routes as online_sales
 from app.operational.options import routes as options
 from app.operational.order_notes import routes as order_notes
 from app.operational.orders import routes as orders
@@ -43,3 +44,4 @@ router.include_router(printers.router)
 router.include_router(user_choices.router)
 router.include_router(periods.router)
 router.include_router(customers.router)
+router.include_router(online_sales.router)

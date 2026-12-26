@@ -29,6 +29,8 @@ def net_lines(db: Session, conditions: tuple) -> NetLines:
     """The rule for the orders within `conditions`; a product promo cuts only its own menus, every other reduction cuts all lines alike."""
     reduction = Order.discount + Order.partner_covered
     shared = case(
+        # Penjualan platform: yang masuk adalah uang diterima, dibagi ke baris menurut nilai menunya.
+        (Order.channel_menu_value > 0, OrderItem.subtotal * Order.total / Order.channel_menu_value),
         (reduction == 0, OrderItem.subtotal),
         (Order.total <= 0, 0),
         else_=OrderItem.subtotal * Order.total / (Order.total + reduction),

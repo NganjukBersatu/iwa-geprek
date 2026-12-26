@@ -42,8 +42,9 @@
 		</ul>
 		<div class="mt-1 flex flex-col gap-1 border-t border-slate-100 pt-2">
 			{#if Number(order.discount) > 0}
-				<p class="flex justify-between gap-3 text-xs text-slate-600"><span>{sessionDetailText.promoDiscount}</span><span>− {formatRupiah(order.discount)}</span></p>
+				<p class="flex justify-between gap-3 text-xs text-slate-600"><span>{order.discount_purpose ? format(sessionDetailText.manualDiscount, { purpose: order.discount_purpose }) : sessionDetailText.promoDiscount}</span><span>− {formatRupiah(order.discount)}</span></p>
 			{/if}
+			{#if order.discount_note}<p class="text-xs text-slate-500">{format(sessionDetailText.discountNote, { note: order.discount_note })}</p>{/if}
 			<p class="flex justify-between gap-3 text-sm font-semibold text-slate-800"><span>{termText.total}</span><span>{formatRupiah(order.total)}</span></p>
 		</div>
 	</Card>

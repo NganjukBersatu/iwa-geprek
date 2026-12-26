@@ -6,9 +6,11 @@ from sqlalchemy.orm import Session
 
 from app.core.business_days import valid_orders_in
 from app.core.money import ZERO, decimal_of
+from app.core.orders.manual_discount import PURPOSES
 from web.management.reports.common import CENT, month_to_date, optional_percent
 from web.management.reports.transactions.promos import messages, repository
 from web.management.reports.transactions.promos.domain import PromoReport, PromoUsage
+from web.management.reports.transactions.promos.schemas import ManualDiscountOut, ManualDiscountsOut
 
 
 def promos(db: Session, start: date | None, end: date | None, outlet_id: str | None) -> PromoReport:
@@ -54,4 +56,16 @@ def promos(db: Session, start: date | None, end: date | None, outlet_id: str | N
         total_discount=total_discount,
         promo_transaction_revenue=promo_revenue,
         by_promo=by_promo,
+    )
+
+
+def manual_discounts(db: Session, start: date | None, end: date | None, outlet_id: str | None) -> ManualDiscountsOut:
+    start, end = month_to_date(start, end)
+    return ManualDiscountsOut(
+        start=start,
+        end=end,
+        rows=[
+            ManualDiscountOut(purpose=PURPOSES.get(purpose, purpose), transactions=count, discount=decimal_of(discount), cost=decimal_of(cost))
+            for purpose, count, discount, cost in repository.manual_rows(db, valid_orders_in(start, end, outlet_id))
+        ],
     )

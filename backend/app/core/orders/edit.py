@@ -10,7 +10,7 @@ from app.core.finance import sessions
 from app.core.finance.session_totals import refresh_closed
 from app.core.money import ZERO, decimal_of
 from app.core.orders import lines as line_rules
-from app.core.orders import overpayment, promo, stations
+from app.core.orders import manual_discount, overpayment, promo, stations
 from app.models.ingredient import IngredientCard
 from app.models.order import Order
 from app.models.order_item import OrderItem
@@ -22,6 +22,7 @@ from app.models.user import User
 NOT_FOUND = 404
 ORDER_NOT_FOUND = "Transaksi tidak ditemukan."
 ORDER_VOIDED = "Transaksi yang sudah dibatalkan tidak bisa diedit."
+ONLINE_LOCKED = "Penjualan online tidak bisa diubah. Batalkan lalu catat ulang."
 PARTNER_LOCKED = "Transaksi dengan benefit mitra tidak bisa diubah isinya. Batalkan lalu buat ulang."
 UNKNOWN_METHOD = "Metode pembayaran '{code}' tidak dikenal di cabang ini."
 RECEIVED_TOO_LOW = "Uang diterima ({received}) kurang dari total baru ({total})."
@@ -82,6 +83,8 @@ def edit_order(db: Session, user: User, order_id: str, outlet_id: str | None, ch
     if order.voided_at is not None:
         raise DomainError(ORDER_VOIDED)
     sessions.ensure_not_locked(db, order)
+    if order.sales_channel_id is not None:
+        raise DomainError(ONLINE_LOCKED)
     changes_money = change.lines is not None or change.payment_method is not None or change.promo_id is not None or change.remove_promo
     # Partner benefit is already on the foundation's bill; the content and payment must not drift silently.
     if decimal_of(order.partner_covered) > 0 and changes_money:
@@ -111,6 +114,8 @@ def edit_order(db: Session, user: User, order_id: str, outlet_id: str | None, ch
         promo_basis = [(item.menu_item_id or "", item.unit_price * item.qty) for item in existing]
         subtotal = sum((item.subtotal for item in existing), ZERO)
 
+    if change.remove_promo or change.promo_id is not None:
+        manual_discount.keep(order, None)
     if change.remove_promo:
         order.promo_id = None
     elif change.promo_id is not None:
@@ -122,6 +127,8 @@ def edit_order(db: Session, user: User, order_id: str, outlet_id: str | None, ch
             discount = promo.discount_of(found, promo_basis, subtotal, order.business_day)
         else:
             order.promo_id = None
+    elif order.discount_type:
+        discount = manual_discount.amount_of(order.discount_type, decimal_of(order.discount_value), subtotal)
     order.discount = discount
     order.total = max(ZERO, subtotal - discount - decimal_of(order.partner_covered))
 

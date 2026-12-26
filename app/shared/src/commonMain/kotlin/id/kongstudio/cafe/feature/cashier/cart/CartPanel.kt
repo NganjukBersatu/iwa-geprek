@@ -27,6 +27,10 @@ import androidx.compose.ui.Modifier
 import id.kongstudio.cafe.core.format.formatRupiah
 import id.kongstudio.cafe.feature.cashier.CartLine
 import id.kongstudio.cafe.feature.cashier.CashierPromo
+import id.kongstudio.cafe.feature.cashier.ManualDiscount
+import id.kongstudio.cafe.resources.discount_not_kept
+import id.kongstudio.cafe.resources.discount_note_line
+import id.kongstudio.cafe.resources.discount_title
 import id.kongstudio.cafe.feature.cashier.PrinterWarning
 import id.kongstudio.cafe.feature.cashier.PrinterWarningBanner
 import id.kongstudio.cafe.resources.Res
@@ -73,6 +77,9 @@ internal fun CartPanel(
     promo: CashierPromo?,
     discount: Long,
     onPromo: (String?) -> Unit,
+    manualDiscount: ManualDiscount?,
+    /** Null bila peran karyawan tidak boleh memberi diskon manual. */
+    onManualDiscount: (() -> Unit)?,
     onIncrease: (String) -> Unit,
     onDecrease: (String) -> Unit,
     onEditNote: (String) -> Unit,
@@ -151,16 +158,23 @@ internal fun CartPanel(
                         onEditNote = { onEditNote(line.key) },
                     )
                 }
-                if (promos.isNotEmpty()) {
+                if (promos.isNotEmpty() || onManualDiscount != null) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         // Opsi pertama "Tanpa promo"; satu pesanan hanya memakai satu promo, dan nama promo dari data bisa panjang sehingga chip boleh turun baris.
-                        val options = listOf(stringResource(Res.string.cashier_no_promo)) + promos.map { it.name }
-                        val selected = promo?.let { chosen -> promos.indexOfFirst { it.id == chosen.id }.takeIf { it >= 0 }?.plus(1) } ?: 0
+                        val manualLabel = stringResource(Res.string.discount_title)
+                        val options = listOf(stringResource(Res.string.cashier_no_promo)) + promos.map { it.name } +
+                            listOfNotNull(manualLabel.takeIf { onManualDiscount != null })
+                        val selected = when {
+                            manualDiscount != null -> options.lastIndex
+                            else -> promo?.let { chosen -> promos.indexOfFirst { it.id == chosen.id }.takeIf { it >= 0 }?.plus(1) } ?: 0
+                        }
                         ChoiceFlow(
                             label = stringResource(Res.string.cashier_promo),
                             options = options,
                             selectedIndex = selected,
-                            onSelect = { index -> onPromo(promos.getOrNull(index - 1)?.id) },
+                            onSelect = { index ->
+                                if (onManualDiscount != null && index == options.lastIndex) onManualDiscount() else onPromo(promos.getOrNull(index - 1)?.id)
+                            },
                             modifier = Modifier.padding(top = spacing.sm),
                         )
                     }
@@ -212,13 +226,14 @@ internal fun CartPanel(
                 Notice(stringResource(Res.string.cashier_no_shift))
                 onOpenSession?.let { SecondaryButton(text = stringResource(Res.string.session_open), onClick = it) }
             }
-            if (promo != null && discount > 0) {
+            val reductionName = manualDiscount?.name ?: promo?.name
+            if (reductionName != null && discount > 0) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     AppText(
-                        text = stringResource(Res.string.cashier_discount, promo.name),
+                        text = stringResource(Res.string.cashier_discount, reductionName),
                         role = TextRole.Body,
                         color = colors.contentMuted,
                     )
@@ -228,6 +243,9 @@ internal fun CartPanel(
                         color = colors.contentMuted,
                     )
                 }
+            }
+            manualDiscount?.let {
+                AppText(text = stringResource(Res.string.discount_note_line, it.note), role = TextRole.Caption, color = colors.contentMuted)
             }
             // Layar pendek (HP miring): total menumpang di baris tombol, supaya daftar pesanan di atasnya tetap terlihat.
             val short = AppTheme.windowSize.short && !addingToBill
@@ -258,8 +276,9 @@ internal fun CartPanel(
                 )
                 SecondaryButton(text = stringResource(Res.string.bill_cancel_adding), onClick = onCancelAdding)
             } else {
-                if (promo != null && lines.isNotEmpty()) {
-                    AppText(text = stringResource(Res.string.bill_promo_not_kept), role = TextRole.Caption, color = colors.contentMuted)
+                if ((promo != null || manualDiscount != null) && lines.isNotEmpty()) {
+                    val notKept = if (manualDiscount != null) Res.string.discount_not_kept else Res.string.bill_promo_not_kept
+                    AppText(text = stringResource(notKept), role = TextRole.Caption, color = colors.contentMuted)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     if (short) totalBlock(Modifier.weight(1f).padding(end = spacing.sm))

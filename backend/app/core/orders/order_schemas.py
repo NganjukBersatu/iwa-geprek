@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.core.orders.manual_discount import PURPOSES
 from app.core.orders.reading import OrderLines
 from app.core.sorting import RowSorting
 from app.models.cancellation_request import CancellationRequest, CancellationStatus
@@ -56,6 +57,11 @@ class SessionOrderOut(BaseModel):
     # An open bill is written and sent to the stations but not paid yet; a payer sends back the version it saw.
     is_open: bool = False
     version: int = 1
+    # Terisi untuk diskon manual dan penjualan platform.
+    discount_purpose: str | None = None
+    discount_note: str | None = None
+    sales_channel: str | None = None
+    external_ref: str | None = None
     items: list[SessionOrderItemOut]
 
 
@@ -118,6 +124,10 @@ def order_out(lines: OrderLines) -> SessionOrderOut:
         voided=order.voided_at is not None,
         is_open=order.is_open,
         version=order.version,
+        discount_purpose=PURPOSES.get(order.discount_purpose),
+        discount_note=order.discount_note,
+        sales_channel=order.sales_channel_label,
+        external_ref=order.external_ref,
         items=[_item_out(item, lines.options.get(item.id, [])) for item in lines.items],
     )
 

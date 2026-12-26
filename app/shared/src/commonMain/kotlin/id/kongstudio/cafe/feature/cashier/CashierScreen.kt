@@ -87,6 +87,7 @@ internal fun CashierScreen(
     modifier: Modifier = Modifier,
     onOpenSession: (() -> Unit)? = null,
     openBillEnabled: Boolean = true,
+    canDiscount: Boolean = false,
 ) {
     val state by viewModel.state.collectAsState()
     val cart = viewModel.cart
@@ -97,14 +98,16 @@ internal fun CashierScreen(
     var choosing by remember { mutableStateOf<CashierItem?>(null) }
     var notingKey by remember { mutableStateOf<String?>(null) }
     var clearing by rememberSaveable { mutableStateOf(false) }
+    var discounting by rememberSaveable { mutableStateOf(false) }
     var addingNote by remember { mutableStateOf<String?>(null) }
     val wide = AppTheme.windowSize.twoPane
 
     val catalog = remember(state.items) { state.items.associateBy { it.id } }
     val lines = cart.lines(catalog)
     val today = BusinessDay.today()
-    val promo = state.promoFor(lines, today)
-    val discount = promo?.discountOf(lines, today) ?: 0
+    val promo = if (state.manualDiscount == null) state.promoFor(lines, today) else null
+    val reduction = state.reductionFor(lines, today)
+    val discount = reduction.amount
     val total = (lines.sumOf { it.subtotal } - discount).coerceAtLeast(0)
     val printerPaired by viewModel.printerPaired.collectAsState()
     val printerLinks by viewModel.printerLinks.collectAsState()
@@ -116,7 +119,11 @@ internal fun CashierScreen(
     val hasItems = cart.itemCount > 0
     LaunchedEffect(hasItems) {
         cartHidden = !hasItems
-        if (!hasItems) cartExpanded = false
+        if (!hasItems) {
+            cartExpanded = false
+            // Diskon milik pesanan yang dikosongkan tidak terbawa ke pesanan berikutnya.
+            viewModel.setManualDiscount(null)
+        }
     }
 
     val onItemTap: (CashierItem) -> Unit = { item ->
@@ -156,6 +163,8 @@ internal fun CashierScreen(
             promo = promo,
             discount = discount,
             onPromo = viewModel::choosePromo,
+            manualDiscount = state.manualDiscount,
+            onManualDiscount = { discounting = true }.takeIf { canDiscount },
             onIncrease = cart::increase,
             onDecrease = cart::decrease,
             onEditNote = { notingKey = it },
@@ -312,11 +321,23 @@ internal fun CashierScreen(
         )
     }
 
+    if (discounting) {
+        DiscountSheet(
+            current = state.manualDiscount,
+            subtotal = lines.sumOf { it.subtotal },
+            onApply = {
+                viewModel.setManualDiscount(it)
+                discounting = false
+            },
+            onDismiss = { discounting = false },
+        )
+    }
+
     // Daftar metode dibekukan selama dialog terbuka: perubahan dari web tidak menggeser tombol di bawah jari kasir.
     val methodsWhilePaying = remember(paying) { state.methods }
     if (paying) {
         PaymentSheet(
-            summary = PaymentSummary(lines = lines, promoName = promo?.name, discount = discount, total = total),
+            summary = PaymentSummary(lines = lines, promoName = reduction.name, discount = discount, total = total),
             methods = methodsWhilePaying,
             submitting = state.submitting,
             failure = state.submitFailure,

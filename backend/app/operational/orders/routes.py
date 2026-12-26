@@ -9,6 +9,7 @@ from app.core.finance import session_control
 from app.core.orders import create, open_bills, receipt_numbers, reading
 from app.core.orders.order_schemas import order_out
 from app.core.orders.lines import LineInput
+from app.core.orders.online_sales import OnlineSale
 from app.core.orders.options import ExtraPick
 from app.models.device import Device
 from app.models.order import Order
@@ -69,6 +70,8 @@ def create_order(
         note_label=body.note_label,
         promo_id=body.promo_id,
         open_bill=body.open_bill,
+        manual_discount=body.manual_discount.chosen() if body.manual_discount else None,
+        online=OnlineSale(body.online.channel_id, body.online.external_ref, body.online.received) if body.online else None,
         lines=[
             LineInput(
                 menu_item_id=line.menu_item_id,

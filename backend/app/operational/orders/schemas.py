@@ -1,11 +1,15 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.core.orders.manual_discount import ManualDiscount
+from app.core.orders.online_sales import MAX_REF_LENGTH
 from app.core.orders.order_schemas import SessionOrderOut
 
 MAX_LINES = 100
+MAX_MONEY = 9_999_999_999
 MAX_QTY = 999
 MAX_NAME_LENGTH = 255
 MAX_TABLE_LENGTH = 32
@@ -26,6 +30,23 @@ class OrderLineIn(BaseModel):
     note: str | None = Field(None, max_length=MAX_NOTE_LENGTH)
     variant_ids: list[str] = Field(default_factory=list)
     extras: list[ExtraPickIn] = Field(default_factory=list)
+
+
+class ManualDiscountIn(BaseModel):
+    type: Literal["percent", "amount"]
+    value: Decimal = Field(gt=0, le=MAX_MONEY)
+    purpose: str = Field(max_length=20)
+    note: str = Field(max_length=MAX_NOTE_LENGTH)
+
+    def chosen(self) -> ManualDiscount:
+        return ManualDiscount(self.type, self.value, self.purpose, self.note)
+
+
+class OnlineSaleIn(BaseModel):
+    channel_id: str
+    external_ref: str | None = Field(None, max_length=MAX_REF_LENGTH)
+    # Uang diterima dari platform sebelum komisi (kotor).
+    received: Decimal = Field(gt=0, le=MAX_MONEY)
 
 
 class OrderIn(BaseModel):
@@ -55,10 +76,19 @@ class OrderIn(BaseModel):
     promo_id: str | None = None
     # Written and sent to the stations now, paid later; the promo and the method are chosen when it is paid.
     open_bill: bool = False
+    manual_discount: ManualDiscountIn | None = None
+    # A platform sale: the money goes to the platform's account, so no payment method is sent.
+    online: OnlineSaleIn | None = None
 
     @model_validator(mode="after")
     def _method_unless_open(self) -> "OrderIn":
-        if not self.open_bill and not self.payment_method:
+        if self.online is not None and (self.open_bill or self.payment_method or self.promo_id or self.manual_discount):
+            raise ValueError("a platform sale takes no payment method, promo, discount, or open bill")
+        if self.online is not None and not self.client_id:
+            raise ValueError("a platform sale needs a client_id so a resend is not recorded twice")
+        if self.open_bill and self.manual_discount is not None:
+            raise ValueError("an open bill takes no typed discount")
+        if not self.open_bill and self.online is None and not self.payment_method:
             raise ValueError("payment_method is required for a bill that is paid now")
         if self.open_bill and (self.created_at is not None or self.session_id is not None):
             raise ValueError("an open bill is written live, never from the offline queue")

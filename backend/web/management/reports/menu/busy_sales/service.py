@@ -10,6 +10,7 @@ from web.management.reports.common import CENT, divide, last_days, percent
 from web.management.reports.menu.busy_focus import effective_unit
 from web.management.reports.menu.busy_sales import repository
 from web.management.reports.menu.busy_sales.domain import BusySales, BusySalesRow
+from web.management.reports.menu.busy_sales.schemas import SourceSalesOut, SourcesOut
 from web.management.reports.menu.constants import METRIC_SALES, METRIC_TRANSACTIONS, PATTERN_DEFAULT_DAYS, UNIT_MINUTE
 from web.management.reports.menu.highlights import highlight
 from web.management.reports.menu.time_slots import slot_key, slots
@@ -86,4 +87,23 @@ def busy_sales(
             highlight(METRIC_TRANSACTIONS, axis, [Decimal(value) for value in transactions], Decimal(total_transactions)),
         ],
         rows=rows,
+    )
+
+
+def online_sources(db: Session, start: date | None, end: date | None, outlet_id: str | None) -> SourcesOut:
+    start, end = last_days(start, end, PATTERN_DEFAULT_DAYS)
+    return SourcesOut(
+        start=start,
+        end=end,
+        rows=[
+            SourceSalesOut(
+                source=source,
+                sales=sales,
+                menu_value=decimal_of(menu_value),
+                received=decimal_of(received),
+                cost=decimal_of(cost),
+                gross_profit=decimal_of(received) - decimal_of(cost),
+            )
+            for source, sales, menu_value, received, cost in repository.source_sales(db, valid_orders_in(start, end, outlet_id))
+        ],
     )

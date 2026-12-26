@@ -9,7 +9,10 @@
 	import DataTable from '$lib/components/table/DataTable.svelte';
 	import { formatNumber, formatPercentPlain, formatRupiah } from '$lib/format/currency';
 	import { KIND_LABELS } from '../../promotions/labels';
-	import { promoUsageColumns } from '../columns';
+	import { api } from '$lib/api';
+	import RangeTableCard from '$lib/features/report/RangeTableCard.svelte';
+	import { channelDiscountReportText } from '$lib/text/channel-discount-report';
+	import { manualDiscountColumns, promoUsageColumns } from '../columns';
 	import type { PromoState } from '../promo.svelte';
 	import { promoReportText } from '$lib/text/promo-report';
 	import { format } from '$lib/text/format';
@@ -53,3 +56,14 @@
 		</DataTable>
 	{/if}
 </Card>
+
+<RangeTableCard
+	query={promo.query}
+	title={channelDiscountReportText.discountTitle}
+	description={promo.periodLabel}
+	empty={channelDiscountReportText.discountEmpty}
+	columns={manualDiscountColumns}
+	rowKey={(row) => row.purpose}
+	trailing="potongan"
+	fetchRows={async (params) => (await api.reports.manualDiscounts(params)).rows}
+/>

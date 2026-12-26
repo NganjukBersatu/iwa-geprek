@@ -57,6 +57,9 @@ import id.kongstudio.cafe.resources.session_cash_required
 import id.kongstudio.cafe.resources.form_invalid_check_above
 import org.jetbrains.compose.resources.stringResource
 
+/** Bagian penjualan online di lembar tutup sesi; [answered] salah selama kasir belum mencatat atau menyatakan tidak ada. */
+internal class OnlineCloseBlock(val answered: Boolean, val content: @Composable () -> Unit)
+
 /** Lembar tutup sesi: ditahan sampai antrean pesanan bersih dan rekap server terbaca, lalu satu angka uang di laci atau tiga bagian bila sesinya dibuka dengan uang belanja. */
 @Composable
 internal fun CloseSessionSheet(
@@ -72,6 +75,8 @@ internal fun CloseSessionSheet(
     onSubmit: (CountedCash, String, Map<String, Long>, Map<String, List<CountedNote>>) -> Unit,
     onDismiss: () -> Unit,
     autoGuide: Boolean = false,
+    /** Rekap penjualan online sesi ini; null bila tablet ini tidak mencatatnya. */
+    onlineBlock: OnlineCloseBlock? = null,
 ) {
     var confirming by remember { mutableStateOf(false) }
     var cash by remember { mutableStateOf<Long?>(null) }
@@ -104,8 +109,10 @@ internal fun CloseSessionSheet(
         onSubmit = { if (counted != null) confirming = true },
         onDismiss = onDismiss,
         submitting = submitting,
-        canSubmit = known && queueClear && counted != null,
-        invalidMessage = stringResource(if (known && queueClear) Res.string.session_cash_required else Res.string.form_invalid_check_above),
+        canSubmit = known && queueClear && counted != null && onlineBlock?.answered != false,
+        invalidMessage = stringResource(
+            if (known && queueClear && onlineBlock?.answered != false) Res.string.session_cash_required else Res.string.form_invalid_check_above,
+        ),
         error = failure?.let { failureText(it) },
     ) {
         if (!known) Notice(sessionNeedsNetworkText())
@@ -116,6 +123,7 @@ internal fun CloseSessionSheet(
         recap?.stationOpenOrders?.takeIf { it > 0 }?.let { count ->
             StatusBanner(text = stringResource(Res.string.station_open_orders_warning, count), tone = BannerTone.Warning)
         }
+        onlineBlock?.content?.invoke()
         // Hitung uang baru dibuka setelah antrean bersih, karena rekapnya belum memuat pesanan yang tertahan.
         if (queueClear && recap != null) ScreenGuideButton(guide)
         if (queueClear && recap != null) GuideSpot(guide, 0, guideSteps, stringResource(Res.string.guide_close_cash)) {

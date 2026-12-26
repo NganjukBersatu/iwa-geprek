@@ -3,6 +3,7 @@ package id.kongstudio.cafe.feature.access
 /** Satu-satunya tempat kunci izin di app; nilainya salinan beku dari registry backend app/core/permissions dan hanya menentukan tampilan. */
 enum class Permission(val key: String) {
     OrderCreate("order.buat"),
+    OrderDiscount("order.diskon"),
     OrderStatus("order.status"),
     OrderCancelDecide("order.void.setujui"),
     SessionOpen("shift.buka"),

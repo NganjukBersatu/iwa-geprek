@@ -39,3 +39,19 @@ class BusySalesOut(BaseModel):
     rows: list[BusySalesRowOut]
     # The same rows in the order the table asked for, while `rows` keeps the time axis the charts draw.
     table: list[BusySalesRowOut]
+
+
+class SourceSalesOut(BaseModel):
+    source: str
+    sales: int
+    menu_value: Decimal
+    # Uang diterima dari platform sebelum komisi.
+    received: Decimal
+    cost: Decimal
+    gross_profit: Decimal
+
+
+class SourcesOut(BaseModel):
+    start: date
+    end: date
+    rows: list[SourceSalesOut]

@@ -38,3 +38,28 @@ def line_quantities(db: Session, conditions: tuple, hour: int | None, with_minut
     ).all()
     width = len(columns)
     return [(moment_of(row, with_minute), row[width]) for row in rows]
+
+
+def source_sales(db: Session, conditions: tuple) -> list[tuple]:
+    """(source, sales, menu value, received, cost of the goods) of platform sales, in one query."""
+    cost = (
+        select(OrderItem.order_id, func.sum(func.coalesce(OrderItem.unit_cost, 0) * OrderItem.qty).label("cost"))
+        .join(Order, Order.id == OrderItem.order_id)
+        .where(*conditions, Order.sales_channel_id.is_not(None))
+        .group_by(OrderItem.order_id)
+        .subquery()
+    )
+    return db.execute(
+        select(
+            Order.sales_channel_label,
+            func.count(),
+            func.coalesce(func.sum(Order.channel_menu_value), 0),
+            func.coalesce(func.sum(Order.total), 0),
+            func.coalesce(func.sum(cost.c.cost), 0),
+        )
+        .select_from(Order)
+        .outerjoin(cost, cost.c.order_id == Order.id)
+        .where(*conditions, Order.sales_channel_id.is_not(None))
+        .group_by(Order.sales_channel_label)
+        .order_by(func.sum(Order.total).desc(), Order.sales_channel_label)
+    ).all()

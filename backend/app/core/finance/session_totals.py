@@ -10,7 +10,7 @@ from app.core.errors import DomainError
 from app.core.money import ZERO, decimal_of
 from app.models.cash_session import CashSession, CashSessionMethodActual, CashSessionStatus
 from app.models.expense import Expense, FundSource
-from app.models.order import CASH_METHOD, Order
+from app.models.order import CASH_METHOD, ONLINE_METHOD, Order
 
 
 @dataclass(frozen=True)
@@ -110,6 +110,8 @@ class MethodTotal:
     cash: bool
     amount: Decimal
     transactions: int
+    # Uang platform: tidak ikut cek non-tunai saat tutup sesi.
+    online: bool = False
 
 
 # Pesanan lama tanpa metode tercatat dianggap tunai, sama dengan Order.is_cash.
@@ -124,15 +126,15 @@ def method_totals(db: Session, session_id: str) -> list[MethodTotal]:
         .where(Order.cash_session_id == session_id, VALID_ORDER)
         .group_by(Order.payment_method_id, Order.payment_method_label, Order.payment_method)
     ).all()
-    amounts: dict[tuple[str | None, str, bool], Decimal] = {}
-    counts: dict[tuple[str | None, str, bool], int] = {}
+    amounts: dict[tuple[str | None, str, bool, bool], Decimal] = {}
+    counts: dict[tuple[str | None, str, bool, bool], int] = {}
     for method_id, label, code, amount, count in rows:
         cash = code is None or code == CASH_METHOD
         # Semua tunai disatukan; non tunai dibedakan per metode supaya tiap rekening tampil sendiri.
-        key = (None, label or CASH_LABEL, True) if cash else (method_id, label or code, False)
+        key = (None, label or CASH_LABEL, True, False) if cash else (method_id, label or code, False, code == ONLINE_METHOD)
         amounts[key] = amounts.get(key, ZERO) + decimal_of(amount)
         counts[key] = counts.get(key, 0) + int(count or 0)
-    totals = [MethodTotal(method_id=key[0], label=key[1], cash=key[2], amount=amounts[key], transactions=counts[key]) for key in amounts]
+    totals = [MethodTotal(method_id=key[0], label=key[1], cash=key[2], online=key[3], amount=amounts[key], transactions=counts[key]) for key in amounts]
     return sorted(totals, key=lambda total: (-total.amount, total.label))
 
 
@@ -155,7 +157,7 @@ def method_checks(db: Session, session_ids: list[str]) -> dict[str, list[MethodC
     recorded: dict[tuple[str, str], Decimal] = {}
     rows = db.execute(
         select(Order.cash_session_id, Order.payment_method_label, Order.payment_method, func.sum(Order.total))
-        .where(Order.cash_session_id.in_({row.cash_session_id for row in entered}), VALID_ORDER, Order.payment_method != CASH_METHOD)
+        .where(Order.cash_session_id.in_({row.cash_session_id for row in entered}), VALID_ORDER, Order.payment_method.not_in((CASH_METHOD, ONLINE_METHOD)))
         .group_by(Order.cash_session_id, Order.payment_method_label, Order.payment_method)
     ).all()
     for session_id, label, code, amount in rows:
@@ -174,7 +176,7 @@ def all_method_checks(db: Session, session_id: str) -> list[MethodCheck]:
     entered = {check.label for check in checks}
     unchecked: dict[str, Decimal] = {}
     for total in method_totals(db, session_id):
-        if not total.cash and total.label not in entered:
+        if not total.cash and not total.online and total.label not in entered:
             unchecked[total.label] = unchecked.get(total.label, ZERO) + total.amount
     return checks + [MethodCheck(label=label, recorded=amount, actual=None) for label, amount in unchecked.items()]
 
@@ -183,7 +185,7 @@ def set_method_actuals(db: Session, session_id: str, actuals: dict[str, Decimal]
     """Menyamakan isian non-tunai satu sesi; hanya yang benar berubah yang ditulis, supaya jejak perubahannya bersih."""
     saved = {row.label: row for row in db.scalars(select(CashSessionMethodActual).where(CashSessionMethodActual.cash_session_id == session_id))}
     # Yang sudah pernah diisi tetap boleh dikirim walau pesanannya kemudian dibatalkan.
-    used = {total.label for total in method_totals(db, session_id) if not total.cash} | set(saved)
+    used = {total.label for total in method_totals(db, session_id) if not total.cash and not total.online} | set(saved)
     if not set(actuals) <= used:
         raise DomainError(METHOD_NOT_IN_SESSION)
     for label, row in saved.items():
