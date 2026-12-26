@@ -10,6 +10,7 @@ class ProfitLossOut(ResponseModel):
     revenue: Decimal
     transaction_count: int
     cost_of_goods_sold: Decimal
+    product_cost: Decimal
     cost_complete: bool
     lines_without_cost: int
     orders_without_lines: int

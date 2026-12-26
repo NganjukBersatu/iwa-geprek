@@ -100,6 +100,19 @@ def indirect_usage(db: Session, start: date, end: date, outlet_id: str | None) -
     return _card_cost(db, start, end, outlet_id, manual_use_clause())
 
 
+def indirect_usage_by_outlet(db: Session, start: date, end: date) -> dict[str, Decimal]:
+    """The same figure as indirect_usage, split per branch in one query."""
+    return {
+        outlet_id: decimal_of(cost)
+        for outlet_id, cost in db.execute(
+            select(IngredientCard.outlet_id, func.sum(-IngredientCard.qty * _CARD_PRICE))
+            .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
+            .where(*ingredient_cards_in(start, end, None), manual_use_clause())
+            .group_by(IngredientCard.outlet_id)
+        ).all()
+    }
+
+
 def recount_difference(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
     """Net of stock changed by hand: a shortfall costs, a surplus gives back, like a stock take."""
     return _card_cost(db, start, end, outlet_id, _recount_clause())

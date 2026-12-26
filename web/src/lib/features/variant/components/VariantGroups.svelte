@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { termText } from '$lib/text/terms';
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
@@ -38,6 +39,6 @@
 		</Card>
 	{/each}
 	<p class="text-xs text-slate-500">
-		{variantReportText.variantsNote}
+		{variantReportText.variantsNote} {termText.productCostOnly}
 	</p>
 {/if}

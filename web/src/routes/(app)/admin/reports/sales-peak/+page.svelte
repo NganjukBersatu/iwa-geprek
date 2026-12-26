@@ -7,6 +7,7 @@
 	import RangeTableCard from '$lib/features/report/RangeTableCard.svelte';
 	import { onlineSourceColumns } from '$lib/features/sales-peak/online-columns';
 	import { channelDiscountReportText } from '$lib/text/channel-discount-report';
+	import { termText } from '$lib/text/terms';
 	import SalesBreakdown from '$lib/features/sales-breakdown/components/SalesBreakdown.svelte';
 	import PeakCharts from '$lib/features/sales-peak/components/PeakCharts.svelte';
 	import PeakInsights from '$lib/features/sales-peak/components/PeakInsights.svelte';
@@ -33,7 +34,7 @@
 			<RangeTableCard
 				query={{ branch: peak.query.branch, range: peak.query.range }}
 				title={channelDiscountReportText.sourceTitle}
-				description={peak.periodLabel}
+				description="{peak.periodLabel} · {termText.productCostOnly}"
 				empty={channelDiscountReportText.sourceEmpty}
 				columns={onlineSourceColumns}
 				rowKey={(row) => row.source}

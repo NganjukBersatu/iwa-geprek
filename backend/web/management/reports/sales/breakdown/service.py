@@ -7,10 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.core.orders import order_types
 from app.models.outlet import Outlet
-from web.management.reports.common import divide, last_days, percent
+from web.management.reports.common import CENT, divide, last_days, percent
 from web.management.reports.menu.constants import PATTERN_DEFAULT_DAYS
 from web.management.reports.sales.breakdown import repository
 from web.management.reports.sales.breakdown.domain import BreakdownRow, SalesBreakdown
+from web.management.reports.sales.profit_loss import repository as profit_loss
 
 UNKNOWN_KEY = "unknown"
 TYPE_LABELS = {**order_types.LABELS, UNKNOWN_KEY: order_types.UNKNOWN_LABEL}
@@ -58,5 +59,10 @@ def sales_breakdown(db: Session, start: date | None, end: date | None, outlet_id
 
     grouped = repository.sales_by_outlet(db, start, end)
     names = dict(db.execute(select(Outlet.id, Outlet.name).where(Outlet.id.in_(grouped))).all()) if grouped else {}
-    by_outlet = _rows(grouped, names, repository.line_profit_by_outlet(db, start, end))
+    usage = profit_loss.indirect_usage_by_outlet(db, start, end)
+    profit = {
+        key: None if value is None else value - usage.get(key, Decimal("0")).quantize(CENT)
+        for key, value in repository.line_profit_by_outlet(db, start, end).items()
+    }
+    by_outlet = _rows(grouped, names, profit)
     return SalesBreakdown(start=start, end=end, order_types=by_type, outlets=by_outlet)

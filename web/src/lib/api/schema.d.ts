@@ -13890,6 +13890,8 @@ export interface components {
             transaction_count: number;
             /** Cost Of Goods Sold */
             cost_of_goods_sold: string;
+            /** Product Cost */
+            product_cost: string;
             /** Cost Complete */
             cost_complete: boolean;
             /** Lines Without Cost */

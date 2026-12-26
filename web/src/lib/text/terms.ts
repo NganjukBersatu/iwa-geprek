@@ -32,6 +32,7 @@ export const termText = {
 	cashier: 'Kasir',
 	incomeMinusExpense: 'Pemasukan − Pengeluaran',
 	grossProfit: 'Laba Kotor',
+	productCostOnly: 'Modal di sini hanya bahan produk; bahan tidak langsung dihitung di HPP Laba Rugi.',
 	income: 'Pemasukan',
 	running: 'Berjalan',
 	period: 'Periode',

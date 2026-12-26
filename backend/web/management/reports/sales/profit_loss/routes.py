@@ -28,7 +28,7 @@ def profit_loss(
     db: Session = Depends(get_db),
     user: User = Depends(require_gate(gates.PROFIT_LOSS)),
 ):
-    """Revenue less cost of goods sold, other ingredient costs, and operating expenses."""
+    """Revenue less cost of goods sold (product and indirect ingredients), other ingredient costs, and operating expenses."""
     try:
         return cache.read(
             "web.reports.profit-loss",

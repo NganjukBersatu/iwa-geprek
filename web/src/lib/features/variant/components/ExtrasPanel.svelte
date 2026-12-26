@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { termText } from '$lib/text/terms';
 	import Card from '$lib/components/card/Card.svelte';
 	import CardHeader from '$lib/components/card/CardHeader.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
@@ -44,7 +45,7 @@
 			</DataTable>
 		</Card>
 		<p class="text-xs text-slate-500">
-			{variantReportText.extrasNote}
+			{variantReportText.extrasNote} {termText.productCostOnly}
 		</p>
 	{/if}
 {/if}

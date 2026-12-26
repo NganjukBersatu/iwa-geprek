@@ -13,16 +13,18 @@ def profit_loss(db: Session, start: date | None, end: date | None, outlet_id: st
     start, end = from_today(start, end)
 
     revenue, transaction_count = repository.revenue_and_count(db, start, end, outlet_id)
-    cost, lines, costed = repository.cost_of_goods(db, start, end, outlet_id)
+    product_cost, lines, costed = repository.cost_of_goods(db, start, end, outlet_id)
     empty_orders, empty_revenue = repository.orders_without_lines(db, start, end, outlet_id)
+    usage = repository.indirect_usage(db, start, end, outlet_id).quantize(CENT)
+    # HPP periode memuat bahan tidak langsung, jadi tidak boleh ikut lagi di biaya bahan lain.
+    cost = product_cost.quantize(CENT) + usage
     gross_profit = revenue - cost
 
     waste = repository.waste(db, start, end, outlet_id).quantize(CENT)
     rnd = repository.rnd(db, start, end, outlet_id).quantize(CENT)
     recounted = repository.recount_difference(db, start, end, outlet_id).quantize(CENT)
     difference = repository.count_difference(db, start, end, outlet_id).quantize(CENT)
-    usage = repository.indirect_usage(db, start, end, outlet_id).quantize(CENT)
-    other_ingredient_costs = usage + waste + rnd + difference + recounted
+    other_ingredient_costs = waste + rnd + difference + recounted
 
     operating, purchases = repository.split_expenses(db, start, end, outlet_id)
     net_profit = gross_profit - other_ingredient_costs - operating
@@ -32,7 +34,8 @@ def profit_loss(db: Session, start: date | None, end: date | None, outlet_id: st
         end=end,
         revenue=revenue,
         transaction_count=transaction_count,
-        cost_of_goods_sold=cost.quantize(CENT),
+        cost_of_goods_sold=cost,
+        product_cost=product_cost.quantize(CENT),
         cost_complete=costed == lines and empty_orders == 0,
         lines_without_cost=lines - costed,
         orders_without_lines=empty_orders,

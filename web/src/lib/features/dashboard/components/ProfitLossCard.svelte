@@ -41,7 +41,7 @@
 
 		<div class="grid grid-cols-1 gap-3 tablet:grid-cols-2 laptop:grid-cols-4">
 			<MetricTile tone="brand" label={termText.revenue} value={formatRupiah(report.revenue)} note="{report.transaction_count} transaksi" />
-			<MetricTile label={dashboardCardText.costOfGoodsSold} value={formatRupiah(report.cost_of_goods_sold)} note={dashboardCardText.soldCostNote} />
+			<MetricTile label={dashboardCardText.costOfGoodsSold} value={formatRupiah(report.cost_of_goods_sold)} note={format(dashboardCardText.soldCostNote, { product: formatRupiah(report.product_cost), indirect: formatRupiah(report.indirect_usage) })} />
 			<MetricTile
 				tone={loss ? 'danger' : 'success'}
 				label={dashboardCardText.grossProfit}
@@ -83,9 +83,9 @@
 				<FigureList
 					figures={[
 						{ label: dashboardCardText.revenueValid, value: formatRupiah(report.revenue) },
-						{ label: dashboardCardText.minusCostOfGoods, value: formatRupiah(report.cost_of_goods_sold) },
-						{ label: dashboardCardText.grossProfitLine, value: formatRupiah(report.gross_profit), emphasis: loss ? 'bad' : 'good' },
+						{ label: dashboardCardText.minusCostOfGoods, value: formatRupiah(report.product_cost) },
 						{ label: dashboardCardText.minusIndirectUsage, value: formatRupiah(report.indirect_usage) },
+						{ label: dashboardCardText.grossProfitLine, value: formatRupiah(report.gross_profit), emphasis: loss ? 'bad' : 'good' },
 						{ label: dashboardCardText.minusWaste, value: formatRupiah(report.waste) },
 						{ label: dashboardCardText.minusTrial, value: formatRupiah(report.rnd) },
 						{ label: dashboardCardText.minusCountDifference, value: formatRupiah(report.count_difference), note: dashboardCardText.countDifferenceNote },

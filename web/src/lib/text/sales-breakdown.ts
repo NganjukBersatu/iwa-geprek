@@ -7,7 +7,7 @@ export const salesBreakdownText = {
 	perOrderType: 'Per jenis pesanan',
 	perOrderTypeCaption: '{period} · pesanan yang tidak dibatalkan',
 	perBranch: 'Per cabang',
-	perBranchCaption: '{period} · laba kotor dari omzet setelah potongan dikurangi harga pokok, kosong bila ada item tanpa harga pokok',
+	perBranchCaption: '{period} · laba kotor dari omzet setelah potongan dikurangi HPP (bahan produk dan tidak langsung), kosong bila ada item tanpa harga pokok',
 	noSales: 'Belum ada penjualan di periode ini.',
 	loading: 'Memuat rincian penjualan',
 	loadFailedTitle: 'Rincian penjualan belum tampil',

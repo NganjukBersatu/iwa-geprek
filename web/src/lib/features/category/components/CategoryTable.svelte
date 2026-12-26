@@ -10,6 +10,7 @@
 	import { categoryColumns } from '../columns';
 	import { categoryReportText } from '$lib/text/category-report';
 	import { format } from '$lib/text/format';
+	import { termText } from '$lib/text/terms';
 	import CategoryMenus from './CategoryMenus.svelte';
 	import ChangeBadge from './ChangeBadge.svelte';
 	import ProfitCell from './ProfitCell.svelte';
@@ -48,3 +49,4 @@
 		</DataTable>
 	{/if}
 </Card>
+<p class="text-xs text-slate-500">{termText.productCostOnly}</p>

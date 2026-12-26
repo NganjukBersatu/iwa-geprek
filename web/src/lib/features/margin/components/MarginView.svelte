@@ -77,6 +77,6 @@
 	</Card>
 
 	<p class="text-xs text-slate-500">
-		{marginText.footnote}
+		{marginText.footnote} {termText.productCostOnly}
 	</p>
 {/if}
