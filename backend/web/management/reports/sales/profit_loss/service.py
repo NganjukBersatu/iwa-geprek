@@ -43,6 +43,7 @@ def profit_loss(db: Session, start: date | None, end: date | None, outlet_id: st
         gross_profit=gross_profit,
         gross_margin_percent=optional_percent(gross_profit, revenue),
         indirect_usage=usage,
+        usage_without_price=repository.usage_without_price(db, start, end, outlet_id),
         waste=waste,
         rnd=rnd,
         count_difference=difference,

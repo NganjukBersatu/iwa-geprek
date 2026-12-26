@@ -82,16 +82,33 @@ def ingredient_losses(db: Session, start: date, end: date, outlet_id: str | None
     )
 
 
+# Harga beku nol berarti belum berharga, sehingga catatannya ikut dinilai begitu harga bahan diisi.
+_USAGE_PRICE = func.coalesce(func.nullif(IngredientCard.unit_price, 0), Ingredient.unit_price, 0)
+
+
 def indirect_usage(db: Session, start: date, end: date, outlet_id: str | None) -> Decimal:
     """Hand-written use of indirect ingredients at the price frozen on the card; older cards without one take today's price."""
-    price = func.coalesce(IngredientCard.unit_price, Ingredient.unit_price, 0)
     return decimal_of(
         db.scalar(
-            select(func.coalesce(func.sum(-IngredientCard.qty * price), 0))
+            select(func.coalesce(func.sum(-IngredientCard.qty * _USAGE_PRICE), 0))
             .select_from(IngredientCard)
             .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
             .where(*ingredient_cards_in(start, end, outlet_id), manual_use_clause())
         )
+    )
+
+
+def usage_without_price(db: Session, start: date, end: date, outlet_id: str | None) -> list[str]:
+    """Indirect ingredients whose recorded use adds nothing to the cost because no price is known."""
+    return list(
+        db.scalars(
+            select(IngredientCard.ingredient_name)
+            .outerjoin(Ingredient, Ingredient.id == IngredientCard.ingredient_id)
+            .where(*ingredient_cards_in(start, end, outlet_id), manual_use_clause(), IngredientCard.qty < 0, _USAGE_PRICE == 0)
+            .group_by(IngredientCard.ingredient_name)
+            .order_by(IngredientCard.ingredient_name)
+            .limit(ITEMS_WITHOUT_COST_LIMIT)
+        ).all()
     )
 
 

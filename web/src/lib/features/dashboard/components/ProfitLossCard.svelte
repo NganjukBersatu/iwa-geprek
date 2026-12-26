@@ -20,6 +20,10 @@
 	const report = $derived(dashboard.profitLoss);
 	const inventory = $derived(dashboard.inventory);
 
+	function examples(names: string[]): string {
+		return `${names.slice(0, 6).join(', ')}${names.length > 6 ? ', …' : ''}`;
+	}
+
 	function percent(value: string | null): string {
 		return value === null ? '—' : `${formatNumber(value, 1)}%`;
 	}
@@ -29,7 +33,7 @@
 	{@const loss = Number(report.gross_profit) < 0}
 	{@const netLoss = Number(report.net_profit) < 0}
 	<Card>
-		<CardHeader class="mb-4" title={dashboardCardText.grossMargin} description={format(dashboardCardText.grossFormula, { period: dashboard.periodLabel })}>
+		<CardHeader class="mb-4" title={dashboardCardText.profitAndLoss} description={format(dashboardCardText.profitAndLossFormula, { period: dashboard.periodLabel })}>
 			{#snippet actions()}
 				<Button label={detail ? dashboardCardText.closeDetails : dashboardCardText.details} onclick={() => (detail = !detail)} />
 			{/snippet}
@@ -63,9 +67,14 @@
 		{#if report.lines_without_cost > 0}
 			<p class="mt-3 rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
 				<i class="ti ti-alert-triangle" aria-hidden="true"></i>
-				<RichText template={dashboardCardText.costIncompleteNote} values={{ count: report.lines_without_cost, examples: report.items_without_cost.length
-					? `: ${report.items_without_cost.slice(0, 6).join(', ')}${report.items_without_cost.length > 6 ? ', …' : ''}`
-					: '', effect: dashboardCardText.higherThanActual }} />
+				<RichText template={dashboardCardText.costIncompleteNote} values={{ count: report.lines_without_cost, examples: report.items_without_cost.length ? `: ${examples(report.items_without_cost)}` : '', effect: dashboardCardText.higherThanActual }} />
+			</p>
+		{/if}
+
+		{#if report.usage_without_price.length > 0}
+			<p class="mt-3 rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
+				<i class="ti ti-alert-triangle" aria-hidden="true"></i>
+				<RichText template={dashboardCardText.usageWithoutPriceNote} values={{ names: examples(report.usage_without_price), effect: dashboardCardText.higherThanActual, page: PAGES.indirectIngredients.label }} />
 			</p>
 		{/if}
 

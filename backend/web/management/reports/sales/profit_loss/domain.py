@@ -19,6 +19,7 @@ class ProfitLoss:
     gross_profit: Decimal
     gross_margin_percent: Decimal | None
     indirect_usage: Decimal
+    usage_without_price: list[str]
     waste: Decimal
     rnd: Decimal
     count_difference: Decimal

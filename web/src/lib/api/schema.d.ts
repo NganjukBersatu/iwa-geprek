@@ -13710,6 +13710,8 @@ export interface components {
             /** Waste */
             /** Indirect Usage */
             indirect_usage: string;
+            /** Usage Without Price */
+            usage_without_price: string[];
             waste: string;
             /** Rnd */
             rnd: string;
