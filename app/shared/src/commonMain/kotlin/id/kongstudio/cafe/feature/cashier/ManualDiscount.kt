@@ -12,8 +12,16 @@ internal enum class DiscountPurpose(val code: String, val label: String) {
 internal data class ManualDiscount(val percent: Boolean, val value: Long, val purpose: DiscountPurpose, val note: String) {
     val name: String get() = "Diskon manual (${purpose.label})"
 
-    /** Pembulatan sama dengan server: setengah ke atas untuk persen, rupiah dibatasi subtotal. */
-    fun amountOf(subtotal: Long): Long = if (percent) (subtotal * value + 50) / 100 else minOf(value, subtotal)
+    /** Pembulatan sama dengan server: setengah ke genap untuk persen, rupiah dibatasi subtotal. */
+    fun amountOf(subtotal: Long): Long = if (percent) percentOf(subtotal) else minOf(value, subtotal)
+
+    private fun percentOf(subtotal: Long): Long {
+        val scaled = subtotal * value
+        val whole = scaled / 100
+        val rest = scaled % 100
+        val roundUp = rest > 50 || (rest == 50L && whole % 2 != 0L)
+        return if (roundUp) whole + 1 else whole
+    }
 }
 
 /** Potongan pesanan ini: diskon manual mengalahkan promo, karena satu pesanan hanya satu potongan. */
