@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
-private const val OnlineSalesPath = "/operational/online-sales"
+private const val OnlineSalesPath = "/v2/operational/online-sales"
 private const val OnlineSalesCacheKey = "online-sales"
 private val OnlineJson = Json { ignoreUnknownKeys = true }
 
