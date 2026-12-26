@@ -53,19 +53,14 @@
     <string name="offline_hint">Saat jaringan putus, pesanan kasir disimpan di perangkat dan dikirim otomatis begitu tersambung. Pesanan tidak dihapus sebelum diterima server.</string>
     <string name="offline_send_now">Kirim sekarang</string>
 
-    <string name="printer_hint">Pasang printer sekali; perangkat menyambung ulang sendiri bila terputus.</string>
-    <string name="printer_keep_alive">Jaga sambungan printer</string>
-    <string name="printer_keep_alive_hint">Printer tetap tersambung walaupun aplikasi ditutup. Selama menyala, ada notifikasi tetap di HP.</string>
-    <string name="printer_keep_alive_channel">Sambungan printer</string>
-    <string name="printer_keep_alive_notice_title">Printer tetap tersambung</string>
-    <string name="printer_keep_alive_notice_text">Ketuk untuk membuka aplikasi. Matikan di layar Printer.</string>
+    <string name="printer_hint">Pasang printer sekali. Perangkat menyambung saat mencetak lalu melepasnya, sehingga aplikasi lain bisa memakai printer yang sama.</string>
     <string name="printer_role_receipt">Struk pembayaran</string>
     <string name="printer_role_bar">Bar (struk pesanan)</string>
     <string name="printer_role_kitchen">Dapur (struk pesanan)</string>
     <string name="printer_role_station">Stasiun (struk pesanan)</string>
     <string name="printer_not_paired">Belum dipasang</string>
-    <string name="printer_ready">Tersambung</string>
-    <string name="printer_offline">Tidak tersambung</string>
+    <string name="printer_ready">Terpasang</string>
+    <string name="printer_offline">Tidak menjawab</string>
     <string name="printer_connecting">Menyambung</string>
     <string name="printer_pair">Pasang printer</string>
     <string name="printer_searching">Mencari printer</string>
@@ -80,7 +75,7 @@
     <string name="printer_notice_nothing_found">Tidak ada printer ditemukan. Pastikan printer menyala dan dekat perangkat.</string>
     <string name="printer_notice_no_permission">Izin Bluetooth belum diberikan.</string>
     <string name="printer_notice_bluetooth_off">Bluetooth perangkat belum menyala.</string>
-    <string name="printer_notice_unreachable">Printer tidak terjangkau. Pastikan menyala dan dekat perangkat.</string>
+    <string name="printer_notice_unreachable">Printer tidak terjangkau. Pastikan menyala, dekat perangkat, dan tidak sedang dipakai aplikasi lain, lalu coba lagi.</string>
     <string name="printer_notice_interrupted">Sambungan putus saat mencetak. Periksa kertas, lalu cetak ulang.</string>
     <string name="printer_notice_not_a_printer">Perangkat ini tidak menerima data cetak. Pilih printer lain.</string>
 

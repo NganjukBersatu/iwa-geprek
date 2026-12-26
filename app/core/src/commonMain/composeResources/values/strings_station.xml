@@ -82,13 +82,13 @@
     <string name="station_kasir_payment">Metode bayar</string>
     <string name="station_kasir_note">Catatan pesanan</string>
     <string name="station_kasir_discount">Diskon</string>
-    <string name="station_slip_failed">%1$d struk pesanan belum tercetak. Periksa Printer Stasiun, lalu cetak ulang.</string>
+    <string name="station_slip_failed">%1$d struk pesanan belum tercetak. Pastikan Printer Stasiun menyala dan tidak sedang dipakai aplikasi lain, periksa kertas, lalu cetak ulang.</string>
     <string name="station_slip_unpaired">Printer %1$s belum dipasang di perangkat ini. %2$d struk pesanan belum tercetak. Pasang di menu Printer, lalu cetak ulang.</string>
     <string name="station_slip_reprint">Cetak ulang</string>
     <string name="station_kasir_reprint">Cetak ulang struk pembayaran</string>
     <string name="station_kasir_reprint_done">%1$s sudah dicetak ulang.</string>
     <string name="station_kasir_reprint_no_printer">Printer %1$s belum dipasang. Pasang di menu Printer.</string>
-    <string name="station_kasir_reprint_failed">Printer %1$s gagal mencetak. Periksa printernya, lalu coba lagi.</string>
+    <string name="station_kasir_reprint_failed">Printer %1$s gagal mencetak. Pastikan menyala dan tidak sedang dipakai aplikasi lain, periksa kertas, lalu coba lagi.</string>
     <string name="station_kasir_cancel_hint">Pembatalan diputuskan admin di web.</string>
     <string name="station_notice_approved">Pengajuan pembatalan #%1$s disetujui oleh %2$s.</string>
     <string name="station_notice_rejected">Pengajuan pembatalan #%1$s ditolak oleh %2$s.</string>

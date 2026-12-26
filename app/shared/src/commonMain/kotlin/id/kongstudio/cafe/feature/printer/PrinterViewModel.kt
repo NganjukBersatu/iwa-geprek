@@ -43,8 +43,8 @@ internal data class PrinterUiState(
 private const val LogoWriteMillis = 1_500L
 
 /**
- * Layar Printer: memasang printer per slot dari rencana cetak, lalu satu kertas uji yang sekaligus menyimpan logo struk,
- * dan menyalakan Jaga sambungan begitu ada printer terpasang. [testPage] menyusun kertas uji dari nama slot, kertas, dan logo.
+ * Layar Printer: memasang printer per slot dari rencana cetak, lalu satu kertas uji yang sekaligus menyimpan logo struk.
+ * [testPage] menyusun kertas uji dari nama slot, kertas, dan logo.
  */
 internal class PrinterViewModel(
     private val printers: ThermalPrinters,
@@ -55,13 +55,12 @@ internal class PrinterViewModel(
 ) : ViewModel() {
     val paired: StateFlow<Map<PrinterSlot, PairedPrinter>> = printers.paired
     val links: StateFlow<Map<PrinterSlot, PrinterLink>> = printers.links
-    val keepAlive: StateFlow<Boolean> = printers.keepAlive
 
     private val _state = MutableStateFlow(PrinterUiState())
     val state: StateFlow<PrinterUiState> = _state.asStateFlow()
 
     init {
-        // Layar dibuka: sambungkan ulang semua printer tersimpan agar statusnya jujur dan siap cetak.
+        // Layar dibuka: semua printer tersimpan diperiksa sekali agar statusnya jujur.
         viewModelScope.launch {
             // Satu printer yang dipakai beberapa slot cukup disambung sekali; menyambung per slot membuat tiap slot menunggu batas waktu printer yang sama.
             printers.paired.value.entries.distinctBy { it.value.address.uppercase() }.forEach { printers.reconnect(it.key) }
@@ -91,7 +90,7 @@ internal class PrinterViewModel(
 
     fun dismissPicker() = _state.update { it.copy(picking = null, found = emptyList()) }
 
-    /** Memasang printer pilihan, menyalakan Jaga sambungan bila belum, lalu langsung mencetak satu kertas uji. */
+    /** Memasang printer pilihan, lalu langsung mencetak satu kertas uji. */
     fun pair(device: DiscoveredPrinter, slotName: String) {
         val slot = _state.value.picking ?: return
         _state.update { it.copy(picking = null, found = emptyList(), busy = slot) }
@@ -101,7 +100,6 @@ internal class PrinterViewModel(
                 finish(slot, PrinterNotice.Failed(outcome))
                 return@launch
             }
-            if (!printers.keepAlive.value) printers.setKeepAlive(true)
             runCheck(slot, slotName)
         }
     }
@@ -165,10 +163,6 @@ internal class PrinterViewModel(
     }
 
     fun setPaper(slot: PrinterSlot, paper: PaperSize) = printers.setPaper(slot, paper)
-
-    fun setKeepAlive(enabled: Boolean) {
-        viewModelScope.launch { printers.setKeepAlive(enabled) }
-    }
 
     private fun finish(slot: PrinterSlot, value: PrinterNotice) =
         _state.update { it.copy(busy = null, notices = it.notices + (slot to value)) }

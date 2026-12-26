@@ -891,7 +891,7 @@
     <string name="update_no_link">Hubungi admin untuk mendapatkan versi terbaru.</string>
     <string name="cashier_customer_linked">Pelanggan terhubung</string>
     <string name="cashier_customer_visits">%1$d×</string>
-    <string name="cashier_printer_station_offline">Printer %1$s terputus. %2$s belum tentu tercetak. Pastikan printer menyala dan dekat perangkat.</string>
+    <string name="cashier_printer_station_offline">Printer %1$s gagal dihubungi terakhir kali. %2$s belum tentu tercetak. Pastikan printer menyala, dekat perangkat, dan tidak sedang dipakai aplikasi lain.</string>
     <string name="cashier_printer_station_unpaired">Printer %1$s belum dipasang di perangkat ini. %2$s tidak tercetak. Sampaikan pesanan ini ke %1$s secara langsung.</string>
     <string name="device_setup_or_type">Atau ketik kode perangkat</string>
     <string name="device_setup_scan">Pindai QR</string>

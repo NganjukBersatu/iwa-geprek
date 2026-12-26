@@ -6,7 +6,6 @@ import kotlinx.serialization.json.Json
 
 private const val PrefsName = "thermal_printers"
 private const val StoreKey = "printers"
-private const val KeepAliveKey = "keep_alive"
 // Versi 3 menambah logoOff; printer dari versi lama tanpa logo tersimpan di memorinya dianggap tanpa logo.
 private const val StoreVersion = 3
 private const val LogoOffSince = 3
@@ -46,12 +45,6 @@ internal class PrinterStore(context: Context) {
         val migrated = printers.mapValues { (_, printer) -> printer.copy(logoOff = printer.logoVersion != ReceiptLogo.Version) }
         save(migrated)
         return migrated
-    }
-
-    fun loadKeepAlive(): Boolean = prefs.getBoolean(KeepAliveKey, false)
-
-    fun saveKeepAlive(enabled: Boolean) {
-        prefs.edit().putBoolean(KeepAliveKey, enabled).apply()
     }
 
     fun save(printers: Map<PrinterSlot, StoredPrinter>) {

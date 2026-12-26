@@ -240,12 +240,13 @@ private fun OpenBillPage(
             tickets = TicketPrint(printing = false, printed = false, failures = emptyList(), available = false),
             onPrintTickets = {},
             onReprint = {
-                scope.launch {
+                val paid = settled
+                if (paid != null && !printing) {
                     printing = true
-                    val paid = settled ?: return@launch
-                    val report = cashier.reprint(paid.toPrintable(cashier::categoryOfMenu), PrinterSlot.Receipt)
-                    printReport = report
-                    printing = false
+                    scope.launch {
+                        printReport = cashier.reprint(paid.toPrintable(cashier::categoryOfMenu), PrinterSlot.Receipt)
+                        printing = false
+                    }
                 }
             },
             onConfirm = { code, cash ->

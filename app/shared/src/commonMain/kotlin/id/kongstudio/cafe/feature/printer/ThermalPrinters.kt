@@ -51,6 +51,7 @@ class PairedPrinter(val name: String, val address: String, val paper: PaperSize,
 
 class DiscoveredPrinter(val name: String, val address: String)
 
+/** [Ready] berarti terpasang tanpa kegagalan terakhir, bukan sambungan yang sedang dipegang; [Offline] berarti upaya terakhir gagal. */
 enum class PrinterLink { NotPaired, Offline, Connecting, Ready }
 
 sealed interface ScanOutcome {
@@ -82,16 +83,10 @@ sealed interface PrintOutcome {
     data object Interrupted : PrintOutcome
 }
 
-/** Printer termal Bluetooth yang pemasangannya disimpan per slot, dijaga tetap tersambung, dan disambung ulang sendiri bila putus. */
+/** Printer termal Bluetooth yang pemasangannya disimpan per slot, disambung hanya saat dipakai lalu dilepas. */
 interface ThermalPrinters {
     val paired: StateFlow<Map<PrinterSlot, PairedPrinter>>
     val links: StateFlow<Map<PrinterSlot, PrinterLink>>
-
-    /** Sambungan dijaga lewat layanan latar dengan notifikasi tetap, juga saat aplikasi ditutup; pilihan disimpan di tablet. */
-    val keepAlive: StateFlow<Boolean>
-
-    /** Menyalakan atau mematikan [keepAlive]; meminta izin notifikasi bila perlu, layanannya tetap jalan bila ditolak. */
-    suspend fun setKeepAlive(enabled: Boolean)
 
     /** Mencari printer di sekitar beberapa detik; meminta izin Bluetooth bila belum ada. */
     suspend fun scan(): ScanOutcome
@@ -112,9 +107,9 @@ interface ThermalPrinters {
     /** Struk printer [slot] dicetak tanpa logo; data jauh lebih ringan untuk printer yang lambat. */
     fun setLogoOff(slot: PrinterSlot, off: Boolean)
 
-    /** Menyambungkan ulang printer yang sudah dipasang tanpa mencetak, misalnya saat layar printer dibuka. */
+    /** Memeriksa printer yang sudah dipasang bisa disambung tanpa mencetak, misalnya saat layar printer dibuka. */
     suspend fun reconnect(slot: PrinterSlot): PrintOutcome
 
-    /** Mengirim byte ESC/POS ke printer [slot]; menyambung ulang sendiri bila terputus. */
+    /** Menyambung, mengirim byte ESC/POS ke printer [slot], lalu melepasnya bila tidak ada cetakan susulan. */
     suspend fun print(slot: PrinterSlot, data: ByteArray): PrintOutcome
 }

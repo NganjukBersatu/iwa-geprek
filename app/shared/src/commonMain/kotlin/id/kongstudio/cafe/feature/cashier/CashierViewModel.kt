@@ -567,8 +567,11 @@ internal class CashierViewModel(
     /** Mencetak ulang hanya ke printer yang tadi gagal, supaya struk yang sudah keluar tidak tercetak dua kali. */
     fun reprint() {
         val state = _state.value
+        if (state.printing) return
         val order = state.printable ?: return
         val failed = state.printReport?.failed?.takeIf { it.isNotEmpty() } ?: return
+        // Ditandai sebelum antre supaya ketukan kedua tidak mencetak struk dua kali.
+        _state.update { it.copy(printing = true) }
         print(order, only = failed)
     }
 
