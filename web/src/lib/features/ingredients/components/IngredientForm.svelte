@@ -222,7 +222,7 @@
 				<CheckRow label={ingredientText.fixesLastChange} hint={ingredientText.fixesLastChangeHint} checked={fixesLastChange} onchange={() => { fixesLastChange = !fixesLastChange; recordFix = false; }} />
 				<CheckRow label={ingredientText.recordFix} hint={ingredientText.recordFixHint} checked={recordFix} onchange={() => { recordFix = !recordFix; fixesLastChange = false; }} />
 				{#if errors.get('fixes_last_change')}
-					<p class="text-xs text-danger-600" role="alert">{errors.get('fixes_last_change')}</p>
+					<p class="text-xs text-danger-700" role="alert">{errors.get('fixes_last_change')}</p>
 				{/if}
 			{/if}
 		{/if}

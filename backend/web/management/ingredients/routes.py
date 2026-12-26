@@ -2,14 +2,14 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 from pydantic import TypeAdapter
 from sqlalchemy.orm import Session
 
 from app.core import bulk, cache, uploads
 from app.core.auth import readable_outlet_id, require_permission, writable_outlet_id
 from app.core.database import get_db
-from app.core.errors import DomainError
+from app.core.errors import DomainError, refusal
 from app.core.sorting import Sort
 from app.core.http import public_base_url
 from app.models.user import User
@@ -46,7 +46,7 @@ def _domain_errors() -> Iterator[None]:
     try:
         yield
     except DomainError as error:
-        raise HTTPException(status_code=error.status, detail=error.message) from error
+        raise refusal(error) from error
 
 
 def _one(db: Session, row) -> IngredientOut:
