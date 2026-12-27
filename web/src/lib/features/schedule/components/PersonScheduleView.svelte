@@ -47,7 +47,7 @@
 	<ShiftCodeBadge code={schedule.codeOf(item.shift_code_id)} showTime />
 	{#if item.role_name}<span class="text-xs text-slate-500">{item.role_name}</span>{/if}
 	<OvertimeMark items={schedule.overtimeOn(userId, item.date)} />
-	<AttendanceMark record={schedule.attendanceOf(item)} leave={schedule.leaveOn(item.date)} missed={schedule.missed(item)} />
+	<AttendanceMark record={schedule.attendanceFor(item)} leave={schedule.leaveOn(item.date)} missed={schedule.missed(item)} />
 {/snippet}
 
 {#snippet row(date: string)}

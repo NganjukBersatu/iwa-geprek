@@ -10,11 +10,13 @@
 	import SelectField from '$lib/components/form/SelectField.svelte';
 	import TextField from '$lib/components/form/TextField.svelte';
 	import { dateRuns, formatDate, formatRange } from '$lib/date/range';
-	import { formatClockRange, formatTime } from '$lib/format/datetime';
+	import { formatClockRange, formatDuration, formatTime } from '$lib/format/datetime';
 	import { assignmentPath } from '$lib/nav/pages';
 	import { actionText } from '$lib/text/actions';
 	import { format } from '$lib/text/format';
 	import { scheduleText } from '$lib/text/schedule';
+	import type { DayOvertime } from '$lib/api/types';
+	import { STATUS_LABELS } from '../../attendance-list/labels';
 	import type { DayEdit } from '../day-edit.svelte';
 	import ScheduleRangeField from './ScheduleRangeField.svelte';
 	import TapChoice from './TapChoice.svelte';
@@ -34,6 +36,9 @@
 	const names = $derived(edit.who.length > NAMES_SHOWN ? format(scheduleText.namesAndMore, { names: edit.who.slice(0, NAMES_SHOWN).join(', '), count: edit.who.length - NAMES_SHOWN }) : edit.who.join(', '));
 	const missing = $derived(edit.codeIds.length === 0 && !edit.off ? scheduleText.pickShiftFirst : edit.weekdays.size === 0 ? scheduleText.pickDayFirst : edit.reach === 'dates' && !edit.range ? scheduleText.pickDatesFirst : '');
 	const spans = (dates: string[]): string => dateRuns(dates, () => '').map((run) => formatRange({ from: run[0]!, to: run.at(-1)! })).join('; ');
+
+	const overtimeHours = (item: DayOvertime): string => formatClockRange(formatTime(item.started_at), item.ended_at ? formatTime(item.ended_at) : null);
+	const overtimeLength = (item: DayOvertime): string => (item.ended_at ? formatDuration(Math.round((Date.parse(item.ended_at) - Date.parse(item.started_at)) / 60_000)) : '');
 
 	function pickPeople(): void {
 		search = '';
@@ -95,7 +100,7 @@
 				<ul class="divide-y divide-brand-line rounded-lg border border-brand-line">
 					{#each edit.overtime as item (item.id)}
 						<li class="flex items-center gap-2 px-3 py-2 text-sm">
-							<span class="min-w-0 flex-1 wrap-break-word"><span class="font-semibold text-brand-ink">{formatClockRange(formatTime(item.started_at), item.ended_at ? formatTime(item.ended_at) : null)}</span>{#if item.note}<span class="block text-xs text-slate-500">{item.note}</span>{/if}</span>
+							<span class="min-w-0 flex-1 wrap-break-word"><span class="font-semibold text-brand-ink">{overtimeHours(item)}</span>{#if item.note}<span class="block text-xs text-slate-500">{item.note}</span>{/if}</span>
 							{#if removing === item.id}
 								<Button class="max-tablet:h-11!" label={scheduleText.overtimeRemoveConfirm} variant="danger" small disabled={edit.saving} onclick={() => void edit.removeOvertime(item.id)} />
 							{:else}
@@ -114,6 +119,35 @@
 		</div>
 		{:else}
 		<div class="flex flex-col gap-4">
+			{#if target && (edit.shifts.length > 0 || edit.overtime.length > 0)}
+				<ul class="divide-y divide-brand-line rounded-lg border border-brand-line text-sm">
+					{#each edit.shifts as shift (shift.id)}
+						<li class="px-3 py-2 wrap-break-word">
+							<span class="font-semibold text-brand-ink">{[shift.code, shift.hours].filter(Boolean).join(' · ')}</span>
+							{#if edit.attendanceFailed}
+								<span class="block text-xs text-slate-500">{scheduleText.attendanceNotShown}</span>
+							{:else if edit.attendanceReady}
+								{@const record = shift.record}
+								<span class="block text-xs text-slate-600">
+									{#if !record}
+										{scheduleText.notClockedIn}
+									{:else if !record.clock_in_at}
+										{STATUS_LABELS[record.status]}
+									{:else}
+										{STATUS_LABELS[record.status]} · {format(scheduleText.clockedIn, { time: formatTime(record.clock_in_at) })} · {record.clock_out_at ? format(scheduleText.clockedOut, { time: formatTime(record.clock_out_at) }) : scheduleText.notClockedOut}
+									{/if}
+								</span>
+							{/if}
+						</li>
+					{/each}
+					{#each edit.overtime as item (item.id)}
+						<li class="px-3 py-2 wrap-break-word">
+							<span class="font-semibold text-brand-ink">{[format(scheduleText.overtimeMark, { hours: overtimeHours(item) }), overtimeLength(item)].filter(Boolean).join(' · ')}</span>
+							{#if item.note}<span class="block text-xs text-slate-500">{item.note}</span>{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
 			<button type="button" disabled={edit.saving} class="flex min-h-11 items-center gap-2 rounded-lg bg-brand-soft px-3 py-2 text-left text-sm" onclick={pickPeople}>
 				<i class="ti ti-users shrink-0 text-lg text-brand" aria-hidden="true"></i>
 				<span class="min-w-0 flex-1 font-semibold wrap-break-word text-brand-ink">{names}</span>

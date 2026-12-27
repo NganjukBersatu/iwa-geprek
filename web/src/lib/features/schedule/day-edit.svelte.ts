@@ -1,12 +1,12 @@
 import { SvelteSet } from 'svelte/reactivity';
 import { api } from '$lib/api';
-import type { Assignment, DayOff, DayOvertime, PoolUser, RegularShift, RegularShiftOwnDays, RegularShiftPlan, Role, ShiftCode } from '$lib/api/types';
+import type { Assignment, AttendanceRecord, DayOff, DayOvertime, PoolUser, RegularShift, RegularShiftOwnDays, RegularShiftPlan, Role, ShiftCode } from '$lib/api/types';
 import { userMessage } from '$lib/api/user-message';
 import { toast } from '$lib/components/feedback/toast.svelte';
 import { datesIn, formatDate, formatRange, shiftDays, todayIso, type DateRange } from '$lib/date/range';
 import { fromWibInput } from '$lib/date/wib';
 import { assignableRoles } from '$lib/features/roles/assignable';
-import { clockMinutes } from '$lib/format/datetime';
+import { clockMinutes, formatClockRange } from '$lib/format/datetime';
 import { format } from '$lib/text/format';
 import { scheduleText } from '$lib/text/schedule';
 import { weekdayOf } from './weekday';
@@ -30,6 +30,10 @@ export interface DaySource {
 	readonly daysOff: DayOff[];
 	codeOf(id: string | null | undefined): ShiftCode | undefined;
 	overtimeOn(userId: string, date: string): DayOvertime[];
+	attendanceFor(item: Assignment): AttendanceRecord | undefined;
+	/** True once attendance was read; stays false without the permission to see it. */
+	readonly attendanceReady: boolean;
+	readonly attendanceFailed: boolean;
 	/** Makes sure everyone's shifts of that date are read, for swapping with someone else. */
 	readEveryone(date: string): Promise<void>;
 	load(): Promise<void>;
@@ -117,6 +121,15 @@ export class DayEdit {
 
 	private readonly lastCode = $derived.by(() => this.heldItems.map((item) => this.schedule.codeOf(item.shift_code_id)).sort((a, b) => (a?.start_clock ?? '').localeCompare(b?.start_clock ?? '')).at(-1));
 	readonly overtime = $derived.by(() => (this.target ? this.schedule.overtimeOn(this.target.userId, this.target.date) : []));
+	/** The shifts of the tapped day with their hours and what was clocked. */
+	readonly shifts = $derived.by(() =>
+		this.heldItems.map((item) => {
+			const code = this.schedule.codeOf(item.shift_code_id);
+			return { id: item.id, code: code?.code ?? scheduleText.noCode, hours: formatClockRange(code?.start_clock, code?.end_clock), record: this.schedule.attendanceFor(item) };
+		})
+	);
+	readonly attendanceReady = $derived.by(() => this.schedule.attendanceReady);
+	readonly attendanceFailed = $derived.by(() => this.schedule.attendanceFailed);
 	readonly overtimeReady = $derived(this.overtimeFrom !== '' && this.overtimeTo !== '' && this.overtimeFrom !== this.overtimeTo);
 
 	private held = ({ userId, date }: Target) => this.schedule.items.filter((item) => item.user_id === userId && item.date === date);

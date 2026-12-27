@@ -105,7 +105,7 @@ export class ScheduleState extends ManageState<Assignment> {
   /** True when attendance could not be read, so the board shows no marks and the attendance buttons wait for a reload. */
   attendanceFailed = $state(false);
   /** Only a finished read may call a shift missed. */
-  private attendanceReady = $state(false);
+  attendanceReady = $state(false);
 
   dropping = $state<PendingDrop | null>(null);
   releasing = $state<Assignment | null>(null);

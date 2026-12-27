@@ -21,7 +21,7 @@ export class PersonSchedule implements DaySource {
 	attendance = $state.raw<AttendanceRecord[]>([]);
 	attendanceFailed = $state(false);
 	/** Only a finished read may call a shift missed. */
-	private attendanceReady = $state(false);
+	attendanceReady = $state(false);
 	pool = $state.raw<PoolUser[]>([]);
 	/** One person belongs to one branch, so there is nothing to narrow. */
 	readonly branch = null;
@@ -48,10 +48,10 @@ export class PersonSchedule implements DaySource {
 	leaveOn = (date: string): ScheduledLeave | undefined => this.leaves.find((leave) => leave.start_date <= date && date <= leave.end_date);
 	overtimeOn = (userId: string, date: string): DayOvertime[] => this.overtime.filter((item) => item.user_id === userId && item.date === date);
 	codeOf = (id: string | null | undefined): ShiftCode | undefined => this.codes.find((code) => code.id === id);
-	attendanceOf = (item: Assignment): AttendanceRecord | undefined =>
+	attendanceFor = (item: Assignment): AttendanceRecord | undefined =>
 		this.attendance.find((record) => record.schedule_id === item.id) ?? this.attendance.find((record) => record.date === item.date && !!record.shift_code && record.shift_code === this.codeOf(item.shift_code_id)?.code);
 
-	missed = (item: Assignment): boolean => this.attendanceReady && isMissed(item, this.attendanceOf(item), this.leaveOn(item.date));
+	missed = (item: Assignment): boolean => this.attendanceReady && isMissed(item, this.attendanceFor(item), this.leaveOn(item.date));
 
 	/** Only read when asked, because the page itself shows one person. */
 	async readEveryone(date: string): Promise<void> {
