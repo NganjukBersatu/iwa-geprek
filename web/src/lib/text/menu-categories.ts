@@ -14,5 +14,10 @@ export const menuCategoryText = {
 	categoryRemoved: 'Kategori {name} dihapus.',
 	categoryRemoveNote: 'Kategori **{name}** dihapus beserta pengaturan stasiunnya. Kategori yang masih dipakai menu ditolak.',
 	categoryInUse: 'Kategori ini dipakai {count} menu, jadi belum bisa dihapus. Pindahkan menunya ke kategori lain dulu.',
-	categoryAdded: 'Kategori {name} ditambahkan.'
+	categoryAdded: 'Kategori {name} ditambahkan.',
+	group: 'Kelompok',
+	groupHint: 'Dipakai untuk total makanan dan minuman di Penjualan per Kategori.',
+	food: 'Makanan',
+	drink: 'Minuman',
+	unmarked: 'Belum dikelompokkan'
 } as const;

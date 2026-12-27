@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { controlText } from '$lib/text/controls';
 	import { untrack } from 'svelte';
-	import type { MenuCategoryRecord } from '$lib/api/types';
+	import type { MenuCategoryRecord, MenuGroup } from '$lib/api/types';
+	import SelectField from '$lib/components/form/SelectField.svelte';
+	import { MENU_GROUP_OPTIONS } from '../labels';
 	import Button from '$lib/components/button/Button.svelte';
 	import CancelButton from '$lib/components/button/CancelButton.svelte';
 	import SaveButton from '$lib/components/button/SaveButton.svelte';
@@ -29,13 +31,14 @@
 		error: string;
 		/** What the server refused, by field name, shown under the field itself. */
 		fieldErrors?: Record<string, string>;
-		onsave: (name: string) => void;
+		onsave: (name: string, group: MenuGroup) => void;
 		onremove: (category: MenuCategoryRecord) => void;
 		onclose: () => void;
 	} = $props();
 
 	let name = $state(untrack(() => category?.name ?? ''));
-	const errors = new FieldErrors({ name: menuCategoryText.categoryName }, () => fieldErrors);
+	let group = $state<string>(untrack(() => category?.menu_group ?? ''));
+	const errors = new FieldErrors({ name: menuCategoryText.categoryName, menu_group: menuCategoryText.group }, () => fieldErrors);
 
 	// A refusal from the server puts the cursor in the refused box.
 	$effect(() => {
@@ -46,7 +49,7 @@
 		const found: Record<string, string> = {};
 		if (!name.trim()) found.name = menuCategoryText.nameRequired;
 		if (!errors.check(found)) return;
-		onsave(name.trim());
+		onsave(name.trim(), (group || null) as MenuGroup);
 	}
 </script>
 
@@ -65,6 +68,9 @@
 		}}
 	>
 		<TextField label={menuCategoryText.categoryName} bind:value={name} maxlength={100} placeholder={menuCategoryText.nameExample} required error={errors.get('name')} />
+		<div class="mt-4">
+			<SelectField label={menuCategoryText.group} bind:value={group} empty={menuCategoryText.unmarked} options={MENU_GROUP_OPTIONS} hint={menuCategoryText.groupHint} error={errors.get('menu_group')} />
+		</div>
 		{#if category && category.menu_count > 0}
 			<p class="mt-2 text-xs text-slate-500">{format(menuCategoryText.categoryInUse, { count: formatNumber(category.menu_count, 0) })}</p>
 		{/if}

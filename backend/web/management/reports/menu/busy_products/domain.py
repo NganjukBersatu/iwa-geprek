@@ -29,6 +29,19 @@ class BusyProductRow:
 
 
 @dataclass(frozen=True)
+class DailyProduct:
+    menu_item_name: str
+    qty: int
+
+
+@dataclass(frozen=True)
+class DailySales:
+    date: date
+    qty: int
+    products: list[DailyProduct]
+
+
+@dataclass(frozen=True)
 class BusyProducts:
     start: date
     end: date

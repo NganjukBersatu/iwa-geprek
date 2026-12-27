@@ -150,6 +150,10 @@ export function dateRuns(dates: string[], keyOf: (date: string) => string): stri
 	return runs;
 }
 
+export function formatWeekdayDate(iso: string): string {
+	return `${weekdayName(iso)}, ${formatDate(iso)}`;
+}
+
 export function weekdayName(iso: string): string {
 	return new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 }

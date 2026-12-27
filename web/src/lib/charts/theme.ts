@@ -18,7 +18,7 @@ export const chartInk = {
 	surface: '#ffffff'
 } as const;
 
-type TooltipPoint = { name?: string; axisValueLabel?: string; seriesName?: string; color?: unknown; value?: unknown };
+type TooltipPoint = { dataIndex?: number; name?: string; axisValueLabel?: string; seriesName?: string; color?: unknown; value?: unknown };
 
 const element = (tag: string, styles: Partial<CSSStyleDeclaration> = {}, text?: string): HTMLElement => {
 	const node = document.createElement(tag);
@@ -28,11 +28,11 @@ const element = (tag: string, styles: Partial<CSSStyleDeclaration> = {}, text?: 
 };
 
 /** Tooltip sumbu berupa elemen DOM, bukan teks HTML: gayanya lewat objek gaya, yang CSP ketat izinkan, sedangkan atribut style tidak. */
-export function axisTooltip(format: (value: number) => string) {
+export function axisTooltip(format: (value: number) => string, titles?: string[]) {
 	return (params: TooltipPoint | TooltipPoint[]): HTMLElement => {
 		const points = Array.isArray(params) ? params : [params];
 		const box = element('div');
-		box.append(element('div', { fontWeight: '600', marginBottom: '4px' }, points[0]?.axisValueLabel ?? points[0]?.name ?? ''));
+		box.append(element('div', { fontWeight: '600', marginBottom: '4px' }, titles?.[points[0]?.dataIndex ?? -1] ?? points[0]?.axisValueLabel ?? points[0]?.name ?? ''));
 		for (const point of points) {
 			const raw = Array.isArray(point.value) ? point.value[point.value.length - 1] : point.value;
 			const amount = Number(raw);
@@ -214,5 +214,55 @@ export function sparklineOptions(values: number[], color: string) {
 		xAxis: { type: 'category' as const, show: false, boundaryGap: false, data: data.map((_, index) => index) },
 		yAxis: { type: 'value' as const, show: false, scale: true },
 		series: [{ type: 'line' as const, data, smooth: false, symbol: 'none', lineStyle: { color, width: 2 }, areaStyle: { color, opacity: 0.2 } }]
+	};
+}
+
+/** Peringkat batang mendatar: nama di kiri, nilai di ujung batang, semua yang tertinggi disorot dan diberi tanda. */
+export function rankBarOptions(name: string, labels: string[], values: number[], color: string, format: (value: number) => string, topTag: string) {
+	const base = baseChartOptions();
+	const top = Math.max(...values);
+	return {
+		textStyle: base.textStyle,
+		grid: { left: 128, right: 100, top: 0, bottom: 0, containLabel: false },
+		tooltip: { ...base.tooltip, formatter: axisTooltip(format, labels) },
+		xAxis: { type: 'value' as const, show: false },
+		yAxis: {
+			type: 'category' as const,
+			data: labels,
+			inverse: true,
+			axisLine: { show: false },
+			axisTick: { show: false },
+			axisLabel: {
+				color: chartInk.secondary,
+				fontSize: 11,
+				width: 120,
+				// Paling banyak tiga baris supaya label bertetangga tidak bertumpuk; nama lengkap ada di tooltip.
+				height: 42,
+				lineHeight: 14,
+				overflow: 'break' as const,
+				lineOverflow: 'truncate' as const,
+				interval: 0,
+				formatter: (label: string) => (label.length > 45 ? `${label.slice(0, 44).trimEnd()}…` : label)
+			}
+		},
+		series: [
+			{
+				name,
+				type: 'bar' as const,
+				barMaxWidth: 18,
+				data: values.map((value) => ({
+					value,
+					itemStyle: { color: value === top ? color : chartInk.axis, borderRadius: [0, 4, 4, 0] },
+					label: {
+						show: true,
+						position: 'right' as const,
+						color: chartInk.primary,
+						fontSize: 11,
+						fontWeight: value === top ? (600 as const) : (400 as const),
+						formatter: () => (value === top ? `${format(value)}\n${topTag}` : format(value))
+					}
+				}))
+			}
+		]
 	};
 }

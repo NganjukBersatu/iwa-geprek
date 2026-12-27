@@ -6866,7 +6866,7 @@ export interface paths {
         };
         /**
          * Profit Loss
-         * @description Revenue less cost of goods sold, other ingredient costs, and operating expenses.
+         * @description Revenue less cost of goods sold (product and indirect ingredients), other ingredient costs, and operating expenses.
          */
         get: operations["profit_loss_web_management_reports_profit_loss_get"];
         put?: never;
@@ -7037,6 +7037,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/reports/busy-products/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily Products
+         * @description Quantity sold per day and per product, for the daily bar chart.
+         */
+        get: operations["daily_products_web_management_reports_busy_products_daily_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/reports/categories": {
         parameters: {
             query?: never;
@@ -7049,6 +7069,26 @@ export interface paths {
          * @description Sales and profit per menu category against the period before, per menu, and the menu items that did not sell.
          */
         get: operations["category_sales_web_management_reports_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/reports/categories/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily Category Sales
+         * @description Sales per business day and per menu, for the daily download; the days of a menu add up to its period total.
+         */
+        get: operations["daily_category_sales_web_management_reports_categories_daily_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9411,14 +9451,24 @@ export interface components {
              * Format: date
              */
             previous_end: string;
+            /** Total Qty */
+            total_qty: number;
             /** Total Revenue */
             total_revenue: string;
+            /** Sales Total */
+            sales_total: string;
             /** Previous Total Revenue */
             previous_total_revenue: string;
             /** Orders Without Lines */
             orders_without_lines: number;
             /** Revenue Without Lines */
             revenue_without_lines: string;
+            /** Groups */
+            groups: components["schemas"]["GroupSalesOut"][];
+            /** Discounts */
+            discounts: components["schemas"]["DiscountSourceOut"][];
+            /** Discount Total */
+            discount_total: string;
             /** Categories */
             categories: components["schemas"]["CategorySalesOut"][];
             /** Menus */
@@ -9488,6 +9538,8 @@ export interface components {
             previous_revenue: string;
             /** Revenue Change Percent */
             revenue_change_percent: string | null;
+            /** Menu Group */
+            menu_group: string | null;
         };
         /** CategoryStationIn */
         CategoryStationIn: {
@@ -9931,6 +9983,40 @@ export interface components {
             /** Returning */
             returning: number;
         };
+        /** DailyMenuSalesOut */
+        DailyMenuSalesOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Menu Group */
+            menu_group: string | null;
+            /** Qty */
+            qty: number;
+            /** Revenue */
+            revenue: string;
+            /** Full Qty */
+            full_qty: number;
+            /** Full Amount */
+            full_amount: string;
+            /** Discount Qty */
+            discount_qty: number;
+            /** Discount Gross */
+            discount_gross: string;
+            /** Discount Amount */
+            discount_amount: string;
+            /** Discount Net */
+            discount_net: string;
+            /** Free Qty */
+            free_qty: number;
+            /** Free Value */
+            free_value: string;
+        };
         /** DailyOverviewOut */
         DailyOverviewOut: {
             /**
@@ -9946,6 +10032,13 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["DailyRowOut"][];
             total: components["schemas"]["DailyTotalsOut"];
+        };
+        /** DailyProductOut */
+        DailyProductOut: {
+            /** Menu Item Name */
+            menu_item_name: string;
+            /** Qty */
+            qty: number;
         };
         /** DailyRowOut */
         DailyRowOut: {
@@ -9976,6 +10069,18 @@ export interface components {
              * Format: date
              */
             date: string;
+        };
+        /** DailySalesOut */
+        DailySalesOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Qty */
+            qty: number;
+            /** Products */
+            products: components["schemas"]["DailyProductOut"][];
         };
         /** DailyTotalsOut */
         DailyTotalsOut: {
@@ -10559,6 +10664,13 @@ export interface components {
             mode?: ("cashier" | "station") | null;
             /** Layout */
             layout?: ("auto" | "phone" | "tablet") | null;
+        };
+        /** DiscountSourceOut */
+        DiscountSourceOut: {
+            /** Label */
+            label: string;
+            /** Amount */
+            amount: string;
         };
         /** DraftContentIn */
         DraftContentIn: {
@@ -11146,6 +11258,15 @@ export interface components {
              * @default []
              */
             menu_ids: string[];
+        };
+        /** GroupSalesOut */
+        GroupSalesOut: {
+            /** Group */
+            group: string | null;
+            /** Qty */
+            qty: number;
+            /** Revenue */
+            revenue: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -11743,7 +11864,7 @@ export interface components {
         };
         /**
          * LeaveOut
-         * @description Only what the schedule shows; the reason and the attachment stay with the leave requests.
+         * @description Only what the schedule shows; the attachment stays with the leave requests, and so does the reason for anyone who may not manage them.
          */
         LeaveOut: {
             /** Id */
@@ -12198,6 +12319,8 @@ export interface components {
         MenuCategoryCreateIn: {
             /** Name */
             name: string;
+            /** Menu Group */
+            menu_group?: ("food" | "drink") | null;
         };
         /** MenuCategoryOut */
         MenuCategoryOut: {
@@ -12212,6 +12335,8 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /** Menu Group */
+            menu_group: string | null;
             /**
              * Menu Count
              * @description Menus filed under this category
@@ -12227,6 +12352,8 @@ export interface components {
         MenuCategoryUpdateIn: {
             /** Name */
             name: string;
+            /** Menu Group */
+            menu_group?: ("food" | "drink") | null;
         };
         /**
          * MenuChangesIn
@@ -12443,6 +12570,24 @@ export interface components {
             profit: string | null;
             /** Cost Complete */
             cost_complete: boolean;
+            /** Menu Group */
+            menu_group: string | null;
+            /** Full Qty */
+            full_qty: number;
+            /** Full Amount */
+            full_amount: string;
+            /** Discount Qty */
+            discount_qty: number;
+            /** Discount Gross */
+            discount_gross: string;
+            /** Discount Amount */
+            discount_amount: string;
+            /** Discount Net */
+            discount_net: string;
+            /** Free Qty */
+            free_qty: number;
+            /** Free Value */
+            free_value: string;
         };
         /** MenuTargetBranchOut */
         MenuTargetBranchOut: {
@@ -34865,6 +35010,44 @@ export interface operations {
             };
         };
     };
+    daily_products_web_management_reports_busy_products_daily_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+                /** @description Fill to see the minutes of that hour; only with unit 'hour' */
+                hour?: number | null;
+                /** @description Filters product names */
+                search?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailySalesOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     category_sales_web_management_reports_categories_get: {
         parameters: {
             query?: {
@@ -34892,6 +35075,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoriesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    daily_category_sales_web_management_reports_categories_daily_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyMenuSalesOut"][];
                 };
             };
             /** @description Validation Error */

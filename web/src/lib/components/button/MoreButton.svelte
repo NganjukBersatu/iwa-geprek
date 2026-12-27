@@ -9,7 +9,10 @@
 	import { format as fillText } from '$lib/text/format';
 
 	/** The named menu of a list screen: downloads of the list and the switch for picking several rows. */
-	let { selection, extra = [], exporter }: { selection?: Selection | Selection[]; extra?: Action[]; exporter?: Exporter<T> } = $props();
+	let { selection, extra = [], exporter }: { selection?: Selection | Selection[]; extra?: Action[]; exporter?: Exporter<T> | Exporter<T>[] } = $props();
+
+	/** A list with several download shapes passes one exporter per shape, each named by its variant. */
+	const exporters = $derived<Exporter<T>[]>(exporter === undefined ? [] : 'rows' in exporter ? [exporter] : exporter);
 
 	/** A screen with two lists passes both selections; they switch together. */
 	const picks = $derived(selection === undefined ? [] : Array.isArray(selection) ? selection : [selection]);
@@ -18,8 +21,8 @@
 
 	let busy = $state(false);
 
-	async function download(format: (typeof EXPORT_FORMATS)[number]['format']): Promise<void> {
-		if (!exporter || busy) return;
+	async function download(exporter: Exporter<T>, format: (typeof EXPORT_FORMATS)[number]['format']): Promise<void> {
+		if (busy) return;
 		busy = true;
 		toast.busy(fillText(controlText.preparingDownload, { kind: EXPORT_FORMATS.find((item) => item.format === format)?.label ?? 'unduhan', title: exporter.title }));
 		try {
@@ -33,7 +36,10 @@
 	}
 
 	const items = $derived<Action[]>([
-		...(exporter ? EXPORT_FORMATS.map((item) => ({ label: fillText(controlText.downloadKind, { kind: item.label }), icon: item.icon, description: ticked > 0 ? fillText(controlText.rowsSelected, { count: ticked }) : controlText.allRowsMatchingFilter, disabled: busy, onclick: () => void download(item.format) })) : []),
+		...exporters.flatMap((source) => EXPORT_FORMATS.map((item) => {
+			const label = fillText(controlText.downloadKind, { kind: item.label });
+			return { label: source.variant ? `${label} · ${source.variant}` : label, icon: item.icon, description: ticked > 0 ? fillText(controlText.rowsSelected, { count: ticked }) : controlText.allRowsMatchingFilter, disabled: busy, onclick: () => void download(source, item.format) };
+		})),
 		...extra,
 		...(picks.length > 0 ? [{ label: picking ? controlText.doneSelecting : controlText.selectSeveral, icon: picking ? 'x' : 'checkbox', onclick: () => picks.forEach((pick) => pick.setMode(!picking)) }] : [])
 	]);

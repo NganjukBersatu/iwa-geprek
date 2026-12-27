@@ -11,3 +11,4 @@ export type MenuCategory = Schemas['MenuCategoryOut'];
 export type MenuCategoryRecord = Schemas['MenuCategoryRecordOut'];
 export type MenuCategoryCreate = Schemas['MenuCategoryCreateIn'];
 export type MenuCategoryUpdate = Schemas['MenuCategoryUpdateIn'];
+export type MenuGroup = Schemas['MenuCategoryCreateIn']['menu_group'];

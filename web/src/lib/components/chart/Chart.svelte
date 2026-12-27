@@ -14,6 +14,7 @@
 	let {
 		options,
 		label,
+		period,
 		class: className = 'h-64',
 		height,
 		empty = false,
@@ -21,6 +22,8 @@
 	}: {
 		options: Record<string, unknown>;
 		label: string;
+		/** Periode yang digambar, ditulis di atas diagram. */
+		period?: string;
 		class?: string;
 		height?: number;
 		/** True when there is nothing to draw: the chart is replaced by an explanation, and comes back when data arrives. */
@@ -60,6 +63,9 @@
 	});
 </script>
 
+{#if period}
+	<p class="mb-1 text-xs font-semibold text-slate-500">{period}</p>
+{/if}
 {#if empty}
 	<div use:dynamicStyle={{ height: height ? `${height}px` : undefined }} class="flex w-full items-center rounded-lg border border-slate-100 bg-slate-50 {height ? '' : className}">
 		<Notice title={chartText.empty.title} text={chartText.empty.text} />

@@ -49,18 +49,19 @@ def list_categories(db: Session) -> list[Row]:
     return repository.listing(db)
 
 
-def create(db: Session, name: str) -> Row:
+def create(db: Session, name: str, menu_group: str | None = None) -> Row:
     tidy = _clean(name)
     if repository.total(db) >= MAX_CATEGORIES:
         raise DomainError(messages.LIMIT_REACHED.format(limit=MAX_CATEGORIES), status=CONFLICT)
     _free(db, tidy, None)
-    category = Category(id=str(uuid.uuid4()), kind=CATEGORY_KIND, name=tidy)
+    category = Category(id=str(uuid.uuid4()), kind=CATEGORY_KIND, name=tidy, menu_group=menu_group)
     db.add(category)
     _commit(db, tidy)
     return _row(db, category.id)
 
 
-def update(db: Session, category_id: str, name: str) -> Row:
+def update(db: Session, category_id: str, name: str, changes: dict[str, str | None]) -> Row:
+    """`changes` holds only the other fields the client sent."""
     category = repository.find(db, category_id, lock=True)
     if category is None:
         raise DomainError(messages.NOT_FOUND, status=NOT_FOUND)
@@ -68,7 +69,9 @@ def update(db: Session, category_id: str, name: str) -> Row:
     if tidy != category.name:
         _free(db, tidy, category.id)
         category.name = tidy
-        _commit(db, tidy)
+    if "menu_group" in changes:
+        category.menu_group = changes["menu_group"]
+    _commit(db, tidy)
     return _row(db, category_id)
 
 

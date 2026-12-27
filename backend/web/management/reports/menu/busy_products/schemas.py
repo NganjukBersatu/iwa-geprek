@@ -31,6 +31,17 @@ class BusyProductRowOut(BaseModel):
     revenue_percent: Decimal
 
 
+class DailyProductOut(BaseModel):
+    menu_item_name: str
+    qty: int
+
+
+class DailySalesOut(BaseModel):
+    date: date
+    qty: int
+    products: list[DailyProductOut]
+
+
 class BusyProductsOut(BaseModel):
     start: date
     end: date

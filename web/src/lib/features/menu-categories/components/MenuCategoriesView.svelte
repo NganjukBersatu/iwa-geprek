@@ -36,7 +36,7 @@
 			busy={categories.busy}
 			error={categories.actionError}
 			fieldErrors={categories.fieldErrors}
-			onsave={(name) => void categories.save(name)}
+			onsave={(name, group) => void categories.save(name, group)}
 			onremove={(category) => categories.askRemove(category)}
 			onclose={() => categories.closeDialogs()}
 		/>

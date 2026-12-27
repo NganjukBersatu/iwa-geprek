@@ -3,6 +3,8 @@
 	import Card from '$lib/components/card/Card.svelte';
 	import Notice from '$lib/components/card/Notice.svelte';
 	import ListSearch from '$lib/components/filter/ListSearch.svelte';
+	import ProductBestSellers from '$lib/features/product-peak/components/ProductBestSellers.svelte';
+	import ProductDaily from '$lib/features/product-peak/components/ProductDaily.svelte';
 	import ProductHeatmap from '$lib/features/product-peak/components/ProductHeatmap.svelte';
 	import ProductInsights from '$lib/features/product-peak/components/ProductInsights.svelte';
 	import ProductTable from '$lib/features/product-peak/components/ProductTable.svelte';
@@ -28,6 +30,8 @@
 				<ListSearch value={peak.search} placeholder={pageText.searchProductPlaceholder} label={pageText.searchProduct} divided={false} onsearch={(query) => peak.setSearch(query)} />
 			</Card>
 			<ProductInsights {peak} />
+			<ProductDaily {peak} />
+			<ProductBestSellers {peak} />
 			<ProductHeatmap {peak} />
 			<ProductTable {peak} />
 		{/if}

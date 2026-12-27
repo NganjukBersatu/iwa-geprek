@@ -29,6 +29,7 @@
 		selectable = () => true,
 		actions,
 		trailing,
+		totals,
 		summary,
 		phone,
 		loading = false,
@@ -51,6 +52,8 @@
 		selectable?: (row: T) => boolean;
 		actions?: Snippet<[T]>;
 		trailing?: string;
+		/** Baris total di bawah daftar, per kunci kolom. */
+		totals?: Record<string, string>;
 		/** Di layar HP, satu baris ringkas ini menggantikan daftar label dan isi. */
 		summary?: (row: T) => string;
 		/** Di layar HP, menggantikan daftar kartu; pilihan urutan tetap tampil di atasnya. */
@@ -211,6 +214,16 @@
 				</tbody>
 			{/each}
 		{/if}
+		{#if totals && !loading}
+			<tfoot class="border-t border-slate-200 font-semibold text-slate-800">
+				<tr>
+					{#each columns as column, index (column.key)}
+						<td class="px-3 py-2 {align(column)} {index === 0 ? 'sticky left-0 z-10 bg-white text-left' : 'whitespace-nowrap'}">{totals[column.key] ?? ''}</td>
+					{/each}
+					{#if actions}<td></td>{/if}
+				</tr>
+			</tfoot>
+		{/if}
 	</table>
 </div>
 
@@ -281,6 +294,23 @@
 			{/if}
 		</li>
 	{/each}
+		{#if totals}
+			<li class="px-4 py-3 text-sm font-semibold text-slate-800">
+				<span class="flex flex-wrap justify-between gap-x-3 gap-y-1">
+					<span>{totals[lead.key] ?? ''}</span>
+					{#if side}<span class="whitespace-nowrap">{totals[side.key] ?? ''}</span>{/if}
+				</span>
+				<!-- Angka total tanpa label tidak terbaca di layar sempit. -->
+				<dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs empty:hidden">
+					{#each meta.filter((column) => totals[column.key]) as column (column.key)}
+						<div>
+							<dt class="font-normal text-slate-500">{column.label}</dt>
+							<dd>{totals[column.key]}</dd>
+						</div>
+					{/each}
+				</dl>
+			</li>
+		{/if}
 	{/if}
 </ul>
 {/snippet}

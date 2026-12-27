@@ -1,5 +1,5 @@
 import { api } from '$lib/api';
-import type { MenuCategoryRecord } from '$lib/api/types';
+import type { MenuCategoryRecord, MenuGroup } from '$lib/api/types';
 import { toast } from '$lib/components/feedback/toast.svelte';
 import { ListSort, sortKeys } from '$lib/components/table/list-sort.svelte';
 import { ManageState } from '../manage/manage.svelte';
@@ -54,9 +54,9 @@ export class MenuCategoriesState extends ManageState<MenuCategoryRecord> {
 		this.fieldErrors = {};
 	}
 
-	async save(name: string): Promise<void> {
+	async save(name: string, group: MenuGroup): Promise<void> {
 		const target = this.editing;
-		const saved = await this.attempt(() => (target ? api.menuCategories.update(target.id, { name }) : api.menuCategories.create({ name })), menuCategoryText.saveFailed);
+		const saved = await this.attempt(() => (target ? api.menuCategories.update(target.id, { name, menu_group: group }) : api.menuCategories.create({ name, menu_group: group })), menuCategoryText.saveFailed);
 		if (!saved) return;
 		toast.show(target ? format(menuCategoryText.categorySaved, { name: name }) : format(menuCategoryText.categoryAdded, { name: name }));
 		this.closeDialogs();
