@@ -10082,6 +10082,8 @@ export interface components {
             shift_code_id: string | null;
             /** Note */
             note: string | null;
+            /** Is Regular */
+            is_regular: boolean;
         };
         /** DayOut */
         DayOut: {

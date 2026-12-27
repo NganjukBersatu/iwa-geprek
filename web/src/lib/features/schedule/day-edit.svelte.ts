@@ -128,6 +128,7 @@ export class DayEdit {
 			return { id: item.id, code: code?.code ?? scheduleText.noCode, hours: formatClockRange(code?.start_clock, code?.end_clock), record: this.schedule.attendanceFor(item) };
 		})
 	);
+	readonly offDays = $derived.by(() => this.schedule.daysOff.filter((item) => item.user_id === this.target?.userId && item.date === this.target.date));
 	readonly attendanceReady = $derived.by(() => this.schedule.attendanceReady);
 	readonly attendanceFailed = $derived.by(() => this.schedule.attendanceFailed);
 	readonly overtimeReady = $derived(this.overtimeFrom !== '' && this.overtimeTo !== '' && this.overtimeFrom !== this.overtimeTo);

@@ -19,3 +19,4 @@ class DayOffOut(BaseModel):
     user_username: str
     shift_code_id: str | None
     note: str | None
+    is_regular: bool

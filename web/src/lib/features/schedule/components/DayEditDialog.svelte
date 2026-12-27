@@ -119,8 +119,15 @@
 		</div>
 		{:else}
 		<div class="flex flex-col gap-4">
-			{#if target && (edit.shifts.length > 0 || edit.overtime.length > 0)}
+			{#if target && (edit.offDays.length > 0 || edit.shifts.length > 0 || edit.overtime.length > 0)}
 				<ul class="divide-y divide-brand-line rounded-lg border border-brand-line text-sm">
+					{#each edit.offDays as off (off.id)}
+						<li class="px-3 py-2 wrap-break-word">
+							<span class="font-semibold text-brand-ink">{scheduleText.dayOff} · {formatDate(off.date)}</span>
+							<span class="block text-xs text-slate-600">{off.is_regular ? scheduleText.everyWeek : scheduleText.certainDates}</span>
+							{#if off.note}<span class="block text-xs text-slate-500">{off.note}</span>{/if}
+						</li>
+					{/each}
 					{#each edit.shifts as shift (shift.id)}
 						<li class="px-3 py-2 wrap-break-word">
 							<span class="font-semibold text-brand-ink">{[shift.code, shift.hours].filter(Boolean).join(' · ')}</span>
