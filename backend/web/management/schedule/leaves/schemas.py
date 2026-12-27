@@ -6,7 +6,7 @@ from app.models.leave_request import LeaveType
 
 
 class LeaveOut(BaseModel):
-    """Only what the schedule shows; the reason and the attachment stay with the leave requests."""
+    """Only what the schedule shows; the attachment stays with the leave requests, and so does the reason for anyone who may not manage them."""
 
     id: str
     user_id: str
@@ -14,3 +14,4 @@ class LeaveOut(BaseModel):
     type: LeaveType
     start_date: dt.date
     end_date: dt.date
+    reason: str | None

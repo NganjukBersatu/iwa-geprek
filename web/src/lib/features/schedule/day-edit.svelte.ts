@@ -1,6 +1,6 @@
 import { SvelteSet } from 'svelte/reactivity';
 import { api } from '$lib/api';
-import type { Assignment, AttendanceRecord, DayOff, DayOvertime, PoolUser, RegularShift, RegularShiftOwnDays, RegularShiftPlan, Role, ShiftCode } from '$lib/api/types';
+import type { Assignment, AttendanceRecord, DayOff, DayOvertime, PoolUser, RegularShift, RegularShiftOwnDays, RegularShiftPlan, Role, ScheduledLeave, ShiftCode } from '$lib/api/types';
 import { userMessage } from '$lib/api/user-message';
 import { toast } from '$lib/components/feedback/toast.svelte';
 import { datesIn, formatDate, formatRange, shiftDays, todayIso, type DateRange } from '$lib/date/range';
@@ -28,6 +28,7 @@ export interface DaySource {
 	readonly dayOffCodes: ShiftCode[];
 	readonly items: Assignment[];
 	readonly daysOff: DayOff[];
+	readonly leaves: ScheduledLeave[];
 	codeOf(id: string | null | undefined): ShiftCode | undefined;
 	overtimeOn(userId: string, date: string): DayOvertime[];
 	attendanceFor(item: Assignment): AttendanceRecord | undefined;
@@ -129,6 +130,14 @@ export class DayEdit {
 		})
 	);
 	readonly offDays = $derived.by(() => this.schedule.daysOff.filter((item) => item.user_id === this.target?.userId && item.date === this.target.date));
+	/** Approved leave of the tapped day that no shift line already states. */
+	readonly leaves = $derived.by(() => {
+		const target = this.target;
+		if (!target) return [];
+		return this.schedule.leaves.filter(
+			(leave) => leave.user_id === target.userId && leave.start_date <= target.date && target.date <= leave.end_date && !this.shifts.some((shift) => shift.record?.status === leave.type)
+		);
+	});
 	readonly attendanceReady = $derived.by(() => this.schedule.attendanceReady);
 	readonly attendanceFailed = $derived.by(() => this.schedule.attendanceFailed);
 	readonly overtimeReady = $derived(this.overtimeFrom !== '' && this.overtimeTo !== '' && this.overtimeFrom !== this.overtimeTo);

@@ -11763,6 +11763,8 @@ export interface components {
              * Format: date
              */
             end_date: string;
+            /** Reason */
+            reason: string | null;
         };
         /** LeaveRequestOut */
         LeaveRequestOut: {

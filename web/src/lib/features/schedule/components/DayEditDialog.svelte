@@ -10,6 +10,7 @@
 	import SelectField from '$lib/components/form/SelectField.svelte';
 	import TextField from '$lib/components/form/TextField.svelte';
 	import { dateRuns, formatDate, formatRange } from '$lib/date/range';
+	import { formatRupiah } from '$lib/format/currency';
 	import { formatClockRange, formatDuration, formatTime } from '$lib/format/datetime';
 	import { assignmentPath } from '$lib/nav/pages';
 	import { actionText } from '$lib/text/actions';
@@ -119,13 +120,19 @@
 		</div>
 		{:else}
 		<div class="flex flex-col gap-4">
-			{#if target && (edit.offDays.length > 0 || edit.shifts.length > 0 || edit.overtime.length > 0)}
+			{#if target && (edit.offDays.length > 0 || edit.leaves.length > 0 || edit.shifts.length > 0 || edit.overtime.length > 0)}
 				<ul class="divide-y divide-brand-line rounded-lg border border-brand-line text-sm">
 					{#each edit.offDays as off (off.id)}
 						<li class="px-3 py-2 wrap-break-word">
 							<span class="font-semibold text-brand-ink">{scheduleText.dayOff} · {formatDate(off.date)}</span>
 							<span class="block text-xs text-slate-600">{off.is_regular ? scheduleText.everyWeek : scheduleText.certainDates}</span>
 							{#if off.note}<span class="block text-xs text-slate-500">{off.note}</span>{/if}
+						</li>
+					{/each}
+					{#each edit.leaves as leave (leave.id)}
+						<li class="px-3 py-2 wrap-break-word">
+							<span class="font-semibold text-brand-ink">{STATUS_LABELS[leave.type]} · {formatDate(target.date)}</span>
+							{#if leave.reason}<span class="block text-xs text-slate-500">{leave.reason}</span>{/if}
 						</li>
 					{/each}
 					{#each edit.shifts as shift (shift.id)}
@@ -144,6 +151,12 @@
 										{STATUS_LABELS[record.status]} · {format(scheduleText.clockedIn, { time: formatTime(record.clock_in_at) })} · {record.clock_out_at ? format(scheduleText.clockedOut, { time: formatTime(record.clock_out_at) }) : scheduleText.notClockedOut}
 									{/if}
 								</span>
+								{#if record}
+									{@const late = [record.late_minutes > 0 && format(scheduleText.lateBy, { minutes: record.late_minutes }), record.penalty > 0 && format(scheduleText.penaltyOf, { amount: formatRupiah(record.penalty) })].filter(Boolean).join(' · ')}
+									{#if late}<span class="block text-xs text-warning-700">{late}</span>{/if}
+									{#if record.note}<span class="block text-xs text-slate-500">{record.note}</span>{/if}
+									{#if record.outside_schedule_reason}<span class="block text-xs text-slate-500">{format(scheduleText.outsideSchedule, { reason: record.outside_schedule_reason })}</span>{/if}
+								{/if}
 							{/if}
 						</li>
 					{/each}

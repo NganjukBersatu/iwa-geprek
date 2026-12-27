@@ -9,6 +9,7 @@ from app.core.errors import DomainError
 from app.employee.schedule import rules
 from app.employee.schedule.constants import PERMISSION_VIEW
 from app.models.user import User
+from web.management.leave_requests.constants import PERMISSION_MANAGE
 from web.management.schedule.leaves import repository
 from web.management.schedule.leaves.schemas import LeaveOut
 
@@ -21,13 +22,15 @@ def list_leaves(
     end: Bound | None = Query(None, description="Defaults to six days after the start"),
     outlet_id: str | None = Depends(readable_outlet_id),
     db: Session = Depends(get_db),
-    _: User = Depends(require_permission(PERMISSION_VIEW)),
+    user: User = Depends(require_permission(PERMISSION_VIEW)),
 ):
     try:
         first, last = rules.week_range(start, end)
     except DomainError as error:
         raise HTTPException(status_code=error.status, detail=error.message) from error
+    # Alasan izin bisa memuat keterangan kesehatan, jadi hanya untuk yang boleh mengelola pengajuan.
+    may_read_reason = user.allows(PERMISSION_MANAGE)
     return [
-        LeaveOut(id=leave.id, user_id=leave.user_id, user_username=username, type=leave.type, start_date=leave.start_date, end_date=leave.end_date)
+        LeaveOut(id=leave.id, user_id=leave.user_id, user_username=username, type=leave.type, start_date=leave.start_date, end_date=leave.end_date, reason=leave.reason if may_read_reason else None)
         for leave, username in repository.approved_in(db, first, last, outlet_id)
     ]
