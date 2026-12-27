@@ -7006,7 +7006,7 @@ export interface paths {
         };
         /**
          * Online Sources
-         * @description Platform sales per source; the money is gross, before the platform's commission.
+         * @description Platform sales per source; the money is what the platform paid out, after its own cut.
          */
         get: operations["online_sources_web_management_reports_busy_sales_online_sources_get"];
         put?: never;

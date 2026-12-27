@@ -45,7 +45,7 @@ class ManualDiscountIn(BaseModel):
 class OnlineSaleIn(BaseModel):
     channel_id: str
     external_ref: str | None = Field(None, max_length=MAX_REF_LENGTH)
-    # Uang diterima dari platform sebelum komisi (kotor).
+    # Uang diterima dari platform, sudah dipotong platform.
     received: Decimal = Field(gt=0, le=MAX_MONEY)
 
 

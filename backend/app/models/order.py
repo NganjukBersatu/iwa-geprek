@@ -46,7 +46,7 @@ class Order(Base):
     discount_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
     discount_purpose: Mapped[str | None] = mapped_column(String(20), nullable=True)
     discount_note: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    # Terisi hanya untuk penjualan platform; `total` adalah uang diterima (kotor), `channel_menu_value` nilai menunya.
+    # Terisi hanya untuk penjualan platform; `total` adalah uang diterima sesudah dipotong platform, `channel_menu_value` nilai menunya.
     sales_channel_id: Mapped[str | None] = mapped_column(String, nullable=True)
     sales_channel_label: Mapped[str | None] = mapped_column(String(40), nullable=True)
     external_ref: Mapped[str | None] = mapped_column(String(40), nullable=True)

@@ -28,6 +28,7 @@ import id.kongstudio.cafe.resources.online_menu_add
 import id.kongstudio.cafe.resources.online_menu_search
 import id.kongstudio.cafe.resources.online_picked
 import id.kongstudio.cafe.resources.online_received
+import id.kongstudio.cafe.resources.online_received_hint
 import id.kongstudio.cafe.resources.online_record
 import id.kongstudio.cafe.resources.online_ref
 import id.kongstudio.cafe.resources.online_ref_optional
@@ -45,6 +46,7 @@ import id.kongstudio.cafe.ui.component.moneyfield.MoneyField
 import id.kongstudio.cafe.ui.component.secondarybutton.ButtonTone
 import id.kongstudio.cafe.ui.component.secondarybutton.SecondaryButton
 import id.kongstudio.cafe.ui.component.textfield.AppTextField
+import id.kongstudio.cafe.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
 // Sama dengan batas kolom di server.
@@ -138,6 +140,11 @@ internal fun OnlineSaleFormSheet(
             )
         }
         MoneyField(amount = received, onAmountChange = { received = it }, label = stringResource(Res.string.online_received))
+        AppText(
+            text = stringResource(Res.string.online_received_hint, sources.joinToString("/") { it.label }),
+            role = TextRole.Caption,
+            color = AppTheme.colors.contentMuted,
+        )
     }
 
     choosing?.let { item ->

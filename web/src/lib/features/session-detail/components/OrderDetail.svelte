@@ -49,6 +49,7 @@
 			{/if}
 			{#if order.discount_note}<p class="text-xs text-slate-500">{format(sessionDetailText.discountNote, { note: order.discount_note })}</p>{/if}
 			<p class="flex justify-between gap-3 text-sm font-semibold text-slate-800"><span>{order.sales_channel ? sessionDetailText.onlineReceived : termText.total}</span><span>{formatRupiah(order.total)}</span></p>
+			{#if order.sales_channel}<p class="text-xs text-slate-500">{sessionDetailText.onlineReceivedNote}</p>{/if}
 		</div>
 	</Card>
 

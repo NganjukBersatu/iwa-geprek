@@ -45,7 +45,7 @@ class SourceSalesOut(BaseModel):
     source: str
     sales: int
     menu_value: Decimal
-    # Uang diterima dari platform sebelum komisi.
+    # Uang diterima dari platform, sudah dipotong platform.
     received: Decimal
     cost: Decimal
     gross_profit: Decimal

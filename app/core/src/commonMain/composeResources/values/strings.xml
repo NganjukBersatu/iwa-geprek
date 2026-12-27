@@ -963,14 +963,15 @@
     <string name="online_empty">Belum ada penjualan online di sesi ini.</string>
     <string name="online_no_sources">Sumber penjualan belum diatur. Minta pengelola menambahkannya di web.</string>
     <string name="online_session_closed">Buka sesi kasir untuk mencatat penjualan online.</string>
-    <string name="online_total">%1$d penjualan, total kotor %2$s</string>
+    <string name="online_total">%1$d penjualan, total uang diterima %2$s</string>
     <string name="online_ref">Kode pesanan</string>
     <string name="online_ref_optional">Kode pesanan (opsional)</string>
     <string name="online_source">Sumber</string>
     <string name="online_menu_search">Cari menu</string>
     <string name="online_menu_add">Tambah menu</string>
     <string name="online_picked">Menu dipesan</string>
-    <string name="online_received">Uang diterima (kotor)</string>
+    <string name="online_received">Uang diterima dari aplikasi</string>
+    <string name="online_received_hint">Isi sesuai jumlah yang tertera di aplikasi %1$s.</string>
     <string name="online_save">Simpan</string>
     <string name="online_invalid">Pilih sumber, isi kode pesanan bila diminta, tambahkan menu, dan isi uang diterima.</string>
     <string name="online_saved_queued">Tersimpan di tablet dan akan dikirim saat tersambung.</string>
@@ -983,7 +984,7 @@
     <string name="online_cancel_confirm">Ya, batalkan</string>
     <string name="online_cancel_others">Hanya pencatat penjualan ini yang dapat membatalkannya dari tablet.</string>
     <string name="online_close_title">Penjualan online sesi ini</string>
-    <string name="online_close_note">Total kotor, tidak dihitung dalam uang laci.</string>
+    <string name="online_close_note">Uang dari aplikasi tidak dihitung dalam uang laci.</string>
     <string name="online_close_source">%1$s: %2$d penjualan, %3$s</string>
     <string name="online_close_none">Tidak ada penjualan online di sesi ini</string>
     <string name="online_close_record">Catat penjualan online</string>

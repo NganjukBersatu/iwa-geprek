@@ -34,7 +34,7 @@
 			<RangeTableCard
 				query={{ branch: peak.query.branch, range: peak.query.range }}
 				title={channelDiscountReportText.sourceTitle}
-				description="{peak.periodLabel} · {termText.productCostOnly}"
+				description="{peak.periodLabel} · {termText.productCostOnly} {channelDiscountReportText.receivedNote}"
 				empty={channelDiscountReportText.sourceEmpty}
 				columns={onlineSourceColumns}
 				rowKey={(row) => row.source}

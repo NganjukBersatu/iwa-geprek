@@ -10,7 +10,8 @@ export const channelDiscountReportText = {
 	source: 'Sumber',
 	sales: 'Penjualan',
 	menuValue: 'Nilai menu',
-	received: 'Uang diterima (kotor)',
+	received: 'Uang diterima',
+	receivedNote: 'Uang diterima sudah dipotong platform, sehingga bisa dibandingkan dengan nilai menu.',
 	cost: 'HPP',
 	grossProfit: 'Laba kotor',
 	loadFailed: 'Data tidak dapat dimuat.'

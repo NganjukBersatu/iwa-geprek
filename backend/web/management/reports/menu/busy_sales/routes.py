@@ -54,7 +54,7 @@ def online_sources(
     db: Session = Depends(get_db),
     user: User = Depends(require_gate(gates.BUSY_SALES)),
 ):
-    """Platform sales per source; the money is gross, before the platform's commission."""
+    """Platform sales per source; the money is what the platform paid out, after its own cut."""
     try:
         return service.online_sources(db, start, end, outlet_id)
     except DomainError as error:

@@ -113,7 +113,7 @@ internal class OrderDraft(
     val clientId: String = newClientId(),
 )
 
-/** Sumber, kode pesanan, dan uang diterima (kotor) dari satu penjualan platform. */
+/** Sumber, kode pesanan, dan uang diterima (sudah dipotong platform) dari satu penjualan platform. */
 internal class OnlineDraft(val channelId: String, val externalRef: String?, val received: Long)
 
 /** Panggilan kasir atas nama karyawan yang memindai QR ([token]) dari tablet kasir ([deviceToken]); cabangnya cabang tablet. */
