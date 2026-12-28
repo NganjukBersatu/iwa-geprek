@@ -1,10 +1,10 @@
 """Database reads for the admin's attendance screens."""
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import ColumnElement, DateTime, String, cast, delete, exists, func, literal, null, or_, select, union_all
+from sqlalchemy import ColumnElement, DateTime, String, cast, delete, exists, func, literal, null, or_, select, union_all, update
 from sqlalchemy.orm import Session
 
 from app.core.clock import now, today
@@ -12,8 +12,10 @@ from app.core.date_range import range_end, range_start
 from app.core.search import contains
 from app.models.attendance import PRESENT_STATUSES, Attendance, AttendanceStatus
 from app.models.attendance_clock_event import AttendanceClockEvent
+from app.models.day_off import DayOff
 from app.models.leave_request import LeaveRequest, LeaveStatus
 from app.models.outlet import Outlet
+from app.models.regular_shift import RegularShift
 from app.models.schedule import Schedule
 from app.models.shift_code import ShiftCode
 from app.models.user import User
@@ -293,3 +295,51 @@ def outlets_by_id(db: Session, ids: Iterable[str]) -> dict[str, Outlet]:
     if not wanted:
         return {}
     return {outlet.id: outlet for outlet in db.scalars(select(Outlet).where(Outlet.id.in_(wanted))).all()}
+
+
+def _in_range(statement, model: type[Attendance] | type[Schedule] | type[DayOff], start: date, end: date, outlet_id: str | None, user_ids: Collection[str] | None):
+    statement = statement.where(model.date >= start, model.date <= end)
+    if outlet_id:
+        statement = statement.where(model.outlet_id == outlet_id)
+    if user_ids is not None:
+        statement = statement.where(model.user_id.in_(user_ids))
+    return statement
+
+
+def records_in(db: Session, start: date, end: date, outlet_id: str | None, user_ids: Collection[str] | None = None, *, lock: bool = False) -> list:
+    """Only the columns a removal needs, because a year of a whole branch is many rows."""
+    statement = _in_range(
+        select(Attendance.id, Attendance.user_id, Attendance.date, Attendance.clock_in_at, Attendance.schedule_id), Attendance, start, end, outlet_id, user_ids
+    )
+    return list(db.execute(statement.with_for_update() if lock else statement).all())
+
+
+def schedules_in(db: Session, start: date, end: date, outlet_id: str | None, user_ids: Collection[str] | None = None, *, lock: bool = False) -> list:
+    statement = _in_range(select(Schedule.id, Schedule.user_id, Schedule.date), Schedule, start, end, outlet_id, user_ids)
+    return list(db.execute(statement.with_for_update() if lock else statement).all())
+
+
+def days_off_in(db: Session, start: date, end: date, outlet_id: str | None, user_ids: Collection[str] | None = None) -> list:
+    return list(db.execute(_in_range(select(DayOff.id, DayOff.user_id, DayOff.date), DayOff, start, end, outlet_id, user_ids)).all())
+
+
+def users(db: Session, ids: Collection[str]) -> list[User]:
+    return list(db.scalars(select(User).where(User.id.in_(ids))).all())
+
+
+def repeating_users(db: Session, ids: Collection[str]) -> set[str]:
+    return set(db.scalars(select(RegularShift.user_id).where(RegularShift.user_id.in_(ids))).all())
+
+
+def delete_records(db: Session, ids: Collection[str]) -> None:
+    """The clock events go first, in the same transaction, because they point at the records."""
+    if not ids:
+        return
+    db.execute(delete(AttendanceClockEvent).where(AttendanceClockEvent.attendance_id.in_(ids)))
+    db.execute(delete(Attendance).where(Attendance.id.in_(ids)))
+
+
+def reopen_schedules(db: Session, ids: Collection[str]) -> None:
+    """A kept schedule whose record is removed can be clocked in again."""
+    if ids:
+        db.execute(update(Schedule).where(Schedule.id.in_(ids)).values(clock_in_used=False))

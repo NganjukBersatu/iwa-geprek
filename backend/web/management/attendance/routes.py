@@ -11,12 +11,22 @@ from app.core.date_range import Bound
 from app.core.errors import DomainError
 from app.core.http import public_base_url
 from app.models.attendance import AttendanceStatus
+from app.employee.schedule.constants import PERMISSION_MANAGE as PERMISSION_MANAGE_SCHEDULE
 from app.models.user import User
-from web.management.attendance import service
+from web.management.attendance import removal, service
 from web.management.attendance.constants import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, PERMISSION_MANAGE
-from web.management.attendance.domain import AttendanceChanges, AttendanceFilter, MarkDraft
-from web.management.attendance.mappers import attendance_list_out, attendance_out, attendance_page_out
-from web.management.attendance.schemas import AttendanceOut, AttendancePageOut, EditIn, MarkIn
+from web.management.attendance.domain import AttendanceChanges, AttendanceFilter, MarkDraft, RemovalCounts, RemovalRange
+from web.management.attendance.mappers import attendance_list_out, attendance_out, attendance_page_out, removal_person_out
+from web.management.attendance.schemas import (
+    AttendanceOut,
+    AttendancePageOut,
+    EditIn,
+    MarkIn,
+    RemovalCountsOut,
+    RemovalIn,
+    RemovalPersonOut,
+    RemovalRangeIn,
+)
 from app.core.sorting import Sort
 
 router = APIRouter(prefix="/attendance", tags=["v2-attendance-manage"])
@@ -91,6 +101,38 @@ def mark_attendance(
     draft = MarkDraft(**body.model_dump())
     with _domain_errors():
         return attendance_out(service.mark(db, admin, draft), public_base_url())
+
+
+@router.post("/removal/preview", response_model=list[RemovalPersonOut])
+def preview_removal(
+    body: RemovalRangeIn,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_permission(PERMISSION_MANAGE)),
+):
+    """Changes nothing: what each person holds in the range."""
+    with _domain_errors():
+        return [removal_person_out(person) for person in removal.preview(db, admin, RemovalRange(body.start, body.end, body.outlet_id))]
+
+
+@router.post("/removal", response_model=RemovalCountsOut)
+def remove_range(
+    body: RemovalIn,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_permission(PERMISSION_MANAGE)),
+):
+    if body.include_schedules:
+        require_permission(PERMISSION_MANAGE_SCHEDULE)(admin)
+    with _domain_errors():
+        removed = removal.remove(
+            db,
+            admin,
+            RemovalRange(body.start, body.end, body.outlet_id),
+            body.user_ids,
+            body.include_schedules,
+            body.stop_repeating,
+            RemovalCounts(**body.expected.model_dump()),
+        )
+    return RemovalCountsOut(records=removed.records, schedules=removed.schedules, days_off=removed.days_off)
 
 
 @router.get("/{record_id}", response_model=AttendanceOut)

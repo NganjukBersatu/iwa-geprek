@@ -12,10 +12,15 @@
 	import { pageText } from '$lib/text/pages';
 	import { page } from '$app/state';
 	import { LEAVE_TAB } from '$lib/nav/pages';
+	import { access } from '$lib/auth/access.svelte';
+	import Button from '$lib/components/button/Button.svelte';
+	import AttendanceRemovalDialog from '$lib/features/attendance-list/components/AttendanceRemovalDialog.svelte';
+	import { attendanceRemovalText } from '$lib/text/attendance-removal';
 
 	const attendance = new AttendanceListState();
 	const leave = new LeaveRequestsState();
 	leave.onchanged = () => void attendance.refresh();
+	let removing = $state(false);
 
 	let tab = $state(page.url.searchParams.get('tab') === LEAVE_TAB ? LEAVE_TAB : 'absensi');
 
@@ -35,6 +40,11 @@
 	description={pageText.attendanceListDescription}
 	loadingText={pageText.loadingAttendance}
 >
+	{#snippet actions()}
+		{#if tab !== LEAVE_TAB && access.allows('mark_attendance')}
+			<Button label={attendanceRemovalText.open} icon="trash" variant="danger" onclick={() => (removing = true)} />
+		{/if}
+	{/snippet}
 	{#snippet children()}
 		<Tabs {tabs} label={pageText.pageContents} bind:value={tab} class="-mt-2" />
 		{#key tab}
@@ -48,3 +58,7 @@
 		{/key}
 	{/snippet}
 </ManageShell>
+
+{#if removing}
+	<AttendanceRemovalDialog onclose={() => (removing = false)} onremoved={() => void attendance.refresh()} />
+{/if}

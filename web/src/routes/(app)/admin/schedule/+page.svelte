@@ -10,9 +10,13 @@
 	import { ScheduleState } from '$lib/features/schedule/schedule.svelte';
 	import { scheduleText } from '$lib/text/schedule';
 	import { pageText } from '$lib/text/pages';
+	import { access } from '$lib/auth/access.svelte';
+	import AttendanceRemovalDialog from '$lib/features/attendance-list/components/AttendanceRemovalDialog.svelte';
+	import { attendanceRemovalText } from '$lib/text/attendance-removal';
 
 	const schedule = new ScheduleState();
 	const edit = new DayEdit(schedule);
+	let removing = $state(false);
 </script>
 
 <ManageShell
@@ -31,8 +35,15 @@
 				{#if schedule.view === 'list'}<MoreButton selection={schedule.selection} />{/if}
 			</ButtonRow>
 		{/if}
+		{#if access.allows('mark_attendance')}
+			<Button label={attendanceRemovalText.open} icon="trash" variant="danger" onclick={() => (removing = true)} />
+		{/if}
 	{/snippet}
 	{#snippet children()}
 		<ScheduleView {schedule} {edit} />
 	{/snippet}
 </ManageShell>
+
+{#if removing}
+	<AttendanceRemovalDialog onclose={() => (removing = false)} onremoved={() => void schedule.load()} />
+{/if}

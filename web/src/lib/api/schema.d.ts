@@ -5421,6 +5421,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/attendance/removal/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Removal
+         * @description Changes nothing: what each person holds in the range.
+         */
+        post: operations["preview_removal_web_management_attendance_removal_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/management/attendance/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Range */
+        post: operations["remove_range_web_management_attendance_removal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/attendance/{record_id}": {
         parameters: {
             query?: never;
@@ -14864,6 +14901,95 @@ export interface components {
             version: string;
             /** Read */
             read: boolean;
+        };
+        /** RemovalCountsOut */
+        RemovalCountsOut: {
+            /** Records */
+            records: number;
+            /** Schedules */
+            schedules: number;
+            /** Days Off */
+            days_off: number;
+        };
+        /** RemovalIn */
+        RemovalIn: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Outlet Id
+             * @description Only for accounts without a branch; empty means every branch
+             */
+            outlet_id?: string | null;
+            /** User Ids */
+            user_ids: string[];
+            /** Include Schedules */
+            include_schedules: boolean;
+            /**
+             * Stop Repeating
+             * @description With the schedules, also ends the weekly schedule of the chosen people
+             * @default false
+             */
+            stop_repeating: boolean;
+            /** @description The counts of the summary that was confirmed; nothing is removed when they no longer match */
+            expected: components["schemas"]["RemovalCountsOut"];
+        };
+        /** RemovalPersonOut */
+        RemovalPersonOut: {
+            /** Records */
+            records: number;
+            /** Schedules */
+            schedules: number;
+            /** Days Off */
+            days_off: number;
+            /** User Id */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Username */
+            username: string;
+            /**
+             * Clocked
+             * @description Records that already hold a clock-in
+             */
+            clocked: number;
+            /**
+             * Record Days
+             * @description Dates with an attendance record
+             */
+            record_days: number;
+            /**
+             * Days
+             * @description Dates with a record, a shift or a day off
+             */
+            days: number;
+            /** Repeats */
+            repeats: boolean;
+        };
+        /** RemovalRangeIn */
+        RemovalRangeIn: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Outlet Id
+             * @description Only for accounts without a branch; empty means every branch
+             */
+            outlet_id?: string | null;
         };
         /**
          * ReplacementStatus
@@ -31102,6 +31228,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendanceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_removal_web_management_attendance_removal_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovalRangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalPersonOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_range_web_management_attendance_removal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalCountsOut"];
                 };
             };
             /** @description Validation Error */

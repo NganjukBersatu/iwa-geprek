@@ -10,3 +10,6 @@ ABSENT_BUT_CAME = (
 PRESENT_NEEDS_CLOCK_IN = "Status hadir/telat harus punya jam masuk"
 CLOCK_OUT_BEFORE_IN = "Jam pulang lebih awal dari jam masuk"
 RANGE_BACKWARDS = "Tanggal akhir lebih awal dari tanggal awal"
+REMOVAL_TOO_LONG = "Rentang tanggal paling panjang {days} hari."
+REMOVAL_CHANGED = "Data pada rentang ini sudah berubah. Periksa ringkasannya lagi sebelum menghapus."
+NOTHING_TO_REMOVE = "Tidak ada yang bisa dihapus pada pilihan ini."

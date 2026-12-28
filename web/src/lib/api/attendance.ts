@@ -1,5 +1,5 @@
 import { del, patch, post, request, toQuery, type SortParam } from './http';
-import type { AttendanceEdit, AttendanceMark, AttendancePage, AttendanceRecord, AttendanceStatus } from './types';
+import type { AttendanceEdit, AttendanceMark, AttendancePage, AttendanceRecord, AttendanceRemoval, AttendanceRemovalCounts, AttendanceRemovalPerson, AttendanceRemovalRange, AttendanceStatus } from './types';
 
 const BASE = '/web/management/attendance';
 
@@ -22,5 +22,7 @@ export const attendanceApi = {
 	range: (params: Pick<AttendanceParams, 'start' | 'end' | 'user_id'>): Promise<AttendanceRecord[]> => request(`${BASE}/range?${toQuery(params)}`),
 	mark: (body: AttendanceMark): Promise<AttendanceRecord> => post(`${BASE}/mark`, body),
 	edit: (id: string, body: AttendanceEdit): Promise<AttendanceRecord> => patch(`${BASE}/${id}`, body),
-	remove: (id: string): Promise<void> => del(`${BASE}/${id}`)
+	remove: (id: string): Promise<void> => del(`${BASE}/${id}`),
+	previewRemoval: (body: AttendanceRemovalRange): Promise<AttendanceRemovalPerson[]> => post(`${BASE}/removal/preview`, body),
+	removeRange: (body: AttendanceRemoval): Promise<AttendanceRemovalCounts> => post(`${BASE}/removal`, body)
 };

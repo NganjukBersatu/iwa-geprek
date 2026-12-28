@@ -5,8 +5,8 @@ from app.core.http import static_url
 from app.models.attendance import Attendance
 from app.models.attendance_clock_event import CLOCK_IN, CLOCK_OUT, AttendanceClockEvent
 from web.management.attendance.constants import LATE_SUBMISSION_AFTER
-from web.management.attendance.domain import AttendanceEntry, AttendancePage
-from web.management.attendance.schemas import AttendanceOut, AttendancePageOut, BranchPointOut, ProofOut
+from web.management.attendance.domain import AttendanceEntry, AttendancePage, RemovalPerson
+from web.management.attendance.schemas import AttendanceOut, AttendancePageOut, BranchPointOut, ProofOut, RemovalPersonOut
 
 
 def _submission(events: tuple[AttendanceClockEvent, ...], kind: str) -> tuple[datetime | None, bool, bool]:
@@ -95,3 +95,18 @@ def attendance_list_out(entries: list[AttendanceEntry], base_url: str) -> list[A
 
 def attendance_page_out(page: AttendancePage, base_url: str) -> AttendancePageOut:
     return AttendancePageOut(items=attendance_list_out(page.entries, base_url), total=page.total, page=page.page, size=page.size)
+
+
+def removal_person_out(person: RemovalPerson) -> RemovalPersonOut:
+    return RemovalPersonOut(
+        user_id=person.user_id,
+        name=person.name,
+        username=person.username,
+        records=person.records,
+        clocked=person.clocked,
+        schedules=person.schedules,
+        days_off=person.days_off,
+        record_days=len(person.record_dates),
+        days=len(person.record_dates | person.planned_dates),
+        repeats=person.repeats,
+    )

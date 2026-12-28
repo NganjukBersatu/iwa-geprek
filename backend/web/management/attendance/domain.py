@@ -67,3 +67,33 @@ class AttendancePage:
     total: int = 0
     page: int = 1
     size: int = 20
+
+
+@dataclass(frozen=True)
+class RemovalRange:
+    start: date
+    end: date
+    outlet_id: str | None = None
+
+
+@dataclass(frozen=True)
+class RemovalCounts:
+    records: int = 0
+    schedules: int = 0
+    days_off: int = 0
+
+
+@dataclass
+class RemovalPerson:
+    """What one person holds in the range; [repeats] means a weekly schedule keeps adding new days ahead."""
+
+    user_id: str
+    name: str
+    username: str
+    repeats: bool
+    records: int = 0
+    clocked: int = 0
+    schedules: int = 0
+    days_off: int = 0
+    record_dates: set[date] = field(default_factory=set)
+    planned_dates: set[date] = field(default_factory=set)

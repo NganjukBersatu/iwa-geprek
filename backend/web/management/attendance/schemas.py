@@ -3,7 +3,7 @@ from datetime import date, datetime
 from pydantic import BaseModel, Field
 
 from app.models.attendance import AttendanceStatus
-from web.management.attendance.constants import MAX_NOTE_LENGTH
+from web.management.attendance.constants import MAX_NOTE_LENGTH, MAX_REMOVAL_PEOPLE
 
 
 class MarkIn(BaseModel):
@@ -83,3 +83,32 @@ class AttendancePageOut(BaseModel):
     total: int
     page: int
     size: int
+
+
+class RemovalRangeIn(BaseModel):
+    start: date
+    end: date
+    outlet_id: str | None = Field(None, description="Only for accounts without a branch; empty means every branch")
+
+
+class RemovalCountsOut(BaseModel):
+    records: int = Field(ge=0)
+    schedules: int = Field(ge=0)
+    days_off: int = Field(ge=0)
+
+
+class RemovalPersonOut(RemovalCountsOut):
+    user_id: str
+    name: str
+    username: str
+    clocked: int = Field(description="Records that already hold a clock-in")
+    record_days: int = Field(description="Dates with an attendance record")
+    days: int = Field(description="Dates with a record, a shift or a day off")
+    repeats: bool
+
+
+class RemovalIn(RemovalRangeIn):
+    user_ids: list[str] = Field(min_length=1, max_length=MAX_REMOVAL_PEOPLE)
+    include_schedules: bool
+    stop_repeating: bool = Field(False, description="With the schedules, also ends the weekly schedule of the chosen people")
+    expected: RemovalCountsOut = Field(description="The counts of the summary that was confirmed; nothing is removed when they no longer match")
