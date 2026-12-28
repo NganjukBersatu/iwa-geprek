@@ -5,6 +5,7 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from app.core.business_days import valid_orders_in
+from app.models.order import Order
 
 from web.management.reports.common import TENTH, month_to_date, optional_percent
 from web.management.reports.menu import item_summary
@@ -53,7 +54,8 @@ def _average(counted: dict[Decimal, int]) -> Decimal:
 def kitchen(db: Session, start: date | None, end: date | None, threshold: int, outlet_id: str | None) -> Kitchen:
     """Averages cover served orders only; orders still on the board are counted separately."""
     start, end = month_to_date(start, end)
-    conditions = valid_orders_in(start, end, outlet_id)
+    # Penjualan online tidak pernah diukur waktu sajinya, jadi tidak ikut laporan dapur.
+    conditions = (*valid_orders_in(start, end, outlet_id), Order.sales_channel_id.is_(None))
     unserved = repository.count_unserved(db, conditions)
 
     counted: dict[Decimal, int] = {}

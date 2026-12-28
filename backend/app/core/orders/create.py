@@ -216,6 +216,8 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
         order.receipt_number = receipt_numbers.following(db, order.outlet_id, session.business_day)
     if sale.online is None:
         stations.prepare_tasks(db, order)
+    else:
+        stations.serve_without_tasks(db, order)
 
     try:
         db.commit()
