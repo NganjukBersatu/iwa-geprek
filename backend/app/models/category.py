@@ -12,8 +12,6 @@ class Category(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True)
     kind: Mapped[str] = mapped_column(String(20))
     name: Mapped[str] = mapped_column(String(100))
-    # Hanya kategori menu: food, drink, atau kosong bila belum ditandai.
-    menu_group: Mapped[str | None] = mapped_column(Text, nullable=True)
     station: Mapped[str | None] = mapped_column(String(10), nullable=True)
     station_id: Mapped[str | None] = mapped_column(String, nullable=True)
     # Hanya catatan pesanan yang punya cabang; kosong berarti catatan umum lama yang berlaku di semua cabang.

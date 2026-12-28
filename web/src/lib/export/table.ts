@@ -11,7 +11,7 @@ export const EXPORT_FORMATS: { format: ExportFormat; label: string; icon: string
 ];
 
 /** What a screen lends to the download menu: its title, the columns it shows, and a way to get the rows to put in. */
-export type Exporter<T> = { title: string; variant?: string; columns: Column<T>[]; rows: () => Promise<T[]> };
+export type Exporter<T> = { title: string; columns: Column<T>[]; rows: () => Promise<T[]> };
 
 /** The one way to download a list: the rows go through the same columns the table shows, and the server builds the file. Returns how many rows went in. */
 export async function exportTable<T>(format: ExportFormat, exporter: Exporter<T>): Promise<number> {

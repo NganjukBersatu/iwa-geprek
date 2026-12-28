@@ -15,4 +15,4 @@ SORTING: RowSorting[MenuCategoryRecordOut] = RowSorting(
 
 def category_out(row: Row) -> MenuCategoryRecordOut:
     category, menu_count, station_name = row
-    return MenuCategoryRecordOut(id=category.id, name=category.name, menu_group=category.menu_group, menu_count=menu_count, station_name=station_name)
+    return MenuCategoryRecordOut(id=category.id, name=category.name, menu_count=menu_count, station_name=station_name)

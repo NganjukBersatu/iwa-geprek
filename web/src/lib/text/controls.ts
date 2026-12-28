@@ -56,8 +56,6 @@ export const controlText = {
 	nextMonth: 'Bulan berikutnya',
 	filter: 'Filter',
 	chooseDate: 'Pilih tanggal...',
-	dateRange: 'Rentang tanggal',
-	periodShown: 'Periode: {range}',
 	searchFilterPlaceholder: 'Cari filter atau pilihan...',
 	searchFilter: 'Cari filter atau pilihan',
 	clearAllFilters: 'Hapus semua filter',

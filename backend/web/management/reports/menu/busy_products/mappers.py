@@ -1,6 +1,6 @@
 """Turns the busy-products report into its response schema."""
-from web.management.reports.menu.busy_products.domain import BusyProducts, DailySales
-from web.management.reports.menu.busy_products.schemas import BusyProductRowOut, BusyProductsOut, DailyProductOut, DailySalesOut, ProductSeriesOut, TimeSlotOut
+from web.management.reports.menu.busy_products.domain import BusyProducts
+from web.management.reports.menu.busy_products.schemas import BusyProductRowOut, BusyProductsOut, ProductSeriesOut, TimeSlotOut
 from web.management.reports.menu.highlights import highlight_out
 from web.management.reports.menu.time_slots import TimeSlot
 
@@ -19,7 +19,3 @@ def busy_products_out(report: BusyProducts) -> BusyProductsOut:
         highlights=[highlight_out(item) for item in report.highlights],
         rows=[BusyProductRowOut(**vars(row)) for row in report.rows],
     )
-
-
-def daily_sales_out(days: list[DailySales]) -> list[DailySalesOut]:
-    return [DailySalesOut(date=day.date, qty=day.qty, products=[DailyProductOut(**vars(product)) for product in day.products]) for day in days]

@@ -42,13 +42,13 @@ def list_menu_categories(sort: Sort = None, db: Session = Depends(get_db), _: Us
 @router.post("", response_model=MenuCategoryRecordOut, status_code=status.HTTP_201_CREATED)
 def create_menu_category(body: MenuCategoryCreateIn, db: Session = Depends(get_db), _: User = Depends(require_permission(PERMISSION_MANAGE))):
     with _domain_errors():
-        return category_out(service.create(db, body.name, body.menu_group))
+        return category_out(service.create(db, body.name))
 
 
 @router.patch("/{category_id}", response_model=MenuCategoryRecordOut)
 def update_menu_category(category_id: str, body: MenuCategoryUpdateIn, db: Session = Depends(get_db), _: User = Depends(require_permission(PERMISSION_MANAGE))):
     with _domain_errors():
-        return category_out(service.update(db, category_id, body.name, body.model_dump(exclude_unset=True, exclude={"name"})))
+        return category_out(service.update(db, category_id, body.name))
 
 
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)

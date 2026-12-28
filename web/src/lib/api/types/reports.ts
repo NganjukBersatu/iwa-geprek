@@ -31,12 +31,6 @@ export type CategoryReport = Schemas['CategoriesOut'];
 export type CategorySales = Schemas['CategorySalesOut'];
 export type UnsoldMenu = Schemas['UnsoldMenuOut'];
 export type MenuSales = Schemas['MenuSalesOut'];
-export type DailyMenuSales = Schemas['DailyMenuSalesOut'];
-/** Angka yang sama-sama dimiliki baris periode dan baris per hari. */
-export type MenuSalesFigures = Omit<DailyMenuSales, 'day'>;
-export type CategoryGroupSales = Schemas['GroupSalesOut'];
-export type DiscountSource = Schemas['DiscountSourceOut'];
-export type DailySales = Schemas['DailySalesOut'];
 
 export type SalesBreakdown = Schemas['SalesBreakdownOut'];
 export type BreakdownRow = Schemas['BreakdownRowOut'];

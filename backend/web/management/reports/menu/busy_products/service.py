@@ -11,8 +11,8 @@ from web.management.reports.common import CENT, last_days, percent
 from web.management.reports.menu.busy_focus import effective_unit
 from web.management.reports.menu.busy_products import repository
 from web.management.reports.menu.busy_products.constants import SORT_REVENUE, SORT_TIME
-from web.management.reports.menu.busy_products.domain import BusyProductRow, BusyProducts, DailyProduct, DailySales, ProductSeries
-from web.management.reports.menu.constants import METRIC_PRODUCTS, METRIC_SALES, PATTERN_DEFAULT_DAYS, UNIT_DATE, UNIT_MINUTE
+from web.management.reports.menu.busy_products.domain import BusyProductRow, BusyProducts, ProductSeries
+from web.management.reports.menu.constants import METRIC_PRODUCTS, METRIC_SALES, PATTERN_DEFAULT_DAYS, UNIT_MINUTE
 from web.management.reports.menu.highlights import NONE_YET, highlight
 from web.management.reports.menu.sold_orders import count_orders_with_lines, orders_without_lines
 from web.management.reports.menu.time_slots import slot_key, slots
@@ -147,21 +147,3 @@ def busy_products(
         page=page,
         per_page=per_page,
     )
-
-
-def daily_sales(db: Session, start: date | None, end: date | None, hour: int | None, search: str | None, outlet_id: str | None) -> list[DailySales]:
-    """Every day of the range, quiet ones included, with all products sold that day; never paged."""
-    start, end = last_days(start, end, PATTERN_DEFAULT_DAYS)
-    per_day: dict[str, dict[str, int]] = {slot.key: {} for slot in slots(start, end, UNIT_DATE)}
-    conditions = (*valid_orders_in(start, end, outlet_id), *repository.sold_at(hour))
-    for name, moment, qty, _, _ in repository.product_lines(db, conditions, search, False):
-        products = per_day[slot_key(moment, UNIT_DATE)]
-        products[name] = products.get(name, 0) + int(qty or 0)
-    return [
-        DailySales(
-            date=date.fromisoformat(key),
-            qty=sum(products.values()),
-            products=[DailyProduct(name, qty) for name, qty in sorted(products.items(), key=lambda item: (-item[1], item[0]))],
-        )
-        for key, products in per_day.items()
-    ]

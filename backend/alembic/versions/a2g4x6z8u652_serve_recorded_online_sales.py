@@ -1,7 +1,7 @@
 """mark recorded online sales as served
 
 Revision ID: a2g4x6z8u652
-Revises: z1f3w5y7s540
+Revises: y0e2v4x6r438
 Create Date: 2026-12-29 01:00:00.000000
 
 Online sales were saved without a serving time and have no station task, so no screen could ever finish them.
@@ -12,7 +12,7 @@ from typing import Sequence, Union
 from alembic import op
 
 revision: str = 'a2g4x6z8u652'
-down_revision: Union[str, Sequence[str], None] = 'z1f3w5y7s540'
+down_revision: Union[str, Sequence[str], None] = 'y0e2v4x6r438'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

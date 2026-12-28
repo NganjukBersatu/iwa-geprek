@@ -21,15 +21,14 @@ from web.management.reports.menu.busy_products.constants import (
     SORT_PATTERN,
     SORT_QTY,
 )
-from web.management.reports.menu.busy_products.mappers import busy_products_out, daily_sales_out
-from web.management.reports.menu.busy_products.schemas import BusyProductsOut, DailySalesOut
+from web.management.reports.menu.busy_products.mappers import busy_products_out
+from web.management.reports.menu.busy_products.schemas import BusyProductsOut
 from web.management.reports.menu.constants import HOUR_DESCRIPTION, LAST_HOUR, UNIT_HOUR, UNIT_PATTERN
 from web.management.reports import gates
 
 router = APIRouter(prefix="/reports", tags=["v2-reports"])
 
 SHAPE = TypeAdapter(BusyProductsOut)
-DAILY_SHAPE = TypeAdapter(list[DailySalesOut])
 
 
 @router.get("/busy-products", response_model=BusyProductsOut)
@@ -57,30 +56,5 @@ def busy_products(
         return cache.read("web.reports.busy-products", (start, end, unit, hour, sort, series, page, per_page, outlet_id), lambda: busy_products_out(
             service.busy_products(db, start, end, unit, hour, search, sort, series, page, per_page, outlet_id)
         ), SHAPE, cache.REPORT_SECONDS)
-    except DomainError as error:
-        raise as_http(error) from error
-
-
-@router.get("/busy-products/daily", response_model=list[DailySalesOut])
-def daily_products(
-    start: Day | None = Query(None),
-    end: Day | None = Query(None),
-    hour: int | None = Query(None, ge=0, le=LAST_HOUR, description=HOUR_DESCRIPTION),
-    search: str | None = Query(None, max_length=SEARCH_MAX_LENGTH, description="Filters product names"),
-    outlet_id: str | None = Depends(readable_outlet_id),
-    db: Session = Depends(get_db),
-    user: User = Depends(require_gate(gates.BUSY_PRODUCTS)),
-):
-    """Quantity sold per day and per product, for the daily bar chart."""
-    try:
-        if (search or "").strip():
-            return daily_sales_out(service.daily_sales(db, start, end, hour, search, outlet_id))
-        return cache.read(
-            "web.reports.busy-products-daily",
-            (start, end, hour, outlet_id),
-            lambda: daily_sales_out(service.daily_sales(db, start, end, hour, search, outlet_id)),
-            DAILY_SHAPE,
-            cache.REPORT_SECONDS,
-        )
     except DomainError as error:
         raise as_http(error) from error

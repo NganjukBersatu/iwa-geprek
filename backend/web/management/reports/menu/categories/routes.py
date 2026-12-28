@@ -13,13 +13,12 @@ from app.models.user import User
 from web.management.reports.common import as_http
 from web.management.reports import gates
 from web.management.reports.menu.categories import service
-from web.management.reports.menu.categories.mappers import categories_out, daily_menus_out
-from web.management.reports.menu.categories.schemas import CategoriesOut, DailyMenuSalesOut
+from web.management.reports.menu.categories.mappers import categories_out
+from web.management.reports.menu.categories.schemas import CategoriesOut
 
 router = APIRouter(prefix="/reports", tags=["v2-reports"])
 
 SHAPE = TypeAdapter(CategoriesOut)
-DAILY_SHAPE = TypeAdapter(list[DailyMenuSalesOut])
 
 
 @router.get("/categories", response_model=CategoriesOut)
@@ -40,27 +39,6 @@ def category_sales(
             (start, end, outlet_id, sort, unsold_sort, menu_sort),
             lambda: categories_out(service.categories(db, start, end, outlet_id), sort, unsold_sort, menu_sort),
             SHAPE,
-            cache.REPORT_SECONDS,
-        )
-    except DomainError as error:
-        raise as_http(error) from error
-
-
-@router.get("/categories/daily", response_model=list[DailyMenuSalesOut])
-def daily_category_sales(
-    start: Day | None = Query(None),
-    end: Day | None = Query(None),
-    outlet_id: str | None = Depends(readable_outlet_id),
-    db: Session = Depends(get_db),
-    user: User = Depends(require_gate(gates.CATEGORIES)),
-):
-    """Sales per business day and per menu, for the daily download; the days of a menu add up to its period total."""
-    try:
-        return cache.read(
-            "web.reports.categories.daily",
-            (start, end, outlet_id),
-            lambda: daily_menus_out(service.daily_menus(db, start, end, outlet_id)),
-            DAILY_SHAPE,
             cache.REPORT_SECONDS,
         )
     except DomainError as error:

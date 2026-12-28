@@ -1,6 +1,6 @@
 import { api } from '$lib/api';
 import type { BusyProductsParams, ProductSort, TimeUnit } from '$lib/api/reports';
-import type { BusyProductRow, BusyProducts, DailySales, Highlight } from '$lib/api/types';
+import type { BusyProductRow, BusyProducts, Highlight } from '$lib/api/types';
 import { pageSize } from '$lib/components/pager/size.svelte';
 import { collectPages } from '../manage/collect';
 import { createReportFilters } from '../report/filters';
@@ -18,8 +18,6 @@ export type ProductPeakQuery = ReportQuery & {
 
 const SERIES = 5;
 
-export type ProductPeakReport = BusyProducts & { bestSellers: BusyProducts['series']; daily: DailySales[] };
-
 export const sortOptions = [
 	{ value: 'qty', label: productPeakText.bestSelling },
 	{ value: 'revenue', label: termText.revenue },
@@ -28,7 +26,7 @@ export const sortOptions = [
 
 const unitNames: Record<TimeUnit | 'minute', string> = { hour: termText.hour, weekday: termText.day, date: termText.date, month: productPeakText.month, minute: productPeakText.minutes };
 
-export class ProductPeakState extends ReportState<ProductPeakQuery, ProductPeakReport> {
+export class ProductPeakState extends ReportState<ProductPeakQuery, BusyProducts> {
 	filters = createReportFilters([
 		...timeUnitFilters,
 		{ kind: 'select', key: 'urut', label: productPeakText.tableOrder, options: sortOptions, empty: 'qty' }
@@ -76,13 +74,8 @@ export class ProductPeakState extends ReportState<ProductPeakQuery, ProductPeakR
 		this.filters.clear('jam');
 	}
 
-	protected async fetch(query: ProductPeakQuery): Promise<ProductPeakReport> {
-		const table = api.reports.busyProducts(this.params(query, this.page, pageSize.value));
-		// Urutan omzet membuat `series` berperingkat omzet, sedangkan diagram terlaris selalu menurut jumlah.
-		const byQuantity = query.sort === 'revenue' ? api.reports.busyProducts(this.params({ ...query, sort: 'qty' }, 1, pageSize.value)) : table;
-		const byDay = api.reports.dailyProducts({ ...rangeParams(query.range), hour: query.hour ?? undefined, search: query.search || undefined });
-		const [report, ranked, daily] = await Promise.all([table, byQuantity, byDay]);
-		return { ...report, bestSellers: ranked.series, daily };
+	protected fetch(query: ProductPeakQuery): Promise<BusyProducts> {
+		return api.reports.busyProducts(this.params(query, this.page, pageSize.value));
 	}
 
 	async exportRows(): Promise<BusyProductRow[]> {

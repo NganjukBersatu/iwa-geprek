@@ -21,15 +21,12 @@
 		title,
 		description,
 		extra,
-		bar,
 		children
 	}: {
 		report: ReportState<Q, D>;
 		title: string;
 		description: string;
 		extra?: Snippet;
-		/** Kendali yang selalu terlihat di bawah judul, misalnya pindah hari. */
-		bar?: Snippet;
 		children: Snippet<[D]>;
 	} = $props();
 
@@ -49,8 +46,6 @@
 			{@render extra?.()}
 		{/snippet}
 	</PageHeader>
-
-	{@render bar?.()}
 
 	<FilterChips filters={report.filters} />
 
