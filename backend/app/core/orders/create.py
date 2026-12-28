@@ -209,15 +209,12 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
             order.cash_received = order.total
         overpayment.sync(db, order, method)
     # A visit is a customer finishing an order, not merely being seen by the camera.
-    if order.customer_id and not sale.open_bill and sale.online is None:
+    if order.customer_id and not sale.open_bill:
         customers.count_visit(db, order.customer_id, order.outlet_id)
     if not order.receipt_number:
         # Tablet gagal mengambil nomor sebelum bayar; pesanan tetap harus bernomor.
         order.receipt_number = receipt_numbers.following(db, order.outlet_id, session.business_day)
-    if sale.online is None:
-        stations.prepare_tasks(db, order)
-    else:
-        stations.serve_without_tasks(db, order)
+    stations.prepare_tasks(db, order)
 
     try:
         db.commit()

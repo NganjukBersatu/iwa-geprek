@@ -140,11 +140,6 @@ def prepare_tasks(db: Session, order: Order) -> None:
         log.exception("station tasks not prepared", extra={"order_id": order.id})
 
 
-def serve_without_tasks(db: Session, order: Order) -> None:
-    # Penjualan online dicatat sesudah makanannya diserahkan, jadi selesai pada waktu jualnya tanpa tugas stasiun.
-    _settle(db, order, order.created_at)
-
-
 def _add_tasks(db: Session, order: Order, items: list[OrderItem], setup: setup_rules.BranchSetup, correction: Correction | None) -> None:
     makers = setup_rules.makers_of_menus(db, order.outlet_id, {item.menu_item_id for item in items if item.menu_item_id})
     delivery = setup.delivery_for(order.order_type)
