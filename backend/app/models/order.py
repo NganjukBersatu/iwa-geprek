@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, DateTime, Integer, Numeric, String, text
+from sqlalchemy import Boolean, ColumnElement, DateTime, Integer, Numeric, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -42,6 +42,8 @@ class Order(Base):
     discount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     partner_covered: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"), server_default=text("0"))
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    # Bagian dari total yang merupakan pajak titipan pelanggan, bukan pendapatan.
+    tax_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"), server_default=text("0"))
     discount_type: Mapped[str | None] = mapped_column(String(8), nullable=True)
     discount_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
     discount_purpose: Mapped[str | None] = mapped_column(String(20), nullable=True)
@@ -64,6 +66,11 @@ class Order(Base):
     # Rises with every change of an open bill; a payer sends the version it saw, so a stale total is refused.
     version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
     settle_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+    @classmethod
+    def revenue(cls) -> ColumnElement[Decimal]:
+        """Pendapatan satu pesanan: total tanpa pajak titipan; uang yang diterima tetap memakai total."""
+        return cls.total - cls.tax_total
 
     @classmethod
     def is_cash(cls):

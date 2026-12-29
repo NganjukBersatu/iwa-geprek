@@ -22,6 +22,7 @@ import id.kongstudio.cafe.resources.session_drawer_spent
 import id.kongstudio.cafe.resources.session_method_row
 import id.kongstudio.cafe.resources.session_methods_failed
 import id.kongstudio.cafe.resources.session_noncash_revenue
+import id.kongstudio.cafe.resources.session_online_revenue
 import id.kongstudio.cafe.resources.session_other_fund_spent
 import id.kongstudio.cafe.resources.session_real_revenue
 import id.kongstudio.cafe.resources.session_shopping_fund_used
@@ -67,7 +68,8 @@ internal fun SessionMoneyCharts(session: SessionItem, methods: MethodsState, mod
                 // Satu metode saja berarti satu irisan 100%, yang tidak membandingkan apa pun; angkanya tetap di kartu sebelah.
                 val split = listOf(
                     DonutSlice(stringResource(Res.string.session_cash_revenue), session.cashRevenue, colors.primary),
-                    DonutSlice(stringResource(Res.string.session_noncash_revenue), session.nonCashRevenue, colors.accent),
+                    DonutSlice(stringResource(Res.string.session_noncash_revenue), session.nonCashRevenue - session.onlineRevenue, colors.accent),
+                    DonutSlice(stringResource(Res.string.session_online_revenue), session.onlineRevenue, colors.violet),
                 )
                 if (split.count { it.value > 0 } >= 2) DonutChart(slices = split, valueText = ::formatRupiah)
             }

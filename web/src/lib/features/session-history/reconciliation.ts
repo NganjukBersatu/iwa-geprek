@@ -39,7 +39,8 @@ function checkValue(actual: string | null, recorded: string): string {
 /** What happened outside the drawer in the same session. */
 export function outsideFigures(row: SessionHistoryRow): Figure[] {
 	return [
-		{ label: sessionHistoryText.nonCashRevenue, value: formatRupiah(row.non_cash_revenue) },
+		{ label: sessionHistoryText.nonCashRevenue, value: formatRupiah(Number(row.non_cash_revenue) - Number(row.online_revenue)) },
+		{ label: sessionHistoryText.onlineRevenue, value: formatRupiah(row.online_revenue) },
 		...(row.method_checks ?? []).map((check) => ({ label: format(sessionHistoryText.methodReceived, { method: check.label }), value: checkValue(check.actual, check.recorded) })),
 		{ label: sessionHistoryText.otherFundsExpense, value: formatRupiah(row.other_fund_expenses) },
 		{ label: sessionHistoryText.spendingUsage, value: formatRupiah(row.shopping_fund_used) },

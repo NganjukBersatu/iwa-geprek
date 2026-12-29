@@ -1,7 +1,7 @@
 import { QUIET_VALUE } from '$lib/components/table/quiet-value';
 import type { StockRow } from '$lib/api/types';
 import type { Column } from '$lib/components/table/types';
-import { formatNumberOrDash, formatPercentOrDash, formatRupiahOrDash } from '$lib/format/currency';
+import { formatNumberOrDash, formatRupiahOrDash } from '$lib/format/currency';
 import { replacementOf } from './labels';
 import { usagePerDay } from '../ingredient-count-detail/columns';
 import { termText } from '$lib/text/terms';
@@ -21,13 +21,12 @@ export const stockColumns: Column<StockRow>[] = [
 	{ key: 'rnd', label: 'RnD', value: (row) => formatNumberOrDash(row.rnd), sort: 'rnd' },
 	{ key: 'penyesuaian', label: stockReportText.adjustment, value: (row) => formatNumberOrDash(row.adjustment), class: (row) => (Number(row.adjustment) === 0 ? QUIET_VALUE : ''), sort: 'adjustment' },
 	{ key: 'stok_akhir', label: stockReportText.closingStock, value: (row) => formatNumberOrDash(row.closing_stock), class: (row) => (negative(row.closing_stock) ? 'font-semibold text-warning-700' : 'font-semibold'), sort: 'closing' },
+	{ key: 'stok_sistem', label: stockReportText.bookStock, value: (row) => (row.counted === null ? formatNumberOrDash(null) : formatNumberOrDash(row.book_stock)), sort: 'book_stock' },
 	{ key: 'real', label: termText.physicalCount, value: (row) => formatNumberOrDash(row.counted), sort: 'counted' },
 	{ key: 'diferensiasi', label: stockReportText.differentiation, brief: true, value: (row) => formatNumberOrDash(row.difference), class: (row) => (negative(row.difference) ? 'text-danger-700' : ''), sort: 'difference' },
 	{ key: 'per_hari', label: ingredientCountDetailText.usagePerDay, value: usagePerDay },
-	{ key: 'presentase_minus', label: stockReportText.minusPercent, value: (row) => formatPercentOrDash(row.shrink_percent, 2), sort: 'shrink_percent' },
 	{ key: 'nilai_stok_sistem', label: stockReportText.systemStockValue, value: (row) => formatRupiahOrDash(row.book_value), sort: 'book_value' },
 	{ key: 'nilai_stok_real', label: stockReportText.physicalStockValue, value: (row) => formatRupiahOrDash(row.counted_value), sort: 'counted_value' },
 	{ key: 'nilai_diferensial', label: stockReportText.differentialValue, value: (row) => formatRupiahOrDash(row.difference_value), class: () => 'font-medium', sort: 'difference_value' },
-	{ key: 'toleransi_minus', label: stockReportText.minusTolerance, value: (row) => formatPercentOrDash(row.shrink_tolerance, 2), class: () => 'text-slate-500', sort: 'tolerance' },
 	{ key: 'status', label: stockReportText.reimbursementStatus, brief: true, align: 'left', value: (row) => replacementOf(row).label, sort: 'status' }
 ];

@@ -104,7 +104,7 @@
 			<div class="grid grid-cols-1 gap-2 tablet:grid-cols-3 tablet:gap-4">
 				<SummaryCard
 					label={termText.income}
-					caption={format(pageText.cashAndNonCash, { cash: formatRupiah(data.total.cash_income), nonCash: formatRupiah(data.total.non_cash_income) })}
+					caption={format(pageText.cashNonCashOnline, { cash: formatRupiah(data.total.cash_income), nonCash: formatRupiah(data.total.non_cash_income), online: formatRupiah(data.total.online_income) })}
 					value={formatRupiah(data.total.income_total)}
 					icon="wallet"
 					accent="primary"
@@ -120,7 +120,7 @@
 				</SummaryCard>
 				<SummaryCard
 					label={termText.incomeMinusExpense}
-					caption={format(pageText.cashAndNonCash, { cash: formatRupiah(data.total.cash_profit), nonCash: formatRupiah(data.total.non_cash_profit) })}
+					caption={format(pageText.cashNonCashOnline, { cash: formatRupiah(data.total.cash_profit), nonCash: formatRupiah(data.total.non_cash_profit), online: formatRupiah(data.total.online_income) })}
 					value={formatRupiah(data.total.profit_total)}
 					icon="chart-line"
 					accent="ink"

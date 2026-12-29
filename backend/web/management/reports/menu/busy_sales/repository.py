@@ -25,7 +25,7 @@ def order_sales(db: Session, conditions: tuple, hour: int | None, with_minute: b
     columns = slot_columns(with_minute)
     focus = wib_hour(Order.created_at) == hour if hour is not None else true()
     rows = db.execute(
-        select(*columns, Order.customer_id, func.count(), func.sum(Order.total)).where(*conditions, focus).group_by(*columns, Order.customer_id)
+        select(*columns, Order.customer_id, func.count(), func.sum(Order.revenue())).where(*conditions, focus).group_by(*columns, Order.customer_id)
     ).all()
     width = len(columns)
     return [(moment_of(row, with_minute), row[width], row[width + 1], row[width + 2]) for row in rows]
@@ -56,12 +56,12 @@ def source_sales(db: Session, conditions: tuple) -> Sequence[Row]:
             Order.sales_channel_label,
             func.count(),
             func.coalesce(func.sum(Order.channel_menu_value), 0),
-            func.coalesce(func.sum(Order.total), 0),
+            func.coalesce(func.sum(Order.revenue()), 0),
             func.coalesce(func.sum(cost.c.cost), 0),
         )
         .select_from(Order)
         .outerjoin(cost, cost.c.order_id == Order.id)
         .where(*conditions, Order.sales_channel_id.is_not(None))
         .group_by(Order.sales_channel_label)
-        .order_by(func.sum(Order.total).desc(), Order.sales_channel_label)
+        .order_by(func.sum(Order.revenue()).desc(), Order.sales_channel_label)
     ).all()

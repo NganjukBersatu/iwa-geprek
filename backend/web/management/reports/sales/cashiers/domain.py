@@ -13,6 +13,7 @@ class CashierRow:
     sales_total: Decimal
     cash_total: Decimal
     non_cash_total: Decimal
+    online_total: Decimal
     expense_total: Decimal
     session_count: int
     difference_total: Decimal

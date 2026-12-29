@@ -14,7 +14,7 @@ export const marginColumns: Column<MarginItem>[] = [
 	{ key: 'modal', label: marginText.cost, value: (row) => formatRupiahOrDash(row.cost), class: () => 'text-slate-500', sort: 'cost' },
 	{
 		key: 'laba',
-		label: marginText.profit,
+		label: termText.menuMargin,
 		value: (row) => formatRupiahOrDash(row.margin),
 		class: (row) => `font-semibold ${row.margin === null ? QUIET_VALUE : loss(row) ? 'text-danger-700' : 'text-success-700'}`,
 		sort: 'margin'

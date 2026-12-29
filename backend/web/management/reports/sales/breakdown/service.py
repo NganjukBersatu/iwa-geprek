@@ -59,7 +59,7 @@ def sales_breakdown(db: Session, start: date | None, end: date | None, outlet_id
 
     grouped = repository.sales_by_outlet(db, start, end)
     names = dict(db.execute(select(Outlet.id, Outlet.name).where(Outlet.id.in_(grouped))).all()) if grouped else {}
-    usage = profit_loss.indirect_usage_by_outlet(db, start, end)
+    usage = profit_loss.unsold_cost_by_outlet(db, start, end)
     profit = {
         key: None if value is None else value - usage.get(key, Decimal("0")).quantize(CENT)
         for key, value in repository.line_profit_by_outlet(db, start, end).items()

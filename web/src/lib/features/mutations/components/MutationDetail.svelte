@@ -74,7 +74,8 @@
 			label={mutationText.summaryTitle}
 			figures={[
 				{ label: mutationText.cashRevenue, value: formatRupiah(session.cash_revenue) },
-				{ label: termText.nonCash, value: formatRupiah(session.non_cash_revenue) },
+				{ label: termText.nonCash, value: formatRupiah(Number(session.non_cash_revenue) - Number(session.online_revenue)) },
+				{ label: termText.onlineSales, value: formatRupiah(session.online_revenue) },
 				{ label: termText.purchase, value: formatRupiah(session.spending) },
 				{ label: mutationText.revenueDifference, value: session.revenue_difference === null ? termText.running : formatSigned(session.revenue_difference) }
 			]}

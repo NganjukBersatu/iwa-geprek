@@ -13,21 +13,26 @@
 
 	const hasRevenue = $derived(Number(row.revenue) > 0);
 	const cashShare = $derived(Number(row.revenue) > 0 ? Math.round((Number(row.cash_revenue) / Number(row.revenue)) * 100) : 0);
+	const onlineShare = $derived(Number(row.revenue) > 0 ? Math.round((Number(row.online_revenue) / Number(row.revenue)) * 100) : 0);
+	// Sisa setelah tunai dan penjualan online, supaya ketiganya selalu berjumlah 100.
+	const nonCashShare = $derived(hasRevenue ? Math.max(100 - cashShare - onlineShare, 0) : 0);
 </script>
 
 <Card flush>
 	<div class="flex flex-col gap-1.5 border-b border-brand-line bg-brand-soft p-4 tablet:p-5">
 		<span class="text-xs font-medium text-brand-deep">{sessionDetailText.sessionRevenue}</span>
 		<span class="text-2xl font-semibold text-slate-800">{formatRupiah(row.revenue)}</span>
-		<div class="mt-2 flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-brand-tint" role="img" aria-label={format(sessionDetailText.cashSharePercent, { cash: cashShare, nonCash: 100 - cashShare })}>
+		<div class="mt-2 flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-brand-tint" role="img" aria-label={format(sessionDetailText.cashSharePercent, { cash: cashShare, nonCash: nonCashShare, online: onlineShare })}>
 			{#if hasRevenue}
 				<div class="h-full bg-brand" use:dynamicStyle={{ width: `${cashShare}%` }}></div>
 				<div class="h-full flex-1 bg-brand-accent"></div>
+				<div class="h-full bg-brand-deep" use:dynamicStyle={{ width: `${onlineShare}%` }}></div>
 			{/if}
 		</div>
-		<span class="mt-1 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs font-medium text-brand-ink">
+		<span class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-brand-ink">
 			<span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-brand" aria-hidden="true"></span>{format(sessionDetailText.cashPercentLabel, { percent: cashShare })}</span>
-			<span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-brand-accent" aria-hidden="true"></span>{format(sessionDetailText.nonCashPercentLabel, { percent: hasRevenue ? 100 - cashShare : 0 })}</span>
+			<span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-brand-accent" aria-hidden="true"></span>{format(sessionDetailText.nonCashPercentLabel, { percent: nonCashShare })}</span>
+			<span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-brand-deep" aria-hidden="true"></span>{format(sessionDetailText.onlinePercentLabel, { percent: onlineShare })}</span>
 		</span>
 		<span class="mt-1 text-xs text-brand-deep">{format(sessionDetailText.expenseLabel, { amount: formatRupiah(row.expenses) })}</span>
 	</div>

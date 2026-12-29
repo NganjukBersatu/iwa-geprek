@@ -22,7 +22,7 @@ export const mutationText = {
 	noSessions: 'Tidak ada sesi tiga bagian di periode ini.',
 	sessionMutationsTitle: 'Mutasi sesi {name}',
 	alreadyClosed: '{count} sudah ditutup',
-	nonCashToAccount: 'Non-tunai {amount} masuk rekening',
+	nonCashToAccount: 'Non-tunai {amount} masuk rekening · penjualan online {online} dibayar platform',
 	expensesBreakdown: 'Omzet tunai {cash} · Uang belanja {spending} · Dana lain {other}',
 	differencesBreakdown: 'Modal {float} · Belanja {spending} · Omzet {revenue}',
 	openedAtBy: '{shift}dibuka {time} · {status}',

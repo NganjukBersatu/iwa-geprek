@@ -20,6 +20,7 @@ class IngredientStockRowOut(BaseModel):
     rnd: Decimal
     adjustment: Decimal
     closing_stock: Decimal
+    book_stock: Decimal = Field(description="System stock the count is held against: at the moment of the count, or the closing stock when there is none")
     counted: Decimal | None
     difference: Decimal | None
     shrink_percent: Decimal | None

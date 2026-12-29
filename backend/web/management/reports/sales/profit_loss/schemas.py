@@ -24,9 +24,3 @@ class ProfitLossOut(ResponseModel):
     rnd: Decimal
     count_difference: Decimal
     recount_difference: Decimal
-    other_ingredient_costs: Decimal
-    operating_expenses: Decimal
-    ingredient_purchases: Decimal
-    net_profit: Decimal
-    net_margin_percent: Decimal | None
-    cash_flow: Decimal

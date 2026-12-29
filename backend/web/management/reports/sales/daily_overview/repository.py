@@ -7,15 +7,15 @@ from sqlalchemy.orm import Session
 
 from app.core.business_days import expenses_in, valid_orders_in
 from app.models.expense import Expense, FundSource
-from app.models.order import Order
+from app.models.order import ONLINE_METHOD, Order
 
-CASH, OTHER = 1, 0
+CASH, OTHER, ONLINE = 1, 0, 2
 
 
 def order_totals(db: Session, start: date, end: date, outlet_id: str | None) -> list[tuple[date, int, Decimal]]:
-    """(business day, cash or not, total) of valid orders: one grouped query, however many orders there are."""
+    """(business day, cash, online or other, total) of valid orders: one grouped query, however many orders there are."""
     day = Order.business_day
-    kind = case((Order.is_cash(), CASH), else_=OTHER)
+    kind = case((Order.is_cash(), CASH), (Order.payment_method == ONLINE_METHOD, ONLINE), else_=OTHER)
     return [
         (row_day, row_kind, Decimal(str(total or 0)))
         for row_day, row_kind, total in db.execute(

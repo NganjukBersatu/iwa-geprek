@@ -30,7 +30,7 @@
 <div class="grid grid-cols-1 gap-4 tablet:grid-cols-3">
 	<SummaryCard label={termText.revenue} caption={marginText.afterDiscount} value={formatRupiahOrDash(data.total_revenue)} icon="wallet" accent="primary" />
 	<SummaryCard label={marginText.cost} caption={marginText.priceAtTransaction} value={formatRupiahOrDash(data.total_cost)} icon="package" accent="accent" />
-	<SummaryCard label={marginText.grossProfit} caption={marginText.revenueMinusCost} value={formatRupiahOrDash(data.total_margin)} icon="trending-up" accent="ink" />
+	<SummaryCard label={termText.menuMargin} caption={marginText.revenueMinusCost} value={formatRupiahOrDash(data.total_margin)} icon="trending-up" accent="ink" />
 </div>
 
 {#if data.menus_without_cost > 0}
@@ -50,7 +50,7 @@
 				from: Number(item.cost ?? 0),
 				to: Number(item.revenue),
 				note: item.margin_percent === null ? '' : formatPercentPlain(item.margin_percent),
-				detail: `Omzet ${formatRupiahOrDash(item.revenue)}<br/>Modal ${formatRupiahOrDash(item.cost)}<br/>${marginText.grossProfit} <b>${formatRupiahOrDash(item.margin)}</b>${item.margin_percent === null ? '' : ` (${formatPercentOrDash(item.margin_percent)})`}`
+				detail: `Omzet ${formatRupiahOrDash(item.revenue)}<br/>Modal ${formatRupiahOrDash(item.cost)}<br/>${termText.menuMargin} <b>${formatRupiahOrDash(item.margin)}</b>${item.margin_percent === null ? '' : ` (${formatPercentOrDash(item.margin_percent)})`}`
 			}))}
 			fromName="Modal"
 			toName="Omzet"

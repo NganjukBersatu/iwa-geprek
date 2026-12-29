@@ -62,6 +62,7 @@ def _recap_out(recap: session_control.Recap) -> RecapOut:
         revenue=totals.revenue,
         cash_revenue=totals.cash_revenue,
         non_cash_revenue=totals.non_cash_revenue,
+        online_revenue=totals.online_revenue,
         drawer_expenses=totals.drawer_expenses,
         other_fund_expenses=totals.other_fund_expenses,
         shopping_fund_used=totals.shopping_fund_used,

@@ -49,7 +49,7 @@ export const paymentMethodText = {
 	statusChangeFailed: 'Gagal mengubah status metode pembayaran.',
 	imageUploadFailed: 'Gagal mengunggah gambar.',
 	imageRemoveFailed: 'Gagal menghapus gambar.',
-	usedByOrders: '{count} pesanan',
+	usedByOrders: '{count} pesanan sepanjang waktu, termasuk yang dibatalkan',
 	missingFieldsHint: 'Belum diisi: {fields}. Lengkapi agar metode ini bisa dipakai di kasir.',
 	activateNeedsComplete: 'Lengkapi gambar dan catatan dulu agar metode ini bisa diaktifkan.',
 	deactivateTitle: 'Nonaktifkan {name}?',

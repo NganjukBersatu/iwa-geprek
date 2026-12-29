@@ -37,7 +37,8 @@ def costing(ingredients: Decimal | None, price: Decimal, manual: RecipeAddCost |
     custom = manual is not None and manual.kind is not None and manual.value is not None
     kind = manual.kind if custom else ADD_COST_PERCENT
     value = decimal_of(manual.value) if custom else decimal_of(settings.cost_markup_percent if settings else 0)
-    overhead = decimal_of(manual.overhead) if manual is not None and manual.overhead is not None else ZERO
+    # Overhead tidak lagi dihitung; kolomnya dibiarkan sampai rilis berikutnya menghapusnya.
+    overhead = ZERO
     target_custom = manual is not None and manual.target_margin_percent is not None
     if target_custom:
         target = decimal_of(manual.target_margin_percent)

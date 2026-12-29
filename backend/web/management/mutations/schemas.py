@@ -16,6 +16,7 @@ class MutationRowOut(BaseModel):
     planned_shopping: Decimal
     cash_revenue: Decimal
     non_cash_revenue: Decimal
+    online_revenue: Decimal
     drawer_expenses: Decimal
     shopping_fund_used: Decimal
     other_fund_expenses: Decimal
@@ -36,6 +37,7 @@ class MutationSummaryOut(BaseModel):
     closed: int
     cash_revenue: Decimal
     non_cash_revenue: Decimal
+    online_revenue: Decimal
     drawer_expenses: Decimal
     shopping_fund_used: Decimal
     other_fund_expenses: Decimal

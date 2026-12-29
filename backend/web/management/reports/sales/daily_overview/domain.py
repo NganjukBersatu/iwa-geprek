@@ -8,6 +8,7 @@ from decimal import Decimal
 class DailyTotals:
     cash_income: Decimal
     non_cash_income: Decimal
+    online_income: Decimal
     income_total: Decimal
     cash_expense: Decimal
     non_cash_expense: Decimal

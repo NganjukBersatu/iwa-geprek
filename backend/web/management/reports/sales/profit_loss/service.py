@@ -9,25 +9,19 @@ from web.management.reports.sales.profit_loss.domain import ProfitLoss
 
 
 def profit_loss(db: Session, start: date | None, end: date | None, outlet_id: str | None) -> ProfitLoss:
-    """Ingredients become cost when sold or used, so their purchases are kept out of operating expenses."""
+    """Stops at gross profit: revenue less every ingredient that left stock, sold or not, as opening stock plus purchases less closing stock would give."""
     start, end = from_today(start, end)
 
     revenue, transaction_count = repository.revenue_and_count(db, start, end, outlet_id)
     product_cost, lines, costed = repository.cost_of_goods(db, start, end, outlet_id)
     empty_orders, empty_revenue = repository.orders_without_lines(db, start, end, outlet_id)
     usage = repository.indirect_usage(db, start, end, outlet_id).quantize(CENT)
-    # HPP periode memuat bahan tidak langsung, jadi tidak boleh ikut lagi di biaya bahan lain.
-    cost = product_cost.quantize(CENT) + usage
-    gross_profit = revenue - cost
-
     waste = repository.waste(db, start, end, outlet_id).quantize(CENT)
     rnd = repository.rnd(db, start, end, outlet_id).quantize(CENT)
     recounted = repository.recount_difference(db, start, end, outlet_id).quantize(CENT)
     difference = repository.count_difference(db, start, end, outlet_id).quantize(CENT)
-    other_ingredient_costs = waste + rnd + difference + recounted
-
-    operating, purchases = repository.split_expenses(db, start, end, outlet_id)
-    net_profit = gross_profit - other_ingredient_costs - operating
+    cost = product_cost.quantize(CENT) + usage + waste + rnd + difference + recounted
+    gross_profit = revenue - cost
 
     return ProfitLoss(
         start=start,
@@ -49,10 +43,4 @@ def profit_loss(db: Session, start: date | None, end: date | None, outlet_id: st
         rnd=rnd,
         count_difference=difference,
         recount_difference=recounted,
-        other_ingredient_costs=other_ingredient_costs,
-        operating_expenses=operating,
-        ingredient_purchases=purchases,
-        net_profit=net_profit,
-        net_margin_percent=optional_percent(net_profit, revenue),
-        cash_flow=revenue - operating - purchases,
     )

@@ -25,6 +25,8 @@ from web.management.ingredient_movements.constants import (
     MAX_PAGE_SIZE,
     MAX_SEARCH_LENGTH,
     MAX_SUPPLIER_CHOICES,
+    MAX_SUPPLIER_LENGTH,
+    MAX_SUPPLIER_TOTALS,
     PERMISSION_ADJUST,
     PERMISSION_CORRECT,
     PERMISSION_RECEIVE,
@@ -42,6 +44,7 @@ from web.management.ingredient_movements.schemas import (
     Kind,
     MovementOut,
     MovementPageOut,
+    SupplierTotalOut,
     MovementUpdateIn,
     ReceiptIn,
     ReceiptLinesIn,
@@ -79,9 +82,10 @@ def list_movements(
     kind: Kind | None = Query(None),
     start: Day | None = Query(None),
     end: Day | None = Query(None),
-    search: str | None = Query(None, max_length=MAX_SEARCH_LENGTH, description="Part of the ingredient name or the note"),
+    search: str | None = Query(None, max_length=MAX_SEARCH_LENGTH, description="Part of the ingredient name, the note or the supplier name"),
     sort: Sort = None,
     ingredient_id: str | None = Query(None, max_length=64, description="Riwayat satu bahan; tanpa rentang berarti seluruh waktu"),
+    supplier: str | None = Query(None, max_length=MAX_SUPPLIER_LENGTH, description="Exact supplier name"),
     page: int = Query(1, ge=1),
     size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     outlet_id: str | None = Depends(readable_outlet_id),
@@ -94,7 +98,7 @@ def list_movements(
     base_url = public_base_url()
 
     def build() -> MovementPageOut:
-        rows, total, human, natural = repository.page_of(db, first, last, outlet_id, kind, term, sort, page, size, ingredient_id)
+        rows, total, human, natural = repository.page_of(db, first, last, outlet_id, kind, term, sort, page, size, ingredient_id, supplier)
         return MovementPageOut(
             start=first,
             end=last,
@@ -110,7 +114,7 @@ def list_movements(
         # Free text has no end of values, so it is never a key.
         if term:
             return build()
-        return cache.read("web.ingredient-movements", (kind, first, last, outlet_id, sort, page, size, base_url, ingredient_id), build, PAGE, cache.LIST_SECONDS)
+        return cache.read("web.ingredient-movements", (kind, first, last, outlet_id, sort, page, size, base_url, ingredient_id, supplier), build, PAGE, cache.LIST_SECONDS)
 
 
 @router.get("/changes", response_model=CardChangePageOut)
@@ -234,6 +238,22 @@ def receive(
 @router.get("/suppliers", response_model=list[str])
 def supplier_names(outlet_id: str | None = Depends(readable_outlet_id), db: Session = Depends(get_db), _: User = Depends(require_permission(PERMISSION_VIEW))):
     return repository.suppliers(db, outlet_id, MAX_SUPPLIER_CHOICES)
+
+
+@router.get("/supplier-totals", response_model=list[SupplierTotalOut])
+def supplier_totals(
+    start: Day | None = Query(None),
+    end: Day | None = Query(None),
+    outlet_id: str | None = Depends(readable_outlet_id),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission(PERMISSION_VIEW)),
+):
+    with _domain_errors():
+        first, last = month_to_date(start, end)
+    return [
+        SupplierTotalOut(supplier_name=name, receipt_count=count, total=total, last_business_day=day)
+        for name, count, total, day in repository.supplier_totals(db, first, last, outlet_id, MAX_SUPPLIER_TOTALS)
+    ]
 
 
 @router.post("/receipts/lines", response_model=list[MovementOut], status_code=status.HTTP_201_CREATED)

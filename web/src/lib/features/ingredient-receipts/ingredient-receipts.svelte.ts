@@ -27,13 +27,18 @@ export class IngredientReceiptsState extends ManageState<IngredientMovement> {
 
 	outlets = $state<{ id: string; name: string }[]>([]);
 
+	/** Dengan nama supplier, daftar hanya memuat barang masuk dari supplier itu. */
+	constructor(private readonly supplier?: string) {
+		super();
+	}
+
 	get query(): ReceiptQuery {
 		return { search: this.search || null, branch: this.filters.get('cabang'), range: this.filters.range('rentang') };
 	}
 
 	private params(page: number, size: number) {
 		const query = this.query;
-		return { kind: KIND, search: query.search ?? undefined, start: query.range?.from, end: query.range?.to, sort: this.sort.param, page, size };
+		return { kind: KIND, search: query.search ?? undefined, supplier: this.supplier, start: query.range?.from, end: query.range?.to, sort: this.sort.param, page, size };
 	}
 
 	protected override allRows(): Promise<IngredientMovement[]> {

@@ -16,7 +16,7 @@ def sales_by_order_type(db: Session, start: date, end: date, outlet_id: str | No
     return {
         order_type: (count, decimal_of(total))
         for order_type, count, total in db.execute(
-            select(Order.order_type, func.count(), func.sum(Order.total))
+            select(Order.order_type, func.count(), func.sum(Order.revenue()))
             .where(*valid_orders_in(start, end, outlet_id))
             .group_by(Order.order_type)
         ).all()
@@ -27,7 +27,7 @@ def sales_by_outlet(db: Session, start: date, end: date) -> dict[str, tuple[int,
     return {
         outlet_id: (count, decimal_of(total))
         for outlet_id, count, total in db.execute(
-            select(Order.outlet_id, func.count(), func.sum(Order.total))
+            select(Order.outlet_id, func.count(), func.sum(Order.revenue()))
             .where(*valid_orders_in(start, end, None))
             .group_by(Order.outlet_id)
         ).all()

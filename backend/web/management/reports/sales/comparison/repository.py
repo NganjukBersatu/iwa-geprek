@@ -20,7 +20,7 @@ def _before(column, cut: datetime | None) -> tuple:
 
 def income(db: Session, start: date, end: date, cut: datetime | None, outlet_id: str | None) -> tuple[Decimal, int]:
     total, count = db.execute(
-        select(func.coalesce(func.sum(Order.total), 0), func.count()).where(
+        select(func.coalesce(func.sum(Order.revenue()), 0), func.count()).where(
             *valid_orders_in(start, end, outlet_id), *_before(Order.created_at, cut)
         )
     ).one()

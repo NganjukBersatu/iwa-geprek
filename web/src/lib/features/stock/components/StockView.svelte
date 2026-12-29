@@ -26,8 +26,8 @@
 </script>
 
 <div class="grid grid-cols-1 gap-4 tablet:grid-cols-3">
-	<SummaryCard label={stockReportText.totalReimbursement} caption={stockReportText.overToleranceBilled} value={formatRupiahOrDash(data.total_replacement)} icon="receipt-2" accent="primary" />
-	<SummaryCard label={stockReportText.totalToleranceValue} caption={stockReportText.withinToleranceAbsorbed} value={formatRupiahOrDash(data.total_tolerated_value)} icon="scale" accent="accent" />
+	<SummaryCard label={stockReportText.totalReimbursement} caption={stockReportText.overTolerance} value={formatRupiahOrDash(data.total_replacement)} icon="receipt-2" accent="primary" />
+	<SummaryCard label={stockReportText.totalToleranceValue} caption={stockReportText.withinTolerance} value={formatRupiahOrDash(data.total_tolerated_value)} icon="scale" accent="accent" />
 	<SummaryCard label={stockReportText.needsReview} caption={stockReportText.negativeClosingNote} value={format(controlText.ingredientsCount, { count: data.check_count })} icon="alert-triangle" accent="ink" />
 </div>
 

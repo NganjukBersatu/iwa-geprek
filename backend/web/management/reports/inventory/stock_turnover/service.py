@@ -75,7 +75,7 @@ def turnover_report(
 
     ingredients = repository.ingredient_names(db, outlet_id)
     openings = stock_balances.balances_before(db, outlet_id, start)
-    period_movements = movements.movements_by_kind(db, outlet_id, start, end, skip_count_cards=False)
+    period_movements = movements.movements_by_kind(db, outlet_id, start, end)
     last_moved = repository.last_movements(db, outlet_id)
 
     rows: list[TurnoverRow] = []
@@ -109,7 +109,8 @@ def turnover_report(
         status = _turnover_status(closing, days_of_stock, days_since, thresholds)
 
         # Rounded up because buying too little runs out mid-day, which costs more than a little extra.
-        needed = daily * thresholds.target_days - closing
+        # Stok minus adalah galat catat, bukan barang yang harus dibeli, jadi dihitung sebagai nol.
+        needed = daily * thresholds.target_days - max(closing, ZERO)
         suggested = needed.quantize(QTY, rounding=ROUND_CEILING) if needed > 0 else ZERO
 
         stock_value = (closing * unit_price) if closing > 0 else ZERO
@@ -128,7 +129,7 @@ def turnover_report(
                 ingredient_id=ingredient_id,
                 name=name,
                 category=category,
-                unit=unit,
+                unit=unit or "",
                 unit_price=unit_price.quantize(CENT),
                 opening_stock=opening.quantize(QTY),
                 closing_stock=closing.quantize(QTY),

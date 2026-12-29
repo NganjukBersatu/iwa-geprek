@@ -36,10 +36,7 @@ export const webNav: NavEntry[] = [
 			leaf(PAGES.optionsReport),
 			leaf(PAGES.promosReport),
 			leaf(PAGES.voidsReport),
-			leaf(PAGES.visitorsReport),
 			leaf(PAGES.ingredientStockReport),
-			leaf(PAGES.stockTurnoverReport),
-			leaf(PAGES.attendanceReport),
 			leaf(PAGES.margin)
 		]
 	},
@@ -71,6 +68,7 @@ export const webNav: NavEntry[] = [
 			leaf(PAGES.ingredients),
 			leaf(PAGES.indirectIngredients),
 			leaf(PAGES.ingredientReceipts),
+			leaf(PAGES.suppliers),
 			leaf(PAGES.ingredientWaste),
 			leaf(PAGES.ingredientCounts)
 		]
@@ -99,6 +97,7 @@ export const webNav: NavEntry[] = [
 			leaf(PAGES.schedule),
 			leaf(PAGES.shiftCodes),
 			leaf(PAGES.attendance),
+			leaf(PAGES.attendanceReport),
 			leaf(PAGES.userPerformance),
 			leaf(PAGES.sop),
 			leaf(PAGES.tasks)

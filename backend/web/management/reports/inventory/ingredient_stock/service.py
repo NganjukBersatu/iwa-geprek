@@ -39,6 +39,7 @@ SORTING: RowSorting[StockRow] = RowSorting(
         "rnd": lambda row: row.rnd,
         "adjustment": lambda row: row.adjustment,
         "closing": lambda row: row.closing_stock,
+        "book_stock": lambda row: row.book_stock,
         "counted": lambda row: row.counted,
         "difference": lambda row: row.difference,
         "shrink_percent": lambda row: row.shrink_percent,
@@ -80,8 +81,8 @@ def stock_row(
     rnd = -by_kind.get(INGREDIENT_RND, ZERO)
     adjustment = by_kind.get(INGREDIENT_ADJUSTMENT, ZERO)
     closing = opening + purchased - used - wasted - rnd + adjustment
-    book_value = (closing * unit_price).quantize(CENT)
     compared = closing if book is None else book
+    book_value = (compared * unit_price).quantize(CENT)
 
     difference = shrink_percent = counted_value = difference_value = None
     if compared < 0:
@@ -116,6 +117,7 @@ def stock_row(
         rnd=rnd.quantize(QTY),
         adjustment=adjustment.quantize(QTY),
         closing_stock=closing.quantize(QTY),
+        book_stock=compared.quantize(QTY),
         counted=counted,
         difference=difference,
         shrink_percent=shrink_percent,
@@ -140,11 +142,11 @@ def stock_report(db: Session, outlet_id: str | None, start: date, end: date) -> 
     """The opening stock is the card balance before `start`, so every period begins where the previous one ended.
 
     The last count saved inside the period, per branch, gives the physical figures, held against the system stock at that moment.
-    Cards written by closing a count are left out of their own period, otherwise the closing stock always equals the count.
+    The adjustment a count wrote stays in the movements, so the closing stock is what the ingredient list shows at the end of the period.
     """
     ingredients = repository.ingredients_by_category(db, outlet_id)
     openings = stock_balances.balances_before(db, outlet_id, start)
-    period_movements = movements.movements_by_kind(db, outlet_id, start, end, skip_count_cards=True)
+    period_movements = movements.movements_by_kind(db, outlet_id, start, end)
 
     counts = repository.counts_for_period(db, outlet_id, start, end)
     count_id = ",".join(count.id for count in counts) or None

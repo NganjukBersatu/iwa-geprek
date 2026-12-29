@@ -25,7 +25,7 @@
 
 <div class="grid grid-cols-1 gap-4 tablet:grid-cols-2 laptop:grid-cols-4">
 	<SummaryCard label={mutationText.session} caption={format(mutationText.alreadyClosed, { count: formatNumber(summary.closed, 0) })} value={formatNumber(summary.sessions, 0)} icon="clock" accent="primary" />
-	<SummaryCard label={mutationText.cashRevenue} caption={format(mutationText.nonCashToAccount, { amount: formatRupiah(summary.non_cash_revenue) })} value={formatRupiah(summary.cash_revenue)} icon="cash" accent="green" />
+	<SummaryCard label={mutationText.cashRevenue} caption={format(mutationText.nonCashToAccount, { amount: formatRupiah(Number(summary.non_cash_revenue) - Number(summary.online_revenue)), online: formatRupiah(summary.online_revenue) })} value={formatRupiah(summary.cash_revenue)} icon="cash" accent="green" />
 	<SummaryCard
 		label={termText.purchase}
 		caption={format(mutationText.expensesBreakdown, { cash: formatRupiah(summary.drawer_expenses), spending: formatRupiah(summary.shopping_fund_used), other: formatRupiah(summary.other_fund_expenses) })}

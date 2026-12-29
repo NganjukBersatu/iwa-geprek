@@ -18,7 +18,7 @@
 	import TextField from '$lib/components/form/TextField.svelte';
 	import { PAGES, ingredientPath } from '$lib/nav/pages';
 	import { FieldErrors, focusRefused } from '$lib/components/form/field-errors.svelte';
-	import { parseNumber } from '$lib/format/number';
+	import { numberInput, parseNumber } from '$lib/format/number';
 	import { untrack } from 'svelte';
 	import { termText } from '$lib/text/terms';
 	import { actionText } from '$lib/text/actions';
@@ -69,15 +69,17 @@
 	let unit = $state(current?.unit_id ?? '');
 	let category = $state(current?.category_id ?? '');
 	let packagePrice = $state(current ? String(Math.round(Number(current.package_price))) : '');
-	let packageSize = $state(current ? String(Number(current.package_size)) : '1');
-	let unitPrice = $state(current ? String(Number(current.unit_price)) : '');
-	let shrink = $state(current ? String(Number(current.shrink_tolerance)) : '0');
-	let minimum = $state(current ? String(Number(current.minimum)) : '0');
-	let spikeLimit = $state(current?.usage_spike_limit != null ? String(Number(current.usage_spike_limit)) : '');
+	let packageSize = $state(current ? numberInput(current.package_size) : '1');
+	let unitPrice = $state(current ? numberInput(current.unit_price) : '');
+	let shrink = $state(current ? numberInput(current.shrink_tolerance) : '0');
+	let minimum = $state(current ? numberInput(current.minimum) : '0');
+	let spikeLimit = $state(current?.usage_spike_limit != null ? numberInput(current.usage_spike_limit) : '');
 	let openingStock = $state('');
 	let openingUnit = $state('');
 	let counted = $state('');
 	let countedUnit = $state('');
+	let unitOldAmount = $state('');
+	let unitNewAmount = $state('1');
 	let stockNote = $state('');
 	let recordFix = $state(false);
 	let fixesLastChange = $state(false);
@@ -92,6 +94,8 @@
 			outlet_id: termText.branch,
 			name: ingredientText.ingredientName,
 			unit_id: termText.unit,
+			unit_old_amount: ingredientText.unitRatio,
+			unit_new_amount: ingredientText.unitRatio,
 			category_id: termText.category,
 			package_price: ingredientText.packagePrice,
 			package_size: ingredientText.packageSize,
@@ -123,6 +127,12 @@
 		if (!countedUnit || !typed?.base_factor || !own?.base_factor) return countedValue;
 		return (countedValue * Number(typed.base_factor)) / Number(own.base_factor);
 	});
+	const oldUnit = $derived(options.units.find((item) => item.id === current?.unit_id));
+	const newUnit = $derived(options.units.find((item) => item.id === unit));
+	// Mengganti satuan bahan yang sudah ada mengonversi stok, harga, dan resepnya di server.
+	const unitChanged = $derived(Boolean(current?.unit_id) && Boolean(unit) && unit !== current?.unit_id);
+	const sameKind = $derived(Boolean(oldUnit?.dimension) && oldUnit?.dimension === newUnit?.dimension && Boolean(oldUnit?.base_factor) && Boolean(newUnit?.base_factor));
+	const needsRatio = $derived(unitChanged && !sameKind);
 	const difference = $derived(current && countedInBase !== null ? countedInBase - Number(current.balance) : null);
 	const unitChoices = $derived(options.units.map((item) => ({ value: item.id, label: item.name })));
 	const categoryChoices = $derived(options.categories.map((item) => ({ value: item.id, label: item.name })));
@@ -146,7 +156,11 @@
 		if (indirect && spikeLimit.trim() && (spike === null || spike < MIN_SPIKE || spike > MAX_SPIKE)) found.usage_spike_limit = format(ingredientText.spikeLimitInvalid, { min: MIN_SPIKE, max: MAX_SPIKE });
 		if (least === null || least < 0) found.minimum = ingredientText.minimumInvalid;
 		if (!current && !everywhere && (opening === null || opening < 0)) found.opening_stock = ingredientText.openingStockInvalid;
-		const recounting = canRecount && counted.trim() !== '';
+		const oldAmount = needsRatio ? parseNumber(unitOldAmount) : null;
+		const newAmount = needsRatio ? parseNumber(unitNewAmount) : null;
+		if (needsRatio && (oldAmount === null || oldAmount <= 0)) found.unit_old_amount = ingredientText.unitRatioInvalid;
+		if (needsRatio && (newAmount === null || newAmount <= 0)) found.unit_new_amount = ingredientText.unitRatioInvalid;
+		const recounting = canRecount && !unitChanged && counted.trim() !== '';
 		if (recounting && (countedValue === null || countedValue < 0)) found.counted = ingredientText.recountCountedInvalid;
 		if (recounting && !stockNote.trim()) found.stock_note = ingredientText.recountReasonRequired;
 		if (!errors.check(found)) return;
@@ -165,6 +179,12 @@
 		// Stok tiap cabang berbeda, jadi bahan untuk semua cabang tidak membawa stok awal.
 		if (!current) return onsave({ ...body, unit_price: perUnit === null ? null : String(perUnit), ...(everywhere ? {} : { opening_stock: String(opening ?? 0), opening_stock_unit_id: openingUnit || null }) }, photo, everywhere, outletId);
 		const stock = recounting && countedValue !== null ? { counted: String(countedValue), counted_unit_id: countedUnit || null, stock_note: stockNote.trim(), record_fix: recordFix, fixes_last_change: fixesLastChange } : {};
+		if (unitChanged) {
+			// Isi kemasan, harga satuan, dan batas minimum dikonversi server, jadi angka lama di formulir tidak ikut dikirim.
+			const { package_size: _size, minimum: _minimum, ...kept } = body;
+			const ratio = needsRatio ? { unit_old_amount: String(oldAmount), unit_new_amount: String(newAmount) } : {};
+			return onsave({ ...kept, is_active: active, is_available: available, ...ratio }, photo, false, current.outlet_id);
+		}
 		onsave({ ...body, unit_price: perUnit === null ? undefined : String(perUnit), is_active: active, is_available: available, ...stock }, photo, false, current.outlet_id);
 	}
 </script>
@@ -178,6 +198,17 @@
 			<TextField label={ingredientText.ingredientName} bind:value={name} maxlength={255} required error={errors.get('name')} />
 			<SelectField label={termText.unit} bind:value={unit} options={unitChoices} empty={ingredientText.chooseUnit} required error={errors.get('unit_id')} />
 		</div>
+		{#if unitChanged}
+			<div class="flex flex-col gap-2 rounded-lg bg-warning-50 px-3 py-2">
+				<p class="text-xs text-warning-700">{format(ingredientText.unitChangeNote, { source: oldUnit?.name ?? '', target: newUnit?.name ?? '' })}</p>
+				{#if needsRatio}
+					<div class="grid gap-2 tablet:grid-cols-2">
+						<TextField label={format(ingredientText.unitOldAmount, { unit: oldUnit?.name ?? '' })} inputmode="decimal" bind:value={unitOldAmount} required error={errors.get('unit_old_amount')} />
+						<TextField label={format(ingredientText.unitNewAmount, { unit: newUnit?.name ?? '' })} inputmode="decimal" bind:value={unitNewAmount} required error={errors.get('unit_new_amount')} />
+					</div>
+				{/if}
+			</div>
+		{/if}
 		{#if shared}
 			<p class="rounded-lg bg-brand-page px-3 py-2 text-xs text-slate-600">{format(ingredientText.ingredientUsedInBranches, { count: current?.branch_count ?? '' })}</p>
 		{/if}
@@ -196,8 +227,8 @@
 	<FormSection icon="cash" title={termText.price} description={ingredientText.priceSectionDescription}>
 		<div class="grid gap-2 tablet:grid-cols-3">
 			<MoneyField label={ingredientText.packagePriceRupiah} bind:value={packagePrice} error={errors.get('package_price')} />
-			<TextField label={ingredientText.packageSize} inputmode="decimal" bind:value={packageSize} hint={ingredientText.packageSizeHint} error={errors.get('package_size')} />
-			<TextField label={ingredientText.unitPriceRupiah} inputmode="decimal" bind:value={unitPrice} hint={ingredientText.unitPriceHint} error={errors.get('unit_price')} />
+			<TextField label={ingredientText.packageSize} inputmode="decimal" bind:value={packageSize} hint={ingredientText.packageSizeHint} disabled={unitChanged} error={errors.get('package_size')} />
+			<TextField label={ingredientText.unitPriceRupiah} inputmode="decimal" bind:value={unitPrice} hint={ingredientText.unitPriceHint} disabled={unitChanged} error={errors.get('unit_price')} />
 		</div>
 	</FormSection>
 	<FormSection icon="box" title={termText.stock} description={ingredientText.stockSectionDescription}>
@@ -205,7 +236,7 @@
 			<p class="rounded-lg bg-brand-page px-3 py-2 text-xs text-slate-600">{ingredientText.openingStockEverywhere}</p>
 		{:else if !current}
 			<QuantityUnitField label={ingredientText.openingStock} bind:value={openingStock} bind:unitId={openingUnit} baseUnitId={unit} units={options.units} hint={ingredientText.openingStockHint} error={errors.get('opening_stock')} />
-		{:else if canRecount}
+		{:else if canRecount && !unitChanged}
 			<p class="text-sm text-slate-600">{ingredientText.recountCurrent}: <strong class="text-slate-800">{formatNumber(current.balance)} {current.unit}</strong></p>
 			<div class="grid gap-2 tablet:grid-cols-2">
 				<div class="flex flex-col gap-1">
@@ -232,7 +263,7 @@
 			{:else}
 				<TextField label={ingredientText.shrinkTolerancePercent} inputmode="decimal" bind:value={shrink} hint={ingredientText.shrinkToleranceHint} error={errors.get('shrink_tolerance')} />
 			{/if}
-			<TextField label={ingredientText.minimumLimit} inputmode="decimal" bind:value={minimum} hint={ingredientText.minimumLimitHint} error={errors.get('minimum')} />
+			<TextField label={ingredientText.minimumLimit} inputmode="decimal" bind:value={minimum} hint={ingredientText.minimumLimitHint} disabled={unitChanged} error={errors.get('minimum')} />
 		</div>
 		<CheckRow label={ingredientText.indirect} hint={ingredientText.indirectHint} checked={indirect} onchange={() => (indirect = !indirect)} />
 	</FormSection>

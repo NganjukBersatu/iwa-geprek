@@ -21,15 +21,15 @@
 
 	let { title, rows, total, deposits = null }: { title: string; rows: DailyRow[]; total: DailyTotals; deposits?: DepositsState | null } = $props();
 
-	type Part = 'cash' | 'nonCash' | 'total' | 'percent';
+	type Part = 'cash' | 'nonCash' | 'online' | 'total' | 'percent';
 	type Field = keyof DailyTotals;
 	type Group = { id: 'income' | 'expense' | 'profit'; label: string; head: string; fields: Partial<Record<Part, Field>> };
 	/** The TOTAL line on top, then one line per day. */
 	type Line = { kind: 'total'; totals: DailyTotals } | { kind: 'day'; totals: DailyRow };
 
-	const partLabels: Record<Part, string> = { cash: financeText.cash, nonCash: termText.nonCash, total: termText.total, percent: '%' };
+	const partLabels: Record<Part, string> = { cash: financeText.cash, nonCash: termText.nonCash, online: termText.onlineSales, total: termText.total, percent: '%' };
 	const groups: Group[] = [
-		{ id: 'income', label: termText.income, head: 'bg-brand text-brand-on', fields: { cash: 'cash_income', nonCash: 'non_cash_income', total: 'income_total' } },
+		{ id: 'income', label: termText.income, head: 'bg-brand text-brand-on', fields: { cash: 'cash_income', nonCash: 'non_cash_income', online: 'online_income', total: 'income_total' } },
 		{
 			id: 'expense',
 			label: termText.expense,
@@ -40,7 +40,7 @@
 			id: 'profit',
 			label: termText.incomeMinusExpense,
 			head: 'bg-brand-ink text-brand-on',
-			fields: { cash: 'cash_profit', nonCash: 'non_cash_profit', total: 'profit_total', percent: 'profit_percent' }
+			fields: { cash: 'cash_profit', nonCash: 'non_cash_profit', online: 'online_income', total: 'profit_total', percent: 'profit_percent' }
 		}
 	];
 	const partsOf = (group: Group) => Object.keys(group.fields) as Part[];

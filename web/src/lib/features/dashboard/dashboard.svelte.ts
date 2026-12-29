@@ -1,7 +1,7 @@
 import { listText } from '$lib/text/lists';
 import { userMessage } from '$lib/api/user-message';
 import { api } from '$lib/api';
-import type { Ability, CashierReport, Comparison, ComparisonMode, InventoryValue, Period, ProfitLoss, Summary, TransactionRow, TrendPoint } from '$lib/api/types';
+import type { Ability, CashierReport, Comparison, ComparisonMode, Period, ProfitLoss, Summary, TransactionRow, TrendPoint } from '$lib/api/types';
 import type { ComparisonParams } from '$lib/api/reports';
 import { access } from '$lib/auth/access.svelte';
 import { formatRange, type DateRange } from '$lib/date/range';
@@ -58,8 +58,6 @@ export class DashboardState {
 	cashiers = $state<CashierReport | null>(null);
 	profitLoss = $state<ProfitLoss | null>(null);
 	comparison = $state<Comparison | null>(null);
-	inventory = $state<InventoryValue | null>(null);
-	inventoryFailed = $state(false);
 
 
 	private token = 0;
@@ -237,16 +235,6 @@ export class DashboardState {
 		this.profitLoss = null;
 		this.comparison = null;
 		this.sessions.clear();
-	}
-
-	async loadStock(): Promise<void> {
-		if (!this.can('view_inventory_value')) return;
-		try {
-			this.inventory = await api.reports.inventoryValue();
-			this.inventoryFailed = false;
-		} catch {
-			this.inventoryFailed = true;
-		}
 	}
 
 	async exportRows(): Promise<TransactionRow[]> {

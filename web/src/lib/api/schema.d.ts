@@ -5999,6 +5999,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/management/ingredient-movements/supplier-totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier Totals */
+        get: operations["supplier_totals_web_management_ingredient_movements_supplier_totals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/web/management/ingredient-movements/receipts/lines": {
         parameters: {
             query?: never;
@@ -6903,7 +6920,7 @@ export interface paths {
         };
         /**
          * Profit Loss
-         * @description Revenue less cost of goods sold, other ingredient costs, and operating expenses.
+         * @description Revenue less cost of goods sold (product and indirect ingredients); the report stops at gross profit.
          */
         get: operations["profit_loss_web_management_reports_profit_loss_get"];
         put?: never;
@@ -8276,7 +8293,10 @@ export interface components {
         };
         /** Body_attach_proof_v2_operational_stock_movements__card_id__proof_post */
         Body_attach_proof_v2_operational_stock_movements__card_id__proof_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_clock_in_v2_attendance_clock_in_post */
@@ -8299,7 +8319,10 @@ export interface components {
             location_mode: string;
             /** Location Note */
             location_note?: string | null;
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
             /** Idempotency Key */
             idempotency_key?: string | null;
@@ -8326,7 +8349,10 @@ export interface components {
             location_mode: string;
             /** Location Note */
             location_note?: string | null;
-            /** Photo */
+            /**
+             * Photo
+             * Format: binary
+             */
             photo: string;
             /** Idempotency Key */
             idempotency_key?: string | null;
@@ -8407,12 +8433,18 @@ export interface components {
         };
         /** Body_read_receipt_v2_operational_expenses_receipts_read_post */
         Body_read_receipt_v2_operational_expenses_receipts_read_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_read_receipt_web_management_expenses_receipts_read_post */
         Body_read_receipt_web_management_expenses_receipts_read_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_record_receipt_v2_operational_expenses_receipts_post */
@@ -8437,57 +8469,90 @@ export interface components {
         };
         /** Body_replace_image_web_management_payment_methods__method_id__image_post */
         Body_replace_image_web_management_payment_methods__method_id__image_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_image_web_management_promotions_announcements__announcement_id__image_post */
         Body_replace_image_web_management_promotions_announcements__announcement_id__image_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_logo_web_management_sales_channels__channel_id__logo_post */
         Body_replace_logo_web_management_sales_channels__channel_id__logo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_v2_operational_menu__menu_id__photo_post */
         Body_replace_photo_v2_operational_menu__menu_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_v2_profile_photo_put */
         Body_replace_photo_v2_profile_photo_put: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_web_management_deposits__deposit_id__photo_post */
         Body_replace_photo_web_management_deposits__deposit_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_web_management_ingredients__ingredient_id__photo_post */
         Body_replace_photo_web_management_ingredients__ingredient_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_photo_web_management_menu__menu_id__photo_post */
         Body_replace_photo_web_management_menu__menu_id__photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_proof_web_management_ingredient_movements__card_id__proof_post */
         Body_replace_proof_web_management_ingredient_movements__card_id__proof_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_receipt_v2_operational_expenses__expense_id__receipt_post */
         Body_replace_receipt_v2_operational_expenses__expense_id__receipt_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_receipt_web_management_expenses__expense_id__receipt_post */
         Body_replace_receipt_web_management_expenses__expense_id__receipt_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_submit_request_v2_leave_requests_post */
@@ -8512,7 +8577,10 @@ export interface components {
         };
         /** Body_upload_media_web_management_sop_media_post */
         Body_upload_media_web_management_sop_media_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** BranchCreateIn */
@@ -9327,8 +9395,16 @@ export interface components {
             sales_total: string;
             /** Cash Total */
             cash_total: string;
-            /** Non Cash Total */
+            /**
+             * Non Cash Total
+             * @description Paid into the bank account; online sales are not in it
+             */
             non_cash_total: string;
+            /**
+             * Online Total
+             * @description Online sales, paid out by the platform
+             */
+            online_total: string;
             /** Expense Total */
             expense_total: string;
             /** Session Count */
@@ -9990,6 +10066,8 @@ export interface components {
             cash_income: string;
             /** Non Cash Income */
             non_cash_income: string;
+            /** Online Income */
+            online_income: string;
             /** Income Total */
             income_total: string;
             /** Cash Expense */
@@ -10020,6 +10098,8 @@ export interface components {
             cash_income: string;
             /** Non Cash Income */
             non_cash_income: string;
+            /** Online Income */
+            online_income: string;
             /** Income Total */
             income_total: string;
             /** Cash Expense */
@@ -11337,8 +11417,18 @@ export interface components {
              */
             stock_note?: string | null;
             /**
+             * Unit Old Amount
+             * @description With a changed unit of another kind: this many of the old unit...
+             */
+            unit_old_amount?: number | string | null;
+            /**
+             * Unit New Amount
+             * @description ...equal this many of the new unit, e.g. 72 gram = 1 pcs; stock, prices and recipes are converted by it
+             */
+            unit_new_amount?: number | string | null;
+            /**
              * Record Fix
-             * @description The change only fixes a wrong record, so it is not a cost in profit and loss
+             * @description The change only fixes a wrong record; shown as such in the stock history
              */
             record_fix?: boolean | null;
             /**
@@ -11587,6 +11677,11 @@ export interface components {
             adjustment: string;
             /** Closing Stock */
             closing_stock: string;
+            /**
+             * Book Stock
+             * @description System stock the count is held against: at the moment of the count, or the closing stock when there is none
+             */
+            book_stock: string;
             /** Counted */
             counted: string | null;
             /** Difference */
@@ -11780,7 +11875,7 @@ export interface components {
         };
         /**
          * LeaveOut
-         * @description Only what the schedule shows; the reason and the attachment stay with the leave requests.
+         * @description Only what the schedule shows; the attachment stays with the leave requests, and so does the reason for anyone who may not manage them.
          */
         LeaveOut: {
             /** Id */
@@ -12924,6 +13019,8 @@ export interface components {
             cash_revenue: string;
             /** Non Cash Revenue */
             non_cash_revenue: string;
+            /** Online Revenue */
+            online_revenue: string;
             /** Drawer Expenses */
             drawer_expenses: string;
             /** Shopping Fund Used */
@@ -12957,6 +13054,8 @@ export interface components {
             cash_revenue: string;
             /** Non Cash Revenue */
             non_cash_revenue: string;
+            /** Online Revenue */
+            online_revenue: string;
             /** Drawer Expenses */
             drawer_expenses: string;
             /** Shopping Fund Used */
@@ -13959,18 +14058,6 @@ export interface components {
             count_difference: string;
             /** Recount Difference */
             recount_difference: string;
-            /** Other Ingredient Costs */
-            other_ingredient_costs: string;
-            /** Operating Expenses */
-            operating_expenses: string;
-            /** Ingredient Purchases */
-            ingredient_purchases: string;
-            /** Net Profit */
-            net_profit: string;
-            /** Net Margin Percent */
-            net_margin_percent: string | null;
-            /** Cash Flow */
-            cash_flow: string;
         };
         /** PromoIn */
         PromoIn: {
@@ -14194,7 +14281,7 @@ export interface components {
             /** Qty */
             qty: number | string;
             /** Supplier Name */
-            supplier_name?: string | null;
+            supplier_name: string;
             /** Unit Price */
             unit_price?: number | string | null;
             /**
@@ -14385,6 +14472,11 @@ export interface components {
             cash_revenue: string;
             /** Non Cash Revenue */
             non_cash_revenue: string;
+            /**
+             * Online Revenue
+             * @description The part of non_cash_revenue paid by online sales platforms
+             */
+            online_revenue: string;
             /** Drawer Expenses */
             drawer_expenses: string;
             /** Other Fund Expenses */
@@ -14465,7 +14557,7 @@ export interface components {
             /** Note */
             note?: string | null;
             /** Supplier Name */
-            supplier_name?: string | null;
+            supplier_name: string;
             /** Unit Price */
             unit_price?: number | string | null;
             /**
@@ -15582,6 +15674,8 @@ export interface components {
             cash_revenue: string;
             /** Non Cash Revenue */
             non_cash_revenue: string;
+            /** Online Revenue */
+            online_revenue: string;
             /** Expenses */
             expenses: string;
             /** Drawer Expenses */
@@ -16894,6 +16988,23 @@ export interface components {
              * Format: date-time
              */
             ends_at: string;
+        };
+        /** SupplierTotalOut */
+        SupplierTotalOut: {
+            /** Supplier Name */
+            supplier_name: string;
+            /** Receipt Count */
+            receipt_count: number;
+            /**
+             * Total
+             * @description Quantity times purchase price of the receipts in the range; a receipt without a price adds nothing
+             */
+            total: string;
+            /**
+             * Last Business Day
+             * Format: date
+             */
+            last_business_day: string;
         };
         /** TabletAnnouncementOut */
         TabletAnnouncementOut: {
@@ -32148,12 +32259,14 @@ export interface operations {
                 kind?: ("masuk" | "keluar" | "rusak" | "rnd" | "penyesuaian" | "use") | null;
                 start?: string | null;
                 end?: string | null;
-                /** @description Part of the ingredient name or the note */
+                /** @description Part of the ingredient name, the note or the supplier name */
                 search?: string | null;
                 /** @description A column key of the list; "-" in front for descending */
                 sort?: string | null;
                 /** @description Riwayat satu bahan; tanpa rentang berarti seluruh waktu */
                 ingredient_id?: string | null;
+                /** @description Exact supplier name */
+                supplier?: string | null;
                 page?: number;
                 size?: number;
                 /** @description Only for accounts without a branch; empty means every branch */
@@ -32532,6 +32645,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_totals_web_management_ingredient_movements_supplier_totals_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+                /** @description Only for accounts without a branch; empty means every branch */
+                outlet_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierTotalOut"][];
                 };
             };
             /** @description Validation Error */

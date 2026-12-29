@@ -14,7 +14,7 @@ from app.core.catalog import branch_scope
 from app.core.errors import DomainError
 from app.core.finance import session_control
 from app.core.money import ZERO, decimal_of
-from app.core.orders import create, overpayment, promo, stations
+from app.core.orders import create, overpayment, promo, stations, tax
 from app.core.orders import lines as line_rules
 from app.core.orders import void
 from app.core.orders.open_bills_visibility import INCLUDE_OPTION
@@ -90,6 +90,7 @@ def add_lines(db: Session, user: User, order_id: str, outlet_id: str | None, exp
     db.flush()
     items = db.scalars(select(OrderItem).where(OrderItem.order_id == order.id)).all()
     order.total = sum((item.subtotal for item in items), ZERO)
+    tax.settle(db, order)
     order.version += 1
     stations.sync_after_edit(db, order, lines_before)
     db.commit()
@@ -152,6 +153,7 @@ def settle(db: Session, user: User, order_id: str, outlet_id: str, expected_vers
 
     order.promo_id, order.discount = promo_id, discount
     order.total = max(ZERO, subtotal - discount - decimal_of(order.partner_covered))
+    tax.settle(db, order)
     order.payment_method, order.payment_method_id, order.payment_method_label = method.code, method.id, method.label
     if method.needs_change:
         received = payment.cash_received if payment.cash_received is not None else (ZERO if order.total == ZERO else None)

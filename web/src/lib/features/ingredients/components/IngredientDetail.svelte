@@ -161,9 +161,9 @@
 					<FigureList
 						title={termText.price}
 						figures={[
-							{ label: ingredientText.packagePrice, value: formatRupiah(ingredient.package_price) },
+							{ label: ingredientText.packagePrice, value: formatRupiah(ingredient.package_price), note: ingredientText.packagePriceNote },
 							{ label: ingredientText.packageSize, value: `${formatNumber(ingredient.package_size)} ${ingredient.unit}` },
-							{ label: ingredientText.unitPrice, value: formatRupiah(ingredient.unit_price) },
+							{ label: ingredientText.unitPrice, value: formatRupiah(ingredient.unit_price), note: ingredientText.unitPriceNote },
 							ingredient.is_indirect
 								? { label: ingredientText.spikeLimit, value: ingredient.usage_spike_limit != null ? `${formatNumber(ingredient.usage_spike_limit)}%` : ingredientText.spikeLimitOff }
 								: { label: ingredientText.shrinkTolerance, value: `${formatNumber(ingredient.shrink_tolerance)}%` }

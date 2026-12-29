@@ -2,7 +2,6 @@
 export const recipeText = {
 	sellingPrice: 'Harga jual',
 	totalIngredients: 'Total bahan',
-	overhead: 'Overhead',
 	finalCost: 'HPP akhir',
 	margin: 'Margin',
 	ingredientsPerServing: 'Bahan per porsi',
@@ -23,7 +22,6 @@ export const recipeText = {
 	recipeCost: 'Biaya resep',
 	addCostPercent: 'Biaya tambahan (%)',
 	addCostRupiah: 'Biaya tambahan (Rp)',
-	overheadRupiah: 'Overhead (Rp per porsi)',
 	marginTargetPercent: 'Target margin (%)',
 	suggestedPriceBasis: 'Dasar harga disarankan.',
 	copyDescription: 'Resep bisa disalin ke cabang lain sekaligus.',

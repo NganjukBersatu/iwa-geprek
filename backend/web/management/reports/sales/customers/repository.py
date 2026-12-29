@@ -62,7 +62,7 @@ def spending_of(
     return {
         customer_id: (count, decimal_of(total))
         for customer_id, count, total in db.execute(
-            select(Order.customer_id, func.count(), func.sum(Order.total))
+            select(Order.customer_id, func.count(), func.sum(Order.revenue()))
             .where(
                 Order.customer_id.in_(customer_ids),
                 *valid_orders_in(start, end, outlet_id),

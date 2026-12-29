@@ -32,7 +32,7 @@
 			{:else if column.key === 'penjualan'}
 				<span class="flex flex-col">
 					<span class="font-semibold text-slate-800">{formatRupiah(row.sales_total)}</span>
-					<span class="text-slate-500">{format(dashboardCardText.cashAndNonCashLower, { cash: formatRupiahShort(row.cash_total), nonCash: formatRupiahShort(row.non_cash_total) })}</span>
+					<span class="text-slate-500">{format(dashboardCardText.cashAndNonCashLower, { cash: formatRupiahShort(row.cash_total), nonCash: formatRupiahShort(row.non_cash_total), online: formatRupiahShort(row.online_total) })}</span>
 				</span>
 			{:else}
 				{column.value(row)}

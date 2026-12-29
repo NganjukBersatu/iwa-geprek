@@ -35,8 +35,8 @@
 				{#snippet cell(row, column)}
 					{#if column.key === 'persen'}
 						<span class="flex items-center gap-2">
-							<ShareBar value={Number(row.revenue_percent)} class="w-20 shrink-0" />
-							<span class="text-slate-500">{column.value(row)}</span>
+							<ShareBar value={Number(row.revenue_percent)} class="max-w-20 min-w-6 flex-1" />
+							<span class="whitespace-nowrap text-slate-500">{column.value(row)}</span>
 						</span>
 					{:else}
 						{column.value(row)}

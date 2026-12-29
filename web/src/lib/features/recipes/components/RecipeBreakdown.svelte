@@ -19,7 +19,6 @@
 		{ label: recipeText.sellingPrice, value: money(recipe.price) },
 		{ label: recipeText.totalIngredients, value: money(recipe.ingredients_cost) },
 		{ label: addCostLabel, value: money(recipe.add_cost) },
-		{ label: recipeText.overhead, value: money(recipe.overhead) },
 		{ label: recipeText.finalCost, value: money(recipe.final_cost) },
 		{
 			label: recipeText.margin,

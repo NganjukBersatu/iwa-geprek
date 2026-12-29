@@ -18,7 +18,7 @@ from app.core.finance.payment_methods import missing_requirements
 from app.core.money import ZERO
 from app.core.orders import lines as line_rules
 from app.core.orders.manual_discount import ManualDiscount
-from app.core.orders import manual_discount, notes, online_sales, overpayment, promo, receipt_numbers, stages, stations
+from app.core.orders import manual_discount, notes, online_sales, overpayment, promo, receipt_numbers, stages, stations, tax
 from app.models.cash_session import CashSession, CashSessionStatus
 from app.models.order import Order
 from app.models.payment_method import PaymentMethod
@@ -196,6 +196,7 @@ def record(db: Session, user: User, sale: NewOrder) -> Order:
     else:
         order.promo_id, order.discount = _discount(db, sale, written, session.business_day, session.outlet_id)
         order.total = max(ZERO, written.subtotal - order.discount)
+    tax.settle(db, order)
     if method is not None:
         if method.needs_change:
             # Nothing is owed (a 100% promo), so there is nothing to receive and the cashier is not asked to type zero.

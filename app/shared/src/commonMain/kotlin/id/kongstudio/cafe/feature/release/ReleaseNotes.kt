@@ -6,6 +6,7 @@ import id.kongstudio.cafe.resources.release_apk_keep_alive
 import id.kongstudio.cafe.resources.release_apk_manual_discount
 import id.kongstudio.cafe.resources.release_apk_online_sales
 import id.kongstudio.cafe.resources.release_fix_discount_rounding
+import id.kongstudio.cafe.resources.release_fix_printer_classic
 import id.kongstudio.cafe.resources.release_fix_printer_release
 import id.kongstudio.cafe.ui.theme.icon.AppIcons
 import org.jetbrains.compose.resources.StringResource
@@ -20,6 +21,7 @@ internal val ApkReleaseNotes: List<Pair<StringResource, ImageVector>> = listOf(
 // Perbaikan yang dibawa rilis APK ini, tampil terpisah dari "Yang baru"; daftar kosong berarti bagiannya tidak tampil.
 internal val ApkReleaseFixes: List<Pair<StringResource, ImageVector>> = listOf(
     Res.string.release_fix_printer_release to AppIcons.Check,
+    Res.string.release_fix_printer_classic to AppIcons.Check,
     Res.string.release_fix_discount_rounding to AppIcons.Check,
 )
 

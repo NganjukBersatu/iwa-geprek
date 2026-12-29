@@ -50,7 +50,9 @@ class IngredientBranchUpdateIn(IngredientUpdateIn):
     counted: Decimal | None = Field(None, ge=0, max_digits=16, decimal_places=3, description="Physical stock now; empty leaves the stock as it is")
     counted_unit_id: str | None = Field(None, description="Unit counted is typed in; empty means the ingredient's own unit, another unit of the same kind is converted")
     stock_note: str | None = Field(None, max_length=c.MAX_STOCK_NOTE_LENGTH, description="Why the stock is changed; required with counted")
-    record_fix: bool | None = Field(None, description="The change only fixes a wrong record, so it is not a cost in profit and loss")
+    unit_old_amount: Decimal | None = Field(None, gt=0, max_digits=12, decimal_places=3, description="With a changed unit of another kind: this many of the old unit...")
+    unit_new_amount: Decimal | None = Field(None, gt=0, max_digits=12, decimal_places=3, description="...equal this many of the new unit, e.g. 72 gram = 1 pcs; stock, prices and recipes are converted by it")
+    record_fix: bool | None = Field(None, description="The change only fixes a wrong record; shown as such in the stock history")
     fixes_last_change: bool | None = Field(None, description="The change reverses a mistyped previous stock change, valued at that change's price")
 
 

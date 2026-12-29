@@ -13,7 +13,7 @@ def tallies_between(db: Session, start: date, end: date, outlet_id: str | None) 
     day = Order.business_day
     return list(
         db.execute(
-            select(day, Order.visitor_category_label, Order.visitor_gender_label, func.count(), func.sum(Order.total))
+            select(day, Order.visitor_category_label, Order.visitor_gender_label, func.count(), func.sum(Order.revenue()))
             .where(
                 *valid_orders_in(start, end, outlet_id),
             )

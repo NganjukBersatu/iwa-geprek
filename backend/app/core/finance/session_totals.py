@@ -18,6 +18,8 @@ class SessionTotals:
     revenue: Decimal
     cash_revenue: Decimal
     non_cash_revenue: Decimal
+    # Bagian non-tunai yang dibayar platform penjualan online; tidak masuk laci maupun cek non-tunai.
+    online_revenue: Decimal
     drawer_expenses: Decimal
     other_fund_expenses: Decimal
     shopping_fund_used: Decimal
@@ -35,7 +37,7 @@ class SessionTotals:
         return self.cash_revenue - self.drawer_expenses - self.shopping_fund_used
 
 
-EMPTY = SessionTotals(ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, 0, 0)
+EMPTY = SessionTotals(ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, ZERO, 0, 0)
 
 # A voided order was refunded, so it never counts as revenue.
 VALID_ORDER = Order.voided_at.is_(None)
@@ -66,6 +68,7 @@ def totals_for(db: Session, session_ids: list[str]) -> dict[str, SessionTotals]:
             Order.cash_session_id,
             func.sum(case((valid, Order.total), else_=0)),
             func.sum(case((valid & Order.is_cash(), Order.total), else_=0)),
+            func.sum(case((valid & (Order.payment_method == ONLINE_METHOD), Order.total), else_=0)),
             func.sum(case((valid, 1), else_=0)),
             func.sum(case((~valid, 1), else_=0)),
         )
@@ -85,13 +88,14 @@ def totals_for(db: Session, session_ids: list[str]) -> dict[str, SessionTotals]:
 
     result = {}
     for session_id in session_ids:
-        _, revenue, cash, count, voided = sold.get(session_id, (session_id, 0, 0, 0, 0))
+        _, revenue, cash, online, count, voided = sold.get(session_id, (session_id, 0, 0, 0, 0, 0))
         sources = by_source.get(session_id, {})
         revenue, cash = decimal_of(revenue), decimal_of(cash)
         result[session_id] = SessionTotals(
             revenue=revenue,
             cash_revenue=cash,
             non_cash_revenue=revenue - cash,
+            online_revenue=decimal_of(online),
             drawer_expenses=sources.get(FundSource.DRAWER_CASH, ZERO),
             other_fund_expenses=sources.get(FundSource.OTHER_FUNDS, ZERO),
             shopping_fund_used=sources.get(FundSource.SHOPPING_FUND, ZERO),

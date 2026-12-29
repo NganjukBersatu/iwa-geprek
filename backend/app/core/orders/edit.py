@@ -10,7 +10,7 @@ from app.core.finance import sessions
 from app.core.finance.session_totals import refresh_closed
 from app.core.money import ZERO, decimal_of
 from app.core.orders import lines as line_rules
-from app.core.orders import manual_discount, overpayment, promo, stations
+from app.core.orders import manual_discount, overpayment, promo, stations, tax
 from app.models.ingredient import IngredientCard
 from app.models.order import Order
 from app.models.order_item import OrderItem
@@ -60,7 +60,7 @@ def _replace_lines(db: Session, user: User, order: Order, lines: list[line_rules
         own = options_of.get(item.id, [])
         added_cost = sum(((option.unit_cost or ZERO) * option.qty for option in own), ZERO)
         if item.menu_item_id:
-            sold[item.menu_item_id] = line_rules.SoldAt(item.unit_price, None if item.unit_cost is None else item.unit_cost - added_cost)
+            sold[item.menu_item_id] = line_rules.SoldAt(item.unit_price, None if item.unit_cost is None else item.unit_cost - added_cost, decimal_of(item.unit_tax))
         for option in own:
             if option.kind == EXTRA and option.ref_id:
                 kept_extra_prices.setdefault(option.ref_id, option.price)
@@ -131,6 +131,7 @@ def edit_order(db: Session, user: User, order_id: str, outlet_id: str | None, ch
         discount = manual_discount.amount_of(order.discount_type, decimal_of(order.discount_value), subtotal)
     order.discount = discount
     order.total = max(ZERO, subtotal - discount - decimal_of(order.partner_covered))
+    tax.settle(db, order)
 
     method = _method(db, order.outlet_id, order.payment_method)
     if method is not None and method.needs_change:

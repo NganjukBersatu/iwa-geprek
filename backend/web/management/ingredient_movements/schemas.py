@@ -1,13 +1,23 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from web.management.ingredient_movements import constants as c
 
 # "use" adalah pemakaian manual bahan tidak langsung: kartu keluar tanpa pesanan.
 Kind = Literal["masuk", "keluar", "rusak", "rnd", "penyesuaian", "use"]
+
+# Nama supplier wajib dan tidak boleh hanya spasi.
+SupplierName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=c.MAX_SUPPLIER_LENGTH)]
+
+
+class SupplierTotalOut(BaseModel):
+    supplier_name: str
+    receipt_count: int
+    total: Decimal = Field(description="Quantity times purchase price of the receipts in the range; a receipt without a price adds nothing")
+    last_business_day: date
 
 
 class ReceiptIn(BaseModel):
@@ -16,14 +26,14 @@ class ReceiptIn(BaseModel):
     ingredient_id: str
     qty: Decimal = Field(gt=0, description="In the unit of the ingredient, e.g. 800 for 800 g")
     note: str | None = Field(None, max_length=c.MAX_NOTE_LENGTH)
-    supplier_name: str | None = Field(None, max_length=c.MAX_SUPPLIER_LENGTH)
+    supplier_name: SupplierName
     unit_price: Decimal | None = Field(None, ge=0, max_digits=c.PRICE_DIGITS, decimal_places=c.PRICE_DECIMALS)
     purchase_date: date | None = Field(None, description="Left out, it is today")
 
 
 class PurchaseLineIn(BaseModel):
     qty: Decimal = Field(gt=0)
-    supplier_name: str | None = Field(None, max_length=c.MAX_SUPPLIER_LENGTH)
+    supplier_name: SupplierName
     unit_price: Decimal | None = Field(None, ge=0, max_digits=c.PRICE_DIGITS, decimal_places=c.PRICE_DECIMALS)
     purchase_date: date | None = Field(None, description="Left out, it is today")
 

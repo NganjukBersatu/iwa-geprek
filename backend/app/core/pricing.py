@@ -41,6 +41,17 @@ def price_map_many(db: Session, outlet_ids: list[str], menus: list[MenuItem], se
     return {(outlet_id, menu.id): _with_tax_and_service(menu, base[(outlet_id, menu.id)], settings.get(outlet_id)) for outlet_id in outlet_ids for menu in menus}
 
 
+def tax_inside(menu: MenuItem, final: Decimal, settings: CafeSettings | None) -> Decimal:
+    """The tax held in a price that already carries tax and service; the rest is revenue."""
+    default_tax = Decimal(str(settings.tax_percent)) if settings else ZERO
+    default_service = Decimal(str(settings.service_percent)) if settings else ZERO
+    tax = Decimal(str(menu.tax_percent)) if menu.tax_percent is not None else default_tax
+    service = Decimal(str(menu.service_percent)) if menu.service_percent is not None else default_service
+    if tax <= 0:
+        return ZERO
+    return final * tax / (PERCENT + tax + service)
+
+
 def base_price_map(db: Session, outlet_id: str | None, menus: list[MenuItem]) -> dict[str, Decimal]:
     """The branch price before tax and service: the branch's own price where set, otherwise the menu's; without a branch the menu's."""
     result = {menu.id: decimal_of(menu.price) for menu in menus}

@@ -9,7 +9,8 @@ export const mutationColumns: Column<MutationRow>[] = [
 	{ key: 'sesi', label: mutationText.session, align: 'left', value: (row) => row.cashier_username, sort: 'cashier' },
 	{ key: 'dibuka', label: mutationText.opened, align: 'left', value: (row) => formatDateTime(row.opened_at), sort: 'opened_at' },
 	{ key: 'tunai', label: mutationText.cashRevenue, value: (row) => formatRupiah(row.cash_revenue), sort: 'cash_revenue' },
-	{ key: 'nontunai', label: termText.nonCash, value: (row) => formatRupiah(row.non_cash_revenue), sort: 'non_cash_revenue' },
+	{ key: 'nontunai', label: termText.nonCash, value: (row) => formatRupiah(Number(row.non_cash_revenue) - Number(row.online_revenue)), sort: 'non_cash_revenue' },
+	{ key: 'online', label: termText.onlineSales, value: (row) => formatRupiah(row.online_revenue) },
 	{ key: 'belanja', label: termText.purchase, value: (row) => formatRupiah(row.spending), sort: 'spending' },
 	{
 		key: 'selisih',

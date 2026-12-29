@@ -28,6 +28,8 @@ internal class SessionItem(
     val revenue: Long,
     val cashRevenue: Long,
     val nonCashRevenue: Long,
+    /** Bagian non-tunai yang dibayar platform penjualan online; server lama tidak mengirimnya, jadi nol. */
+    val onlineRevenue: Long,
     val spent: Long,
     /** Pengeluaran dari uang laci, dari dana lain, dan pemakaian dana belanja; ketiganya dirinci di halaman sesi. */
     val drawerSpent: Long,
@@ -117,6 +119,7 @@ private class SessionRowDto(
     val revenue: JsonElement? = null,
     @SerialName("cash_revenue") val cashRevenue: JsonElement? = null,
     @SerialName("non_cash_revenue") val nonCashRevenue: JsonElement? = null,
+    @SerialName("online_revenue") val onlineRevenue: JsonElement? = null,
     val expenses: JsonElement? = null,
     @SerialName("drawer_expenses") val drawerExpenses: JsonElement? = null,
     @SerialName("other_fund_expenses") val otherFundExpenses: JsonElement? = null,
@@ -142,6 +145,7 @@ private class SessionRowDto(
         revenue = revenue.toMoney(),
         cashRevenue = cashRevenue.toMoney(),
         nonCashRevenue = nonCashRevenue.toMoney(),
+        onlineRevenue = onlineRevenue.toMoney(),
         spent = expenses.toMoney(),
         drawerSpent = drawerExpenses.toMoney(),
         otherFundSpent = otherFundExpenses.toMoney(),

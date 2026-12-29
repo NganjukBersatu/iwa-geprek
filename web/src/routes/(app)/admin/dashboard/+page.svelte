@@ -12,7 +12,7 @@
 	import PageHeader from '$lib/components/header/PageHeader.svelte';
 	import { formatRupiah } from '$lib/format/currency';
 	import { live } from '$lib/live/live';
-	import { SALES_TABLES, STOCK_TABLES } from '$lib/live/tables';
+	import { SALES_TABLES } from '$lib/live/tables';
 	import { loadBranchOptions } from '$lib/stores/branch';
 	import Reveal from '$lib/components/motion/Reveal.svelte';
 	import { DashboardState } from '$lib/features/dashboard/dashboard.svelte';
@@ -48,7 +48,6 @@
 	});
 
 	whenChanged(() => dashboard.query, (query) => void dashboard.load(query));
-	whenChanged(() => dashboard.filters.get('cabang'), () => void dashboard.loadStock());
 
 	onMount(() => {
 		void loadBranchOptions().then((options) => {
@@ -56,11 +55,7 @@
 			dashboard.setBranches(options);
 		});
 		const stopSales = live.on(SALES_TABLES, () => void dashboard.refresh());
-		const stopStock = live.on(STOCK_TABLES, () => void dashboard.loadStock());
-		return () => {
-			stopSales();
-			stopStock();
-		};
+		return stopSales;
 	});
 </script>
 

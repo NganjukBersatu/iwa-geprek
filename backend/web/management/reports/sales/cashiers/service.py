@@ -25,7 +25,7 @@ def cashier_report(db: Session, start: date | None, end: date | None, outlet_id:
     usernames = user_usernames(db, involved)
     rows = []
     for cashier_id in involved:
-        count, total, cash = sold.get(cashier_id, (0, Decimal("0"), Decimal("0")))
+        count, total, cash, online = sold.get(cashier_id, (0, Decimal("0"), Decimal("0"), Decimal("0")))
         session_count, difference = sessions.get(cashier_id, (0, Decimal("0")))
         rows.append(
             CashierRow(
@@ -36,7 +36,8 @@ def cashier_report(db: Session, start: date | None, end: date | None, outlet_id:
                 voided_count=voided.get(cashier_id, 0),
                 sales_total=total,
                 cash_total=cash,
-                non_cash_total=total - cash,
+                non_cash_total=total - cash - online,
+                online_total=online,
                 expense_total=spent.get(cashier_id, Decimal("0")),
                 session_count=session_count,
                 difference_total=difference,

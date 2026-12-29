@@ -40,6 +40,7 @@ export const PAGES = {
 	stationSetup: page(resolve('/admin/stations/setup'), 'Pengaturan', 'station_setup'),
 	ingredients: page(resolve('/admin/ingredients'), 'Daftar Bahan', 'ingredients'),
 	ingredientReceipts: page(resolve('/admin/ingredients/receipts'), 'Barang Masuk', 'ingredient_receipts'),
+	suppliers: page(resolve('/admin/ingredients/suppliers'), 'Supplier', 'ingredient_receipts'),
 	indirectIngredients: page(resolve('/admin/ingredients/indirect'), 'Bahan Tidak Langsung', 'indirect_ingredients'),
 	indirectUsage: page(resolve('/admin/ingredients/indirect'),'Pemakaian Bahan Tidak Langsung', 'indirect_ingredients'),
 	ingredientWaste: page(resolve('/admin/ingredients/waste'), 'Rusak dan RnD', 'ingredient_waste'),
@@ -161,6 +162,7 @@ export const scheduleBulkPath = (): string => resolve('/(app)/admin/schedule/bul
 export const sessionPath = (id: string): string => resolve('/(app)/admin/session-history/[id]', { id });
 export const attendancePath = (id: string): string => resolve('/(app)/admin/attendance/[id]', { id });
 export const expensePath = (id: string): string => resolve('/(app)/admin/expenses/[id]', { id });
+export const supplierPath = (name: string): string => resolve('/(app)/admin/ingredients/suppliers/[name]', { name });
 export const receiptNewPath = (): string => resolve('/(app)/admin/ingredients/receipts/new');
 export const receiptBulkPath = (): string => resolve('/(app)/admin/ingredients/receipts/bulk');
 export const receiptPath = (id: string): string => resolve('/(app)/admin/ingredients/receipts/[id]', { id });

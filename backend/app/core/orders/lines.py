@@ -11,8 +11,9 @@ from app.core.errors import DomainError
 from app.core.money import ZERO
 from app.core.orders import options as option_rules
 from app.core.orders import recipes
-from app.core.pricing import price_map
+from app.core.pricing import price_map, tax_inside
 from app.models.ingredient import Ingredient, RecipeIngredient
+from app.models.cafe_settings import CafeSettings
 from app.models.menu_item import MenuItem
 from app.models.order import Order
 from app.models.order_item import OrderItem
@@ -41,6 +42,7 @@ class SoldAt:
 
     price: Decimal
     cost: Decimal | None
+    tax: Decimal = ZERO
 
 
 @dataclass(frozen=True)
@@ -102,6 +104,7 @@ def write(db: Session, user: User, order: Order, lines: list[LineInput], kept: K
     usages: list[tuple[list[recipes.RecipeLine], int]] = []
     promo_basis: list[tuple[str, Decimal]] = []
     subtotal = ZERO
+    settings = db.get(CafeSettings, order.outlet_id)
     for line in lines:
         menu = menus.get(line.menu_item_id)
         if menu is None:
@@ -113,11 +116,12 @@ def write(db: Session, user: User, order: Order, lines: list[LineInput], kept: K
                 raise DomainError(MENU_INGREDIENT_OUT.format(menu=menu.name, ingredients=", ".join(out_of_stock[menu.id])))
         sold = kept.menus.get(menu.id)
         if sold is not None:
-            price, cost = sold.price, sold.cost
+            price, cost, unit_tax = sold.price, sold.cost, sold.tax
         else:
             if not is_sold_at(menu, order.outlet_id):
                 raise DomainError(MENU_NOT_SOLD.format(menu=menu.name))
             price = price_map(db, order.outlet_id, [menu])[menu.id]
+            unit_tax = tax_inside(menu, price, settings)
             if menu.id in fixed_costs:
                 cost = fixed_costs[menu.id]
             else:
@@ -142,6 +146,7 @@ def write(db: Session, user: User, order: Order, lines: list[LineInput], kept: K
             menu_item_name=menu.name,
             unit_price=price,
             unit_cost=cost,
+            unit_tax=unit_tax,
             qty=line.qty,
             subtotal=line_subtotal,
             note=(line.note or "").strip() or None,

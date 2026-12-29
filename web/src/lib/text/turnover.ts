@@ -7,7 +7,7 @@ export const turnoverText = {
 	value: 'Nilai',
 	purchaseAdvice: 'Saran Beli',
 	needsPurchase: 'Perlu Dibeli',
-	idleMoney: 'Uang Mengendap',
+	idleMoney: 'Nilai Stok Diam',
 	inventoryValue: 'Nilai Persediaan',
 	estimateNote: 'Taksiran memakai harga berlaku',
 	purchaseEstimate: 'Perkiraan Belanja',

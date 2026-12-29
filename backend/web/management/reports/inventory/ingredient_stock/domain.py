@@ -32,6 +32,7 @@ class StockRow:
     rnd: Decimal
     adjustment: Decimal
     closing_stock: Decimal
+    book_stock: Decimal
     counted: Decimal | None
     difference: Decimal | None
     shrink_percent: Decimal | None

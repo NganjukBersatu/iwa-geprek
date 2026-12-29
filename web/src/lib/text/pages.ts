@@ -60,7 +60,7 @@ export const pageText = {
 	loadingIndirect: 'Memuat bahan tidak langsung...',
 	record: 'Catat',
 	marginTitle: 'Margin per Menu',
-	marginDescription: 'Laba kotor tiap menu, dihitung dari modal yang tercatat saat transaksi terjadi.',
+	marginDescription: 'Margin tiap menu, dihitung dari modal yang tercatat saat transaksi terjadi.',
 	menuTitle: 'Kelola Menu',
 	menuDescription: 'Katalog makanan dan minuman: harga dasar, harga per cabang, cabang penjual, tax, dan service.',
 	addMenu: 'Tambah menu',
@@ -165,6 +165,7 @@ export const pageText = {
 	ofMenus: 'dari {count} menu',
 	overviewLoadingPeriod: 'Memuat overview {period}',
 	cashAndNonCash: 'Tunai {cash} · Non-tunai {nonCash}',
+	cashNonCashOnline: 'Tunai {cash} · Non-tunai {nonCash} · Online {online}',
 	exportTitles: {
 		transactions: 'Transaksi',
 		ingredients: 'Daftar Bahan',

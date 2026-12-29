@@ -14,6 +14,7 @@ import id.kongstudio.cafe.resources.session_difference
 import id.kongstudio.cafe.resources.session_ended
 import id.kongstudio.cafe.resources.session_expected_cash
 import id.kongstudio.cafe.resources.session_noncash_revenue
+import id.kongstudio.cafe.resources.session_online_revenue
 import id.kongstudio.cafe.resources.session_noncash_actual
 import id.kongstudio.cafe.resources.session_count_pieces_coin
 import id.kongstudio.cafe.resources.session_count_pieces_note
@@ -41,7 +42,8 @@ internal fun sessionDetailRows(session: SessionItem): List<Pair<String, String?>
         stringResource(Res.string.session_canceled) to session.canceled.toString(),
         stringResource(Res.string.session_total_revenue) to formatRupiah(session.revenue),
         stringResource(Res.string.session_cash_revenue) to formatRupiah(session.cashRevenue),
-        stringResource(Res.string.session_noncash_revenue) to formatRupiah(session.nonCashRevenue),
+        stringResource(Res.string.session_noncash_revenue) to formatRupiah(session.nonCashRevenue - session.onlineRevenue),
+        stringResource(Res.string.session_online_revenue) to formatRupiah(session.onlineRevenue),
         stringResource(Res.string.session_spent) to formatRupiah(session.spent),
         stringResource(Res.string.session_expected_cash) to formatRupiah(session.expectedCash),
         stringResource(Res.string.session_actual_cash) to session.actualCash?.let { formatRupiah(it) },

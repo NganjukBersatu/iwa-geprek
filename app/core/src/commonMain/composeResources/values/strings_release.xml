@@ -11,5 +11,6 @@
     <string name="release_apk_manual_discount">Diskon manual dengan pilihan tujuan dan catatan</string>
     <string name="release_apk_keep_alive">Pilihan Jaga sambungan printer di layar Printer, mati secara bawaan</string>
     <string name="release_fix_printer_release">Printer dilepas sesudah mencetak, sehingga aplikasi lain bisa memakainya</string>
+    <string name="release_fix_printer_classic">Printer tetap bisa dipakai sesudah aplikasi lain mencetak, lewat sambungan Bluetooth Classic otomatis</string>
     <string name="release_fix_discount_rounding">Pembulatan diskon persen di kasir sama dengan di server</string>
 </resources>

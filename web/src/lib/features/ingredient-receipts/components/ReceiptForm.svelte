@@ -75,7 +75,7 @@
 		() => ({
 			outlet_id: termText.branch,
 			ingredient_id: termText.ingredient,
-			...Object.fromEntries(lines.flatMap((line) => [[`qty${line.key}`, text.stockIn], [`price${line.key}`, text.unitPrice]])),
+			...Object.fromEntries(lines.flatMap((line) => [[`qty${line.key}`, text.stockIn], [`price${line.key}`, text.unitPrice], [`supplier${line.key}`, text.supplier]])),
 			note: termText.note
 		}),
 		() => fieldErrors
@@ -127,8 +127,6 @@
 		return price === null || price < 0 || Math.abs(price * 100 - Math.round(price * 100)) > 1e-6;
 	}
 
-	const asPrice = (value: string): string | null => (value.trim() === '' ? null : String(parseNumber(value)));
-
 	function submit(): void {
 		const found: Record<string, string> = {};
 		if (!current && !outletId) found.outlet_id = text.branchRequired;
@@ -137,10 +135,11 @@
 			const qty = parseNumber(line.qty);
 			if (qty === null || qty <= 0) found[`qty${line.key}`] = text.quantityInvalid;
 			if (priceRefused(line.price)) found[`price${line.key}`] = text.priceInvalid;
+			if (!line.supplier.trim()) found[`supplier${line.key}`] = text.supplierRequired;
 		}
 		if (!errors.check(found)) return;
 
-		const bought = lines.map((line) => ({ qty: String(parseNumber(line.qty)), supplier_name: line.supplier.trim() || null, unit_price: asPrice(line.price), purchase_date: line.date || null }));
+		const bought = lines.map((line) => ({ qty: String(parseNumber(line.qty)), supplier_name: line.supplier.trim(), unit_price: line.price.trim() === '' ? null : String(parseNumber(line.price)), purchase_date: line.date || null }));
 		if (!current) return onsave({ ingredient_id: ingredient, note: note.trim() || null, lines: bought }, proof, outletId);
 		const first = bought[0];
 		if (!first) return;
@@ -175,14 +174,14 @@
 					</div>
 				{/if}
 				<div class="grid gap-2 tablet:grid-cols-2">
-					<TextField label={text.supplier} bind:value={line.supplier} suggestions={suppliers} maxlength={100} autocomplete="off" hint={text.supplierHint} />
+					<TextField label={text.supplier} bind:value={line.supplier} suggestions={suppliers} maxlength={100} autocomplete="off" hint={text.supplierHint} required error={errors.get(`supplier${line.key}`)} />
 					<TextField label={text.purchaseDate} type="date" max={todayIso()} bind:value={line.date} />
 					<TextField label={unit ? format(text.stockInWithUnit, { unit }) : text.stockIn} inputmode="decimal" bind:value={line.qty} required error={errors.get(`qty${line.key}`)} />
 					<TextField
 						label={unit ? format(text.unitPriceWithUnit, { unit }) : text.unitPrice}
 						inputmode="decimal"
 						bind:value={line.price}
-						hint={total === null ? undefined : `${text.totalPrice}: ${formatRupiah(total)}`}
+						hint={total === null ? (line.price.trim() === '' ? text.priceEmptyNote : undefined) : `${text.totalPrice}: ${formatRupiah(total)}`}
 						error={errors.get(`price${line.key}`)}
 					/>
 				</div>

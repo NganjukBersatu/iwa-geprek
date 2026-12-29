@@ -12,6 +12,7 @@ from app.core.database import get_db
 from app.core.errors import DomainError, refusal
 from app.core.sorting import Sort
 from app.core.http import public_base_url
+from app.core.ingredients.unit_change import Ratio
 from app.models.user import User
 from web.management.ingredients import repository, service
 from web.management.ingredients.constants import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SEARCH_LENGTH, PERMISSION_ADJUST_STOCK, PERMISSION_MANAGE, PERMISSION_VIEW
@@ -122,8 +123,9 @@ def update_ingredient(
     if body.counted is not None:
         require_permission(PERMISSION_ADJUST_STOCK)(admin)
     with _domain_errors():
-        values = body.model_dump(exclude_unset=True, exclude={"counted", "counted_unit_id", "stock_note", "record_fix", "fixes_last_change"})
-        row = service.update(db, admin, ingredient_id, values, body.counted, body.stock_note, body.counted_unit_id, bool(body.record_fix), bool(body.fixes_last_change))
+        values = body.model_dump(exclude_unset=True, exclude={"counted", "counted_unit_id", "stock_note", "record_fix", "fixes_last_change", "unit_old_amount", "unit_new_amount"})
+        typed = Ratio(body.unit_old_amount, body.unit_new_amount) if body.unit_old_amount and body.unit_new_amount else None
+        row = service.update(db, admin, ingredient_id, values, body.counted, body.stock_note, body.counted_unit_id, bool(body.record_fix), bool(body.fixes_last_change), typed)
     return _one(db, row)
 
 

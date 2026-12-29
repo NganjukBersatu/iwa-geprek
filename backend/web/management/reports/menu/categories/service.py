@@ -64,6 +64,9 @@ def categories(db: Session, start: date | None, end: date | None, outlet_id: str
             )
         )
 
+    first_day = repository.first_sale_day(db, outlet_id)
+    # Periode pembanding yang baru terisi sebagian tidak sebanding, jadi persennya dikosongkan.
+    comparable = first_day is not None and first_day <= previous_start
     previous: dict[str, object] = {}
     for category, deleted, value in repository.revenue_by_category(db, valid_orders_in(previous_start, previous_end, outlet_id)):
         name = _name_of(category, None if deleted else "known")
@@ -79,7 +82,7 @@ def categories(db: Session, start: date | None, end: date | None, outlet_id: str
                 profit=_profit(tally["revenue"], tally["cost"], tally["costed"]),
                 cost_complete=tally["costed"] == tally["lines"],
                 previous_revenue=previous.get(name, ZERO),
-                revenue_change_percent=_change(tally["revenue"], previous.get(name, ZERO)),
+                revenue_change_percent=_change(tally["revenue"], previous.get(name, ZERO)) if comparable else None,
             )
             for name, tally in per_category.items()
         ),

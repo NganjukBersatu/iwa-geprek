@@ -11,9 +11,9 @@ export const visitorText = {
 	genderRecorded: 'Jenis kelamin tercatat',
 	perGender: 'Per jenis kelamin',
 	genderNote: 'Jenis kelamin pemesan, bukan jumlah orang dalam rombongan. Dicatat {count} dari {total} transaksi.',
-	unrecordedTitle: 'Kenapa sebagian jatuh ke Tidak dicatat',
+	unrecordedTitle: 'Arti kelompok Tidak dicatat',
 	unrecordedNote:
-		'Kategori dan jenis kelamin pengunjung diisi kasir di perangkat saat membuat pesanan, dan isian itu opsional. Pesanan yang tidak diisi masuk ke Tidak dicatat; itu berarti isiannya kosong, bukan datanya rusak. Kategori tercatat {category} dari {total} transaksi, jenis kelamin tercatat {gender} dari {total}.',
+		'Kategori dan jenis kelamin pengunjung dipilih kasir saat membuat pesanan, dan boleh dikosongkan. Pesanan yang dikosongkan dihitung sebagai Tidak dicatat. Kategori terisi pada {category} dari {total} transaksi, dan jenis kelamin pada {gender} dari {total} transaksi.',
 	noData: 'Belum ada data.',
 	perCategory: 'Per kategori pengunjung',
 	categoryNote: 'Kategori dicatat sekali per pesanan. Dicatat {count} dari {total} transaksi.',

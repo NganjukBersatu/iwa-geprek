@@ -4,8 +4,8 @@ GROUP = Group("figures", "Angka", (
     Section("Dashboard", (
         Permission("laporan.ringkasan", "Lihat ringkasan penjualan", "Kartu Pelanggan, Menu Terlaris, dan Pengeluaran Terbesar di Dashboard."),
         Permission("laporan.tren", "Lihat pemasukan, pengeluaran, dan tren", "Kartu Pemasukan, Pengeluaran, Pemasukan − Pengeluaran, grafik tren, dan ringkasan per periode di Dashboard."),
-        Permission("laporan.laba_rugi", "Lihat Laba Rugi", "Kartu Laba Rugi di Dashboard: harga pokok penjualan, biaya bahan, biaya operasional, laba kotor, dan laba bersih."),
-        Permission("laporan.nilai_persediaan", "Lihat nilai persediaan", "Nilai stok bahan di dalam kartu Laba Rugi di Dashboard."),
+        Permission("laporan.laba_rugi", "Lihat Laba Kotor", "Kartu Laba Kotor di Dashboard: omzet, harga pokok penjualan, dan laba kotor."),
+        Permission("laporan.nilai_persediaan", "Lihat nilai persediaan", "Nilai stok bahan di Daftar Bahan."),
         Permission("laporan.kasir", "Lihat kinerja kasir", "Kartu penjualan per kasir di Dashboard."),
         Permission("laporan.pelanggan", "Lihat rincian pelanggan", "Rincian pelanggan yang terbuka dari kartu Pelanggan di Dashboard."),
         Permission("laporan.perbandingan", "Lihat perbandingan periode", "Selisih angka Dashboard terhadap periode sebelumnya."),

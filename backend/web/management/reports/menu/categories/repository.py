@@ -1,5 +1,5 @@
 """Database reads of the categories report."""
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -54,6 +54,11 @@ def revenue_by_category(db: Session, conditions: tuple) -> list:
             .group_by(Category.name, deleted)
         ).all()
     )
+
+
+def first_sale_day(db: Session, outlet_id: str | None) -> date | None:
+    """Business day of the very first order, so a comparison knows whether the earlier period was sold in full."""
+    return db.scalar(select(func.min(Order.business_day)).where(*branch_filter(Order.outlet_id, outlet_id)))
 
 
 def menus_with_category(db: Session) -> list[tuple[MenuItem, str | None]]:

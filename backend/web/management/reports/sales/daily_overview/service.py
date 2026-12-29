@@ -8,19 +8,21 @@ from web.management.reports.common import month_to_date, percent_tenth
 from web.management.reports.sales.daily_overview import repository
 from web.management.reports.sales.daily_overview.domain import DailyOverview, DailyRow, DailyTotals
 
-_CASH_IN, _OTHER_IN, _CASH_OUT, _OTHER_OUT = "cash_in", "other_in", "cash_out", "other_out"
+_CASH_IN, _OTHER_IN, _ONLINE_IN, _CASH_OUT, _OTHER_OUT = "cash_in", "other_in", "online_in", "cash_out", "other_out"
+_INCOME_KEYS = {repository.CASH: _CASH_IN, repository.ONLINE: _ONLINE_IN}
 
 
 def _empty_day() -> dict[str, Decimal]:
-    return {_CASH_IN: Decimal("0"), _OTHER_IN: Decimal("0"), _CASH_OUT: Decimal("0"), _OTHER_OUT: Decimal("0")}
+    return {_CASH_IN: Decimal("0"), _OTHER_IN: Decimal("0"), _ONLINE_IN: Decimal("0"), _CASH_OUT: Decimal("0"), _OTHER_OUT: Decimal("0")}
 
 
 def _day_totals(sums: dict[str, Decimal]) -> dict:
-    income = sums[_CASH_IN] + sums[_OTHER_IN]
+    income = sums[_CASH_IN] + sums[_OTHER_IN] + sums[_ONLINE_IN]
     expense = sums[_CASH_OUT] + sums[_OTHER_OUT]
     return {
         "cash_income": sums[_CASH_IN],
         "non_cash_income": sums[_OTHER_IN],
+        "online_income": sums[_ONLINE_IN],
         "income_total": income,
         "cash_expense": sums[_CASH_OUT],
         "non_cash_expense": sums[_OTHER_OUT],
@@ -51,7 +53,7 @@ def daily_overview(db: Session, start: date | None, end: date | None, outlet_id:
 
     by_day: dict[date, dict[str, Decimal]] = {}
     for day, kind, total in repository.order_totals(db, start, end, outlet_id):
-        by_day.setdefault(day, _empty_day())[_CASH_IN if kind == repository.CASH else _OTHER_IN] += total
+        by_day.setdefault(day, _empty_day())[_INCOME_KEYS.get(kind, _OTHER_IN)] += total
     for day, kind, total in repository.expense_totals(db, start, end, outlet_id):
         by_day.setdefault(day, _empty_day())[_CASH_OUT if kind == repository.CASH else _OTHER_OUT] += total
 

@@ -50,6 +50,7 @@ class SessionHistoryRowOut(BaseModel):
     revenue: Decimal
     cash_revenue: Decimal
     non_cash_revenue: Decimal
+    online_revenue: Decimal
     expenses: Decimal
     drawer_expenses: Decimal
     other_fund_expenses: Decimal
@@ -87,6 +88,7 @@ def row_out(session: CashSession, username: str, branch: str | None, totals: Ses
         revenue=totals.revenue,
         cash_revenue=totals.cash_revenue,
         non_cash_revenue=totals.non_cash_revenue,
+        online_revenue=totals.online_revenue,
         expenses=totals.expenses,
         drawer_expenses=totals.drawer_expenses,
         other_fund_expenses=totals.other_fund_expenses,

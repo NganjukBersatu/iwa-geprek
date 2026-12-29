@@ -20,7 +20,7 @@ def discount_rows(db: Session, conditions: tuple) -> list[tuple]:
             func.count(),
             func.count().filter(Order.total <= 0),
             func.coalesce(func.sum(Order.discount), 0),
-            func.coalesce(func.sum(Order.total), 0),
+            func.coalesce(func.sum(Order.revenue()), 0),
         )
         .where(*conditions, Order.discount > 0, Order.discount_type.is_(None))
         .group_by(Order.promo_id)

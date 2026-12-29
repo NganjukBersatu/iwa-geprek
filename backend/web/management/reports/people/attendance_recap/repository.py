@@ -30,4 +30,4 @@ def first_outlet_id(db: Session) -> str | None:
 
 
 def revenue(db: Session, first: date, last: date, outlet_id: str | None) -> Decimal:
-    return decimal_of(db.scalar(select(func.coalesce(func.sum(Order.total), 0)).where(*valid_orders_in(first, last, outlet_id))))
+    return decimal_of(db.scalar(select(func.coalesce(func.sum(Order.revenue()), 0)).where(*valid_orders_in(first, last, outlet_id))))

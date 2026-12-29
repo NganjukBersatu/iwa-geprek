@@ -9,6 +9,7 @@ import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothSocket
 import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
@@ -37,11 +38,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val ScanMillis = 6_000L
 private const val ConnectTimeoutMillis = 12_000L
 private const val DiscoverTimeoutMillis = 8_000L
+private const val ClassicConnectTimeoutMillis = 10_000L
 private const val MtuTimeoutMillis = 2_000L
 private const val WriteTimeoutMillis = 3_000L
 private const val BusyRetryMillis = 10L
@@ -60,6 +63,9 @@ private const val MaxChunk = 180
 
 /** Jeda penyambungan ulang setelah putus: cepat di awal, lalu melambat supaya baterai printer tidak terkuras. */
 private val ReconnectBackoffMillis = longArrayOf(1_000, 3_000, 10_000, 30_000, 60_000)
+
+// Profil port serial Bluetooth Classic, jalur yang dipakai kebanyakan aplikasi cetak lain.
+private val SerialPortUuid: UUID = shortUuid("1101")
 
 // Layanan bawaan Bluetooth (akses umum, atribut, info perangkat, baterai) tidak pernah menerima data cetak.
 private val StandardServices = setOf("1800", "1801", "180a", "180f").map(::shortUuid).toSet()
@@ -81,8 +87,8 @@ private fun Connection.asFailure(): PrintOutcome =
     if (this == Connection.NotAPrinter) PrintOutcome.NotAPrinter else PrintOutcome.Unreachable
 
 /**
- * Printer termal BLE (ESC/POS) satu untuk seluruh umur aplikasi: disambung hanya saat dipakai lalu dilepas supaya aplikasi
- * lain bisa mencetak, kecuali Jaga sambungan menyala; setiap slot selalu ke alamat printernya sendiri.
+ * Printer termal Bluetooth (ESC/POS) satu untuk seluruh umur aplikasi: disambung lewat BLE dan, bila gagal, lewat Bluetooth
+ * Classic; disambung hanya saat dipakai lalu dilepas supaya aplikasi lain bisa mencetak, kecuali Jaga sambungan menyala.
  */
 @SuppressLint("MissingPermission")
 class AndroidThermalPrinters private constructor(context: Context) : ThermalPrinters {
@@ -401,6 +407,11 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         @Volatile
         private var gatt: BluetoothGatt? = null
         private var characteristic: BluetoothGattCharacteristic? = null
+
+        @Volatile
+        private var socket: BluetoothSocket? = null
+        // Jalur yang terakhir berhasil dicoba lebih dulu, supaya cetakan berikutnya tidak menunggu jalur yang gagal.
+        private var classicFirst = false
         private var withoutResponse = false
         private var chunkSize = MinChunk
         private var connectionResult: CompletableDeferred<Boolean>? = null
@@ -426,7 +437,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
                     runCatching { g.close() }
                     return
                 }
-                closeGatt()
+                closeLink()
                 if (_keepAlive.value) {
                     setState(PrinterLink.Offline)
                     keepConnected()
@@ -450,25 +461,38 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         /** Menyambung bila belum, tanpa mencoba ulang perangkat yang ternyata bukan printer, dan dipanggil dengan [lock] dipegang. */
         suspend fun connectLocked(): Connection {
             if (gatt != null && characteristic != null) return Connection.Ready
+            if (socket?.isConnected == true) return Connection.Ready
             if (disposed) return Connection.Failed
             setState(PrinterLink.Connecting)
             repeat(ConnectAttempts) { attempt ->
-                closeGatt()
+                closeLink()
                 if (attempt > 0) delay(RetryPausesMillis[attempt - 1])
+                if (classicFirst && openClassic()) {
+                    setState(PrinterLink.Ready)
+                    return Connection.Ready
+                }
                 when (withTimeoutOrNull(ConnectTimeoutMillis) { openSafely() } ?: Connection.Failed) {
                     Connection.Ready -> {
+                        classicFirst = false
                         setState(PrinterLink.Ready)
                         return Connection.Ready
                     }
                     Connection.NotAPrinter -> {
-                        closeGatt()
+                        closeLink()
                         setState(PrinterLink.Offline)
                         return Connection.NotAPrinter
                     }
                     Connection.Failed -> Unit
                 }
+                // Printer dua mode menolak BLE selama sambungan Classic dari aplikasi lain masih hidup, jadi jalur Classic dicoba juga.
+                closeLink()
+                if (!classicFirst && openClassic()) {
+                    classicFirst = true
+                    setState(PrinterLink.Ready)
+                    return Connection.Ready
+                }
             }
-            closeGatt()
+            closeLink()
             setState(PrinterLink.Offline)
             return Connection.Failed
         }
@@ -500,7 +524,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
 
         private fun closeUnlessKept() {
             if (_keepAlive.value) return
-            closeGatt()
+            closeLink()
             // Penyambungan yang dibatalkan di tengah jalan bukan kegagalan printer.
             if (link == PrinterLink.Connecting) setState(PrinterLink.Ready)
         }
@@ -547,7 +571,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
 
         /** Sambungan dianggap rusak setelah gagal kirim: ditutup dan slotnya ditandai gagal; dipanggil dengan [lock] dipegang. */
         fun dropLocked() {
-            closeGatt()
+            closeLink()
             setState(PrinterLink.Offline)
             keepConnected()
         }
@@ -556,7 +580,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
         fun pause() {
             releaseJob?.cancel()
             reconnectJob?.cancel()
-            closeGatt()
+            closeLink()
             setState(PrinterLink.Offline)
         }
 
@@ -567,7 +591,7 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
             disposed = true
             releaseJob?.cancel()
             reconnectJob?.cancel()
-            closeGatt()
+            closeLink()
         }
 
         /** Izin Bluetooth yang dicabut di tengah jalan menjadi gagal sambung biasa, bukan aplikasi tertutup. */
@@ -594,6 +618,34 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
 
             characteristic = findWritable(gatt ?: return Connection.Failed)
             return if (characteristic != null) Connection.Ready else Connection.NotAPrinter
+        }
+
+        /** Menyambung lewat port serial Bluetooth Classic; false bila printer tidak punya jalur itu atau tidak menjawab. */
+        private suspend fun openClassic(): Boolean {
+            val bluetooth = adapter ?: return false
+            val opened = runCatching {
+                val device = bluetooth.getRemoteDevice(address)
+                // Pencarian perangkat yang masih berjalan membuat sambungan Classic gagal.
+                bluetooth.cancelDiscovery()
+                if (device.bondState == BluetoothDevice.BOND_BONDED) {
+                    device.createRfcommSocketToServiceRecord(SerialPortUuid)
+                } else {
+                    device.createInsecureRfcommSocketToServiceRecord(SerialPortUuid)
+                }
+            }.getOrNull() ?: return false
+            // Sambungan Classic memblokir tanpa batas waktu sendiri, jadi soketnya ditutup bila terlalu lama.
+            val watchdog = scope.launch {
+                delay(ClassicConnectTimeoutMillis)
+                runCatching { opened.close() }
+            }
+            val connected = withContext(Dispatchers.IO) { runCatching { opened.connect() }.isSuccess }
+            watchdog.cancel()
+            if (!connected) {
+                runCatching { opened.close() }
+                return false
+            }
+            socket = opened
+            return true
         }
 
         /** Jalur yang pernah berhasil dipakai lebih dulu, lalu layanan cetak yang dikenal, baru jalur tulis lain. */
@@ -626,6 +678,14 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
 
         /** Mengirim [data] terpotong sesuai MTU; false bila ada potongan yang gagal. */
         suspend fun write(data: ByteArray): Boolean {
+            socket?.let { classic ->
+                return withContext(Dispatchers.IO) {
+                    runCatching {
+                        classic.outputStream.write(data)
+                        classic.outputStream.flush()
+                    }.isSuccess
+                }
+            }
             val g = gatt ?: return false
             val target = characteristic ?: return false
             val type = if (withoutResponse) {
@@ -673,7 +733,10 @@ class AndroidThermalPrinters private constructor(context: Context) : ThermalPrin
             refreshLinks()
         }
 
-        private fun closeGatt() {
+        private fun closeLink() {
+            val classic = socket
+            socket = null
+            runCatching { classic?.close() }
             val current = gatt
             gatt = null
             characteristic = null

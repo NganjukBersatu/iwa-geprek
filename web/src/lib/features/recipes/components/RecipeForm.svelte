@@ -59,7 +59,6 @@
 	let lines = $state(current.lines.map((line) => ({ ingredient_id: line.ingredient_id, qty: asText(line.qty) })));
 	let addKind = $state<string>(current.add_cost_custom ? (current.add_cost_kind ?? FOLLOW) : FOLLOW);
 	let addValue = $state(current.add_cost_custom ? asText(current.add_cost_value) : '');
-	let overhead = $state(asText(current.overhead === null || Number(current.overhead) === 0 ? null : current.overhead));
 	let target = $state(current.target_custom ? asText(current.target_margin_percent) : '');
 	let everyBranch = $state(false);
 
@@ -70,7 +69,6 @@
 			...Object.fromEntries(lines.flatMap((_, index) => [[lineField('ingredient_id', index), format(recipeText.ingredientNumber, { number: index + 1 })], [lineField('qty', index), format(recipeText.ingredientQuantityNumber, { number: index + 1 })]])),
 			add_cost_kind: recipeText.addCost,
 			add_cost_value: recipeText.addCostValue,
-			overhead: recipeText.overhead,
 			target_margin_percent: recipeText.marginTarget
 		}),
 		() => fieldErrors
@@ -132,7 +130,6 @@
 		if (seesCost) {
 			body.add_cost_kind = addKind === FOLLOW ? null : (addKind as 'persen' | 'rupiah');
 			body.add_cost_value = addKind === FOLLOW ? null : String(decimal(addValue || '0'));
-			body.overhead = overhead.trim() === '' ? null : String(decimal(overhead));
 			body.target_margin_percent = target.trim() === '' ? null : String(decimal(target));
 		}
 		onsave(body);
@@ -181,7 +178,6 @@
 				{#if addKind !== FOLLOW}
 					<TextField label={addKind === 'persen' ? recipeText.addCostPercent : recipeText.addCostRupiah} inputmode="decimal" bind:value={addValue} error={errors.get('add_cost_value')} />
 				{/if}
-				<TextField label={recipeText.overheadRupiah} inputmode="decimal" bind:value={overhead} error={errors.get('overhead')} />
 				<TextField label={recipeText.marginTargetPercent} inputmode="decimal" bind:value={target} hint={recipeText.suggestedPriceBasis} error={errors.get('target_margin_percent')} />
 			</div>
 		</FormSection>

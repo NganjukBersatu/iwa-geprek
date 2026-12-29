@@ -14,6 +14,7 @@ export const APK_NOTES: ReleaseNote[] = [
 
 export const APK_FIXES: ReleaseNote[] = [
 	{ icon: "check", text: "Printer dilepas sesudah mencetak, sehingga aplikasi lain bisa memakainya" },
+	{ icon: "check", text: "Printer tetap bisa dipakai sesudah aplikasi lain mencetak, lewat sambungan Bluetooth Classic otomatis" },
 	{ icon: "check", text: "Pembulatan diskon persen di kasir sama dengan di server" },
 ];
 

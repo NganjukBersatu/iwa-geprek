@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.core import uploads
 from app.core.errors import DomainError
-from app.core.ingredients import ledger, units
+from app.core.ingredients import ledger, pricing, unit_change, units
+from app.core.ingredients.unit_change import Ratio
 from app.models.ingredient import CatalogIngredient, Ingredient
 from app.models.user import User
 from app.core.uploads import UploadedFile, UploadRule
@@ -151,7 +152,7 @@ def delete_catalog_entry(db: Session, catalog_id: str) -> None:
     db.commit()
 
 
-def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: Decimal | None = None, stock_note: str | None = None, counted_unit_id: str | None = None, record_fix: bool = False, fixes_last_change: bool = False) -> Ingredient:
+def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: Decimal | None = None, stock_note: str | None = None, counted_unit_id: str | None = None, record_fix: bool = False, fixes_last_change: bool = False, unit_ratio: Ratio | None = None) -> Ingredient:
     if counted is not None and not (stock_note or "").strip():
         raise DomainError(messages.STOCK_NOTE_REQUIRED, field="stock_note")
     row = get(db, None, ingredient_id)
@@ -168,6 +169,11 @@ def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: 
     if entry is not None and (renamed or reunited):
         if admin.locked_outlet_id and catalog.linked_outside(db, entry, admin.locked_outlet_id):
             raise DomainError(messages.SHARED_ELSEWHERE, status=FORBIDDEN)
+        if reunited:
+            # Satuan katalog dipakai semua cabang, jadi stok, harga, dan resep tiap cabang dikonversi bersama.
+            ratio = unit_change.ratio_between(db, row.unit_id, unit_id, unit_ratio)
+            for linked in sorted(repository.linked_to(db, entry.id), key=lambda item: item.id):
+                unit_change.convert(db, pricing.locked(db, linked.id), unit_id, ratio)
         catalog.rename(db, entry, name if renamed else None, unit_id if reunited else None)
     else:
         if renamed:
@@ -175,7 +181,7 @@ def update(db: Session, admin: User, ingredient_id: str, values: dict, counted: 
                 raise DomainError(messages.already_in_branch(name), status=CONFLICT)
             row.name = name
         if reunited:
-            row.unit_id = unit_id
+            unit_change.convert(db, pricing.locked(db, row.id), unit_id, unit_change.ratio_between(db, row.unit_id, unit_id, unit_ratio))
     if "category_id" in values:
         _check_category(db, values["category_id"])
         row.category_id = values["category_id"] or None

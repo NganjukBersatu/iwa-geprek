@@ -392,6 +392,7 @@
     <string name="session_total_revenue">Pendapatan</string>
     <string name="session_cash_revenue">Pendapatan tunai</string>
     <string name="session_noncash_revenue">Pendapatan non-tunai</string>
+    <string name="session_online_revenue">Penjualan online (dibayar platform)</string>
     <string name="session_spent">Pengeluaran</string>
     <string name="session_expected_cash">Uang seharusnya</string>
     <string name="session_actual_cash">Uang aktual</string>

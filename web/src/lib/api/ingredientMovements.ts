@@ -1,17 +1,18 @@
 import { bulkApi } from './bulk';
 import { del, inBranch, patch, post, request, toQuery, upload, type SortParam } from './http';
-import type { IngredientCardChangePage, IngredientMovement, IngredientMovementPage, IngredientMovementUpdate, IngredientReceipt, IngredientReceiptLines, IngredientTrial, IngredientDailyUse, IngredientDailyUseState, IngredientWaste, WasteCause } from './types';
+import type { SupplierTotal, IngredientCardChangePage, IngredientMovement, IngredientMovementPage, IngredientMovementUpdate, IngredientReceipt, IngredientReceiptLines, IngredientTrial, IngredientDailyUse, IngredientDailyUseState, IngredientWaste, WasteCause } from './types';
 
 const BASE = '/web/management/ingredient-movements';
 
 export type IngredientCardChangeParams = { card_id?: string; ingredient_id?: string; action?: 'update' | 'delete'; page?: number; size?: number };
 
-export type IngredientMovementParams = SortParam & { kind?: string; ingredient_id?: string; start?: string; end?: string; search?: string; page?: number; size?: number };
+export type IngredientMovementParams = SortParam & { kind?: string; ingredient_id?: string; supplier?: string; start?: string; end?: string; search?: string; page?: number; size?: number };
 
 export const ingredientMovementsApi = {
 	list: (params: IngredientMovementParams): Promise<IngredientMovementPage> => request(`${BASE}?${toQuery(params)}`),
 	detail: (id: string): Promise<IngredientMovement> => request(`${BASE}/${id}`),
 	changes: (params: IngredientCardChangeParams): Promise<IngredientCardChangePage> => request(`${BASE}/changes?${toQuery(params)}`),
+	supplierTotals: (params: { start?: string; end?: string }): Promise<SupplierTotal[]> => request(`${BASE}/supplier-totals?${toQuery(params)}`),
 	suppliers: (outletId: string): Promise<string[]> => request(inBranch(`${BASE}/suppliers`, outletId)),
 	causes: (): Promise<WasteCause[]> => request(`${BASE}/causes`),
 	usageCauses: (): Promise<WasteCause[]> => request(`${BASE}/usage-causes`),

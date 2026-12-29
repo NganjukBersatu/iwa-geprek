@@ -47,7 +47,7 @@ def trend_figures(
 
     # A subquery first, because Postgres treats the parameterised bar expression in SELECT and GROUP BY as two expressions.
     base = (
-        select(_bar_of(Order.business_day, bars, low=_day, high=_next_day).label("b"), Order.total.label("v"))
+        select(_bar_of(Order.business_day, bars, low=_day, high=_next_day).label("b"), Order.revenue().label("v"))
         .where(*valid_orders_in(first, last, outlet_id))
         .subquery()
     )

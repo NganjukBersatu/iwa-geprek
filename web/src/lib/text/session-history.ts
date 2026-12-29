@@ -40,6 +40,7 @@ export const sessionHistoryText = {
 	drawerExpense: 'Pengeluaran dari laci',
 	expectedMoney: 'Uang seharusnya',
 	nonCashRevenue: 'Pendapatan non-tunai',
+	onlineRevenue: 'Penjualan online (dibayar platform, tidak masuk laci maupun cek non-tunai)',
 	methodReceived: '{method} diterima',
 	methodReceivedRupiah: '{method} diterima (Rp)',
 	methodRecordedHint: 'Menurut sistem {amount}. Kosongkan bila belum dicek.',

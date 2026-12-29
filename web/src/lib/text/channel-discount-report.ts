@@ -13,6 +13,5 @@ export const channelDiscountReportText = {
 	received: 'Uang diterima',
 	receivedNote: 'Uang diterima sudah dipotong platform, sehingga bisa dibandingkan dengan nilai menu.',
 	cost: 'HPP',
-	grossProfit: 'Laba kotor',
 	loadFailed: 'Data tidak dapat dimuat.'
 } as const;
